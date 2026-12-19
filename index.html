@@ -1853,6 +1853,130 @@
       text-align: right;
     }
 
+    .boss-poise-line {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin-top: 5px;
+    }
+
+    .boss-poise-label {
+      min-width: 29px;
+      color: #8ceeff;
+      font-size: 8px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      text-shadow: 0 0 9px rgba(92, 222, 255, 0.56);
+    }
+
+    .boss-poise-track {
+      position: relative;
+      flex: 1;
+      height: 8px;
+      overflow: hidden;
+      border: 1px solid rgba(133, 229, 255, 0.5);
+      border-radius: 999px;
+      background:
+        repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.08) 0 1px, transparent 1px 11%),
+        rgba(3, 19, 34, 0.9);
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.6), 0 0 11px rgba(83, 215, 255, 0.16);
+    }
+
+    .boss-poise-fill {
+      display: block;
+      width: 100%;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, #3ed6ff, #83f4ff 48%, #f4f7ad);
+      box-shadow: 0 0 14px rgba(103, 231, 255, 0.72);
+      transition: width 70ms linear, opacity 120ms ease;
+    }
+
+    .boss-poise-break-label {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      min-width: 82px;
+      transform: translate(-50%, -50%) scale(0.8);
+      color: #fff;
+      font-size: 8px;
+      font-weight: 950;
+      letter-spacing: 0.08em;
+      text-align: center;
+      text-shadow: 0 0 10px #8ff4ff, 0 1px 3px #001c30;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .boss-poise-text {
+      min-width: 34px;
+      color: #a8f2ff;
+      font-family: var(--mono);
+      font-size: 8.5px;
+      font-weight: 900;
+      text-align: right;
+    }
+
+    .boss-control-state {
+      min-height: 11px;
+      margin-top: 2px;
+      color: #9bdbea;
+      font-size: 8px;
+      font-weight: 850;
+      line-height: 1.2;
+      text-align: right;
+      letter-spacing: 0.02em;
+    }
+
+    .boss-control-state.broken {
+      color: #fff5c9;
+      text-shadow: 0 0 10px rgba(255, 230, 137, 0.62);
+    }
+
+    .boss-control-state.immune {
+      color: #cbb7ff;
+      text-shadow: 0 0 9px rgba(174, 139, 255, 0.48);
+    }
+
+    .boss-banner.poise-broken .boss-poise-track {
+      border-color: rgba(255, 255, 255, 0.96);
+      animation: bossPoiseShake 0.18s linear infinite;
+    }
+
+    .boss-banner.poise-broken .boss-poise-fill {
+      opacity: 0.22;
+    }
+
+    .boss-banner.poise-broken .boss-poise-break-label {
+      opacity: 1;
+      animation: bossPoiseBreakLabel 0.52s ease-out infinite alternate;
+    }
+
+    .boss-banner.cc-immune .boss-poise-label {
+      color: #c8b6ff;
+      text-shadow: 0 0 10px rgba(169, 134, 255, 0.62);
+    }
+
+    .boss-banner.cc-immune .boss-poise-track {
+      border-color: rgba(180, 149, 255, 0.7);
+    }
+
+    .boss-banner.countdown .boss-poise-line,
+    .boss-banner.countdown .boss-control-state {
+      display: none;
+    }
+
+    @keyframes bossPoiseShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-2px); }
+      75% { transform: translateX(2px); }
+    }
+
+    @keyframes bossPoiseBreakLabel {
+      from { transform: translate(-50%, -50%) scale(0.88); }
+      to { transform: translate(-50%, -50%) scale(1.1); }
+    }
+
     .tide-banner {
       top: 78px;
       width: min(430px, calc(100vw - 32px));
@@ -1993,6 +2117,32 @@
         display: none;
       }
 
+      .boss-poise-line {
+        gap: 4px;
+        margin-top: 3px;
+      }
+
+      .boss-poise-label,
+      .boss-poise-text {
+        min-width: 25px;
+        font-size: 6.5px;
+      }
+
+      .boss-poise-track {
+        height: 6px;
+      }
+
+      .boss-poise-break-label {
+        min-width: 70px;
+        font-size: 6.5px;
+      }
+
+      .boss-control-state {
+        min-height: 8px;
+        margin-top: 1px;
+        font-size: 6.5px;
+      }
+
       .tide-banner {
         top: 58px;
         width: min(300px, calc(100vw - 24px));
@@ -2005,16 +2155,16 @@
       }
 
       body.tide-active .toast {
-        top: max(94px, calc(env(safe-area-inset-top) + 88px));
+        top: max(100px, calc(env(safe-area-inset-top) + 94px));
       }
 
       body.boss-active .toast {
-        top: max(96px, calc(env(safe-area-inset-top) + 90px));
+        top: max(132px, calc(env(safe-area-inset-top) + 126px));
       }
 
       body.boss-active.tide-active .toast,
       body.boss-countdown.tide-active .toast {
-        top: max(134px, calc(env(safe-area-inset-top) + 126px));
+        top: max(176px, calc(env(safe-area-inset-top) + 170px));
       }
 
       .ability-slot small {
@@ -3119,6 +3269,12 @@
       transform: translateY(0) scale(1);
     }
 
+    body.boss-active .region-banner,
+    body.boss-countdown .region-banner,
+    body.tide-active .region-banner {
+      opacity: 0;
+    }
+
     .region-banner small {
       display: block;
       color: var(--region-accent, #7deaff);
@@ -3388,6 +3544,12 @@
       body.boss-active .region-objective,
       body.boss-countdown .region-objective,
       body.tide-active .region-objective {
+        opacity: 0;
+      }
+
+      body.boss-active .region-banner,
+      body.boss-countdown .region-banner,
+      body.tide-active .region-banner {
         opacity: 0;
       }
     }
@@ -3858,9 +4020,18 @@
       <div class="boss-hp-track"><i class="boss-hp-fill" id="bossHpFill"></i></div>
       <span class="boss-hp-text" id="bossHpText">100%</span>
     </div>
+    <div class="boss-poise-line">
+      <span class="boss-poise-label">韧性</span>
+      <div class="boss-poise-track">
+        <i class="boss-poise-fill" id="bossPoiseFill"></i>
+        <span class="boss-poise-break-label" id="bossPoiseBreakLabel">韧性碎裂 · 输出窗口</span>
+      </div>
+      <span class="boss-poise-text" id="bossPoiseText">100%</span>
+    </div>
+    <div class="boss-control-state" id="bossControlState">韧性击碎后眩晕 3 秒</div>
   </div>
   <div class="tide-banner" id="tideBanner" hidden aria-live="polite">
-    <div class="tide-top"><span id="tideTitle">鱼潮来袭</span><b id="tideCount">0/50</b></div>
+    <div class="tide-top"><span id="tideTitle">鱼潮来袭</span><b id="tideCount">0/100</b></div>
     <div class="tide-track"><i id="tideFill"></i></div>
   </div>
   <div class="control-hint" aria-hidden="true">鼠标 / WASD 探索　·　普通攻击自动释放　·　Q/E/R/F/G 技能　·　空格暂停</div>
@@ -3869,11 +4040,11 @@
     <div class="panel main-menu-panel">
       <div class="eyebrow">DEEP SEA EVOLUTION · 深海进化</div>
       <h1 class="main-menu-title" id="mainMenuTitle">大鱼吃<em>小鱼</em></h1>
-      <p class="main-menu-sub">选择 12 种主角鱼，在珊瑚浅滩、海藻森林、沉船遗迹、幽蓝海沟、海底火山、极寒冰海与深渊王座七大生态海域探索成长。动态鱼群维持生态压力，每 2 分钟鱼潮与四技能 BOSS 来袭；完成区域目标、点亮符文，在 Lv.100 开启王座最终决战。</p>
+      <p class="main-menu-sub">选择 12 种主角鱼，在珊瑚浅滩、海藻森林、沉船遗迹、幽蓝海沟、海底火山、极寒冰海与深渊王座七大生态海域探索成长。捕食者主动围猎，每 2 分钟百鱼鱼潮与八技能韧性 BOSS 来袭；完成区域目标、点亮符文，在 Lv.100 开启王座最终决战。</p>
       <div class="main-menu-features">
         <div class="menu-feature"><small>7 BIOMES</small><b>七大生态海域</b><span>每区都有独立配色、光影粒子、专属鱼种、机制、地标、秘密目标和区域适应装备。</span></div>
         <div class="menu-feature"><small>LIVING OCEAN</small><b>动态刷鱼导演</b><span>近身常驻 24–38 条鱼，约 55% 猎物 / 25% 同级 / 20% 危险；开局 10 秒护盾保护。</span></div>
-        <div class="menu-feature"><small>37 GEAR · 6 SLOTS</small><b>装备与 BOSS 专属玩法</b><span>物理 12、法术 12、坦克 6、区域适应 7；自由选六件，12 种 BOSS 各有一件独立 G 装备。</span></div>
+        <div class="menu-feature"><small>37 GEAR · 6 SLOTS</small><b>装备与韧性 BOSS</b><span>37 件装备自由选六件；BOSS 会追击、连招、召唤护卫，并有独立韧性条与 8 秒控制免疫。</span></div>
       </div>
       <div class="main-menu-actions">
         <button class="primary-btn" id="menuStartBtn" type="button">
@@ -4183,6 +4354,10 @@
         bossDirection: document.getElementById("bossDirection"),
         bossHpFill: document.getElementById("bossHpFill"),
         bossHpText: document.getElementById("bossHpText"),
+        bossPoiseFill: document.getElementById("bossPoiseFill"),
+        bossPoiseText: document.getElementById("bossPoiseText"),
+        bossPoiseBreakLabel: document.getElementById("bossPoiseBreakLabel"),
+        bossControlState: document.getElementById("bossControlState"),
         tideBanner: document.getElementById("tideBanner"),
         tideTitle: document.getElementById("tideTitle"),
         tideCount: document.getElementById("tideCount"),
@@ -4929,8 +5104,8 @@
       let worldItems = [];
       let abilityEffects = [];
       let bossState = { nextSpawnAt: 128, active: false, warning: false, bossId: null, name: "", skillHint: "", pendingSpeciesId: null, pendingX: null, pendingY: null, finalQueued: false };
-      let tideState = { nextAt: 120, active: false, warning: false, batchId: 0, speciesId: null, pendingSpeciesId: null, name: "", total: 50, completed: 0 };
-      let WORLD_W = 7200;
+      let tideState = { nextAt: 120, active: false, warning: false, batchId: 0, speciesId: null, pendingSpeciesId: null, name: "", total: 100, completed: 0 };
+      let WORLD_W = 19200;
       let WORLD_H = 7200;
       let selectedSpecies = null;
       let currentZone = 0;
@@ -7841,7 +8016,11 @@
 
       function getXpNeededForLevel(level) {
         if (level >= MAX_LEVEL) return 1;
-        return Math.round(14 * Math.pow(level, 1.48) + 5 * (level - 1) + 8);
+        const base = 14 * Math.pow(level, 1.48) + 5 * (level - 1) + 8;
+        // Slow the first 10 levels enough that even a high-XP hunter stays around
+        // Lv.4–5 at 90 seconds instead of racing to Lv.6–7; mid pacing tapers back.
+        const earlyPacing = level <= 10 ? 2.45 - (level - 1) * 0.07 : level <= 25 ? 1.52 : level <= 40 ? 1.18 : 1;
+        return Math.round(base * earlyPacing);
       }
 
       // 经主动猎杀模拟校准：普通玩家约 15–20 分钟完成 Lv.100。
@@ -8865,6 +9044,11 @@
         return 0;
       }
 
+      function getZoneGateGuardName(zoneIndex, guard = null) {
+        const config = ZONE_GATE_GUARD_CONFIGS[zoneIndex];
+        return guard && guard.variantName ? guard.variantName : config ? config.name : "区域守卫";
+      }
+
       function spawnZoneGateGuards() {
         if (!player || !regionState.zoneGuards) return;
         for (let zoneIndex = 1; zoneIndex < ZONES.length; zoneIndex += 1) {
@@ -8873,7 +9057,7 @@
           if (!record || !spec) continue;
           const bounds = getZoneBounds(zoneIndex);
           const x = WORLD_W * 0.5;
-          const y = bounds.top - 54;
+          const y = bounds.top - 30;
           const guard = createEnhancedEnemy({
             speciesId: spec.speciesId,
             level: spec.level,
@@ -8892,12 +9076,13 @@
           guard.homeX = x;
           guard.homeY = y;
           guard.aggroRange = 430;
-          guard.leashRadius = 680;
+          guard.leashRadius = 860;
+          guard.gatePursuit = false;
           guard.maxHp = Math.round(guard.maxHp * 5.8);
           guard.hp = guard.maxHp;
           guard.attack *= 1.2;
           guard.points = Math.round(guard.points * 7);
-          guard.speed *= 0.82;
+          guard.speed *= 1.12;
           guard.attackCooldown *= 1.15;
           guard.palette = { ...guard.palette, fin: spec.accent, light: "#fff5df", base: guard.palette.base };
           guard.calmTimer = 0;
@@ -8941,20 +9126,37 @@
 
       function enforceRegionGate(entity, radius = 22) {
         if (!player || entity !== player) return;
-        const lockedZone = getFrontierLockedZone();
-        if (!lockedZone) return;
-        const gateY = WORLD_H * ZONES[lockedZone].start;
-        const buffer = radius + 7;
-        if (entity.y > gateY - buffer) {
-          entity.y = gateY - buffer;
-          if (entity.vy) entity.vy = Math.min(0, entity.vy);
-          if (elapsed - (regionState.lastZoneGateNotice || -10) > 2.6) {
-            regionState.lastZoneGateNotice = elapsed;
-            const record = regionState.zoneGuards[lockedZone];
-            const guard = fishes.find((fish) => fish.id === record.guardId);
-            const guardName = guard ? guard.variantName : ZONE_GATE_GUARD_CONFIGS[lockedZone].name;
-            showToast(`区域封印：击败入口守卫「${guardName} Lv.${ZONE_GATE_GUARD_CONFIGS[lockedZone].level}」后解锁 ${ZONES[lockedZone].name}`, "error", 2800);
-            audio.breakReady();
+        if (!regionState.zoneGuards) return;
+        for (let zoneIndex = 1; zoneIndex < ZONES.length; zoneIndex += 1) {
+          const record = regionState.zoneGuards[zoneIndex];
+          if (!record || record.unlocked) continue;
+          const gateY = WORLD_H * ZONES[zoneIndex].start;
+          if (entity.y <= gateY - 2) continue;
+          const guard = record.guardId ? fishes.find((fish) => fish.id === record.guardId && fish.state === "alive" && !fish.dead) : null;
+          if (!guard) continue;
+          // No invisible wall: crossing this zone's alert line lets the player pass,
+          // but its guard immediately locks on and pursues at high speed until
+          // defeated, the player retreats above the line, or the leash breaks.
+          const wasPursuing = Boolean(guard.gatePursuit);
+          guard.gatePursuit = true;
+          guard.aggro = true;
+          guard.isHunting = true;
+          guard.isFleeing = false;
+          guard.returningHome = false;
+          guard.calmTimer = 0;
+          if (!wasPursuing) {
+            guard.stunTimer = 0;
+            guard.slowTimer = 0;
+            guard.nextEnemySkillAt = Math.min(guard.nextEnemySkillAt || elapsed, elapsed + 0.8);
+            abilityEffects.push({ type: "tideOmen", x: player.x, y: player.y, radius: 290, color: ZONES[zoneIndex].palette.accent, time: 0, duration: 0.72 });
+          }
+          if (!record.announced) {
+            record.announced = true;
+            record.engaged = true;
+            const guardName = getZoneGateGuardName(zoneIndex, guard);
+            showToast(`⚠ 已越过警戒线 · ${guardName} Lv.${ZONE_GATE_GUARD_CONFIGS[zoneIndex].level}高速追击！退回线上方可脱战`, "error", 3300);
+            audio.bossCast();
+            shake = Math.max(shake, 5.5);
           }
         }
       }
@@ -9915,7 +10117,7 @@
 
       function resetWorldEvents() {
         bossState = { nextSpawnAt: 128, active: false, warning: false, tier: "region", bossId: null, name: "", skillHint: "", pendingSpeciesId: null, pendingX: null, pendingY: null, finalQueued: false };
-        tideState = { nextAt: 120, active: false, warning: false, batchId: 0, speciesId: null, pendingSpeciesId: null, name: "", total: 50, completed: 0 };
+        tideState = { nextAt: 120, active: false, warning: false, batchId: 0, speciesId: null, pendingSpeciesId: null, name: "", total: 100, completed: 0 };
         abilityEffects = abilityEffects.filter((effect) => effect.type !== "tideOmen" && effect.type !== "bossPortal");
         hideBossTideBanners();
         resetRegionSystems();
@@ -9923,7 +10125,7 @@
 
       function syncAlertBannerPositions() {
         const base = W < 720 ? 58 : 78;
-        const bossOffset = W < 720 ? 42 : 67;
+        const bossOffset = W < 720 ? 72 : 108;
         if (dom.bossBanner) dom.bossBanner.style.top = `${base}px`;
         if (dom.tideBanner) dom.tideBanner.style.top = `${bossState.active || bossState.warning ? base + bossOffset : base}px`;
       }
@@ -9937,6 +10139,7 @@
             const seconds = Math.max(1, Math.ceil(remaining));
             dom.bossBanner.hidden = false;
             dom.bossBanner.classList.add("countdown");
+            dom.bossBanner.classList.remove("poise-broken", "cc-immune");
             document.body.classList.remove("boss-active");
             document.body.classList.add("boss-countdown");
             if (dom.bossTag) dom.bossTag.textContent = "预兆";
@@ -9945,9 +10148,12 @@
             if (dom.bossDirection) dom.bossDirection.textContent = "… 待现身";
             dom.bossHpFill.style.width = `${Math.round(clamp(remaining / EVENT_COUNTDOWN, 0, 1) * 100)}%`;
             dom.bossHpText.textContent = `${seconds}s`;
+            if (dom.bossPoiseFill) dom.bossPoiseFill.style.width = "100%";
+            if (dom.bossPoiseText) dom.bossPoiseText.textContent = "100%";
+            if (dom.bossControlState) dom.bossControlState.textContent = "BOSS 现身时韧性条生效";
           } else {
             dom.bossBanner.hidden = true;
-            dom.bossBanner.classList.remove("countdown");
+            dom.bossBanner.classList.remove("countdown", "poise-broken", "cc-immune");
             document.body.classList.remove("boss-active", "boss-countdown");
             if (dom.bossDirection) dom.bossDirection.textContent = "… 0m";
           }
@@ -9963,6 +10169,32 @@
         dom.bossName.textContent = boss.bossName || bossState.name;
         dom.bossHpFill.style.width = `${Math.round(percent * 100)}%`;
         dom.bossHpText.textContent = `${Math.ceil(percent * 100)}%`;
+        const maxPoise = Math.max(1, boss.maxPoise || 1);
+        const poisePercent = clamp((boss.poise ?? maxPoise) / maxPoise, 0, 1);
+        const poiseBroken = Boolean(boss.poiseBroken || (boss.poiseBreakStun && (boss.stunTimer || 0) > 0));
+        const ccImmune = (boss.ccImmunityTimer || 0) > 0;
+        dom.bossBanner.classList.toggle("poise-broken", poiseBroken);
+        dom.bossBanner.classList.toggle("cc-immune", ccImmune && !poiseBroken);
+        if (dom.bossPoiseFill) dom.bossPoiseFill.style.width = `${Math.round(poisePercent * 100)}%`;
+        if (dom.bossPoiseText) dom.bossPoiseText.textContent = `${Math.ceil(poisePercent * 100)}%`;
+        if (dom.bossControlState) {
+          let controlText;
+          let controlTone = "";
+          if (poiseBroken && (boss.stunTimer || 0) > 0) {
+            controlText = `破韧眩晕 ${Math.max(0, boss.stunTimer).toFixed(1)}s · 输出窗口`;
+            controlTone = "broken";
+          } else if (ccImmune) {
+            controlText = `控制免疫 ${boss.ccImmunityTimer.toFixed(1)}s · 韧性仍可削减`;
+            controlTone = "immune";
+          } else if ((boss.controlChain || 0) > 0) {
+            controlText = `控制连锁 ${boss.controlChain}/2 · 第 2 次将令其苏醒`;
+          } else {
+            controlText = `碎韧眩晕 3s · 苏醒后韧性上限 +32%`;
+          }
+          dom.bossControlState.textContent = controlText;
+          dom.bossControlState.classList.toggle("broken", controlTone === "broken");
+          dom.bossControlState.classList.toggle("immune", controlTone === "immune");
+        }
         dom.bossSkillHint.textContent = boss.castingName ? `施放：${boss.castingName}` : `技能：${boss.skillSet.map((skill) => skill.name).join(" / ")}`;
         if (dom.bossDirection && player) {
           const dx = boss.x - player.x;
@@ -9973,6 +10205,229 @@
           dom.bossDirection.textContent = `${arrow} ${Math.round(Math.hypot(dx, dy))}m`;
         }
         syncAlertBannerPositions();
+      }
+
+      function initializeBossPoise(boss) {
+        if (!boss || !boss.isBoss) return;
+        const tier = boss.bossTierKind || "region";
+        const basePoise = tier === "final" ? 560 : tier === "region" ? 360 : 240;
+        const levelScale = tier === "final" ? 2.2 : tier === "region" ? 1.6 : 1.2;
+        boss.maxPoise = Math.round(basePoise + boss.level * levelScale);
+        boss.poise = boss.maxPoise;
+        boss.poiseStage = 0;
+        boss.poiseBroken = false;
+        boss.poiseBreakStun = false;
+        boss.poiseBreakFlash = 0;
+        boss.poiseBreakCount = 0;
+        boss.controlChain = 0;
+        boss.ccImmunityTimer = 0;
+        boss.lastControlSource = "";
+        boss.lastControlAt = -99;
+        boss.lastImmuneHintAt = -99;
+      }
+
+      function getBossControlHint(boss, text, color = "#b9c8ff") {
+        if (!boss || elapsed - (boss.lastImmuneHintAt || -99) < 0.85) return;
+        boss.lastImmuneHintAt = elapsed;
+        floatTexts.push({
+          x: boss.x,
+          y: boss.y - boss.size * VIEW_SCALE * 2.1,
+          vy: -25,
+          text,
+          color,
+          life: 0.9,
+          maxLife: 0.9,
+          size: 17
+        });
+      }
+
+      function recoverBossPoise(boss, quiet = false) {
+        if (!boss || !boss.isBoss) return;
+        const previous = Math.max(1, boss.maxPoise || 1);
+        boss.poiseStage = (boss.poiseStage || 0) + 1;
+        boss.maxPoise = Math.ceil(previous * 1.32 + 24);
+        boss.poise = boss.maxPoise;
+        boss.poiseBroken = false;
+        boss.poiseBreakStun = false;
+        boss.poiseBreakFlash = 0;
+        if (!quiet) {
+          floatTexts.push({
+            x: boss.x,
+            y: boss.y - boss.size * VIEW_SCALE * 1.95,
+            vy: -26,
+            text: `韧性重塑 · 上限 +32%`,
+            color: "#a7f4ff",
+            life: 1.15,
+            maxLife: 1.15,
+            size: 17
+          });
+        }
+      }
+
+      function breakBossPoise(boss) {
+        if (!boss || !boss.isBoss || boss.poiseBroken) return;
+        boss.poise = 0;
+        boss.poiseBroken = true;
+        boss.poiseBreakStun = true;
+        boss.poiseBreakCount = (boss.poiseBreakCount || 0) + 1;
+        boss.poiseBreakFlash = 1.35;
+        boss.stunTimer = Math.max(boss.stunTimer || 0, 3);
+        boss.slowTimer = 0;
+        boss.windupTimer = 0;
+        boss.windupArmed = false;
+        boss.threatStage = 0;
+        boss.attackTimer = Math.max(boss.attackTimer || 0, 0.85);
+        boss.enemyCastLock = 0;
+        boss.castingName = "";
+        boss.nextSkillAt = Math.max(boss.nextSkillAt || 0, elapsed + 3.35);
+        abilityEffects = abilityEffects.filter((effect) => !(effect.type === "bossTelegraph" && effect.bossId === boss.id && !effect.triggered));
+        abilityEffects.push({
+          type: "bossPoiseBreak",
+          x: boss.x,
+          y: boss.y,
+          radius: boss.size * VIEW_SCALE * 3.4,
+          color: "#8ef4ff",
+          time: 0,
+          duration: 0.95
+        });
+        spawnBiteSparks(boss.x, boss.y, { light: "#ffffff", base: "#8ef4ff", fin: "#fff3a6" }, 34);
+        particles.push({
+          kind: "ring",
+          x: boss.x,
+          y: boss.y,
+          vx: 0,
+          vy: 0,
+          radius: boss.size * VIEW_SCALE * 0.75,
+          grow: boss.size * VIEW_SCALE * 3.2,
+          life: 0.68,
+          maxLife: 0.68,
+          color: "rgba(151, 242, 255, 0.96)",
+          lineWidth: 8,
+          drag: 0
+        });
+        floatTexts.push({
+          x: boss.x,
+          y: boss.y - boss.size * VIEW_SCALE * 1.85,
+          vy: -34,
+          text: "韧性碎裂 · 眩晕 3 秒",
+          color: "#fff6bb",
+          life: 1.35,
+          maxLife: 1.35,
+          size: 23
+        });
+        showToast(`韧性碎裂！${boss.bossName} 眩晕 3 秒 · 输出窗口开启`, "level", 2800);
+        shake = Math.max(shake, 15);
+        devourFlash = Math.max(devourFlash, 0.42);
+        audio.breakReady();
+        updateBossBanner();
+      }
+
+      function damageBossPoise(boss, amount) {
+        if (!boss || !boss.isBoss || boss.state !== "alive" || boss.dead || boss.hp <= 0) return 0;
+        if (boss.poiseBroken || (boss.poise || 0) <= 0) return 0;
+        const maxPoise = Math.max(1, boss.maxPoise || 1);
+        const reduction = clamp(Math.round(amount || 0), 1, Math.max(1, Math.ceil(maxPoise * 0.42)));
+        const previous = boss.poise;
+        boss.poise = Math.max(0, boss.poise - reduction);
+        boss.poiseFlash = 0.22;
+        if (boss.poise <= 0) {
+          breakBossPoise(boss);
+          return previous;
+        }
+        return previous - boss.poise;
+      }
+
+      function awakenBossFromControlChain(boss) {
+        if (!boss || !boss.isBoss) return;
+        boss.stunTimer = 0;
+        boss.slowTimer = 0;
+        boss.windupTimer = 0;
+        boss.windupArmed = false;
+        boss.threatStage = 0;
+        boss.controlChain = 0;
+        boss.lastControlSource = "";
+        boss.ccImmunityTimer = 8;
+        boss.enemyCastLock = 0;
+        boss.castingName = "";
+        boss.nextSkillAt = Math.max(boss.nextSkillAt || 0, elapsed + 1.05);
+        if (boss.poiseBroken) recoverBossPoise(boss, true);
+        abilityEffects.push({
+          type: "nova",
+          x: boss.x,
+          y: boss.y,
+          radius: boss.size * VIEW_SCALE * 2.35,
+          color: "#c29bff",
+          time: 0,
+          duration: 0.55
+        });
+        floatTexts.push({
+          x: boss.x,
+          y: boss.y - boss.size * VIEW_SCALE * 2.1,
+          vy: -32,
+          text: "挣脱控制 · 苏醒 · 8 秒控制免疫",
+          color: "#e4d5ff",
+          life: 1.45,
+          maxLife: 1.45,
+          size: 21
+        });
+        showToast(`${boss.bossName} 连续承受两次控制后苏醒：8 秒内免疫控制，但仍会正常掉韧`, "error", 3100);
+        shake = Math.max(shake, 12);
+        audio.bossCast();
+        updateBossBanner();
+      }
+
+      function applyPlayerControlToFish(fish, options = {}) {
+        if (!fish || fish.state !== "alive" || fish.dead) return false;
+        const stunDuration = Math.max(0, (options.stun || 0) * ((player && player.skillDurationMul) || 1));
+        const slowDuration = Math.max(0, (options.slow || 0) * ((player && player.skillDurationMul) || 1));
+        const displacement = Boolean(options.displacement);
+        if (!fish.isBoss) {
+          if (stunDuration > 0) fish.stunTimer = Math.max(fish.stunTimer || 0, stunDuration);
+          if (slowDuration > 0) fish.slowTimer = Math.max(fish.slowTimer || 0, slowDuration);
+          return true;
+        }
+        if (stunDuration <= 0 && slowDuration <= 0 && !displacement) return true;
+        if ((fish.ccImmunityTimer || 0) > 0) {
+          getBossControlHint(fish, "控制免疫", "#d4c1ff");
+          return false;
+        }
+        const source = options.source || "控制技能";
+        const sameControlBurst = fish.lastControlSource === source && elapsed - (fish.lastControlAt ?? -99) < 1.3;
+        if (sameControlBurst) {
+          if (stunDuration > 0) fish.stunTimer = Math.max(fish.stunTimer || 0, stunDuration);
+          if (slowDuration > 0) fish.slowTimer = Math.max(fish.slowTimer || 0, slowDuration);
+          return true;
+        }
+        fish.lastControlSource = source;
+        fish.lastControlAt = elapsed;
+        fish.controlChain = (fish.controlChain || 0) + 1;
+        if (fish.controlChain >= 2) {
+          fish.lastControlAt = elapsed;
+          awakenBossFromControlChain(fish);
+          return false;
+        }
+        if (stunDuration > 0) fish.stunTimer = Math.max(fish.stunTimer || 0, stunDuration);
+        if (slowDuration > 0) fish.slowTimer = Math.max(fish.slowTimer || 0, slowDuration);
+        getBossControlHint(fish, `控制连锁 ${fish.controlChain}/2`, "#b7f1ff");
+        return true;
+      }
+
+      function updateBossPoiseState(fish, dt) {
+        if (!fish || !fish.isBoss) return;
+        fish.poiseBreakFlash = Math.max(0, (fish.poiseBreakFlash || 0) - dt);
+        const hadImmunity = (fish.ccImmunityTimer || 0) > 0;
+        if (hadImmunity) {
+          fish.ccImmunityTimer = Math.max(0, fish.ccImmunityTimer - dt);
+          if (fish.ccImmunityTimer <= 0) {
+            fish.controlChain = 0;
+            fish.lastControlSource = "";
+            getBossControlHint(fish, "控制免疫结束", "#ffe7a3");
+          }
+        } else if ((fish.controlChain || 0) > 0 && !fish.poiseBreakStun && elapsed - (fish.lastControlAt ?? -99) > 6.2) {
+          fish.controlChain = 0;
+          fish.lastControlSource = "";
+        }
+        if (fish.poiseBreakStun && (fish.stunTimer || 0) <= 0) recoverBossPoise(fish);
       }
 
       function getTideAliveCount() {
@@ -9996,7 +10451,7 @@
           syncAlertBannerPositions();
           return;
         }
-        if (!tideState.active) {
+        if (W < 720 && !tideState.active) {
           dom.tideBanner.hidden = true;
           dom.tideBanner.classList.remove("countdown");
           document.body.classList.remove("tide-active", "tide-countdown");
@@ -10040,32 +10495,27 @@
       }
 
       function getFarTideSpawnPoint(baseAngle) {
-        let bestAngle = baseAngle;
-        let bestDistance = 0;
-        for (let attempt = 0; attempt < 32; attempt += 1) {
-          const angle = attempt === 0 ? baseAngle : rand(0, TAU);
-          const dx = Math.cos(angle);
-          const dy = Math.sin(angle);
-          const tx = Math.abs(dx) > 0.001 ? ((dx > 0 ? WORLD_W - 84 : 84) - player.x) / dx : Infinity;
-          const ty = Math.abs(dy) > 0.001 ? ((dy > 0 ? WORLD_H - 88 : 84) - player.y) / dy : Infinity;
-          const boundaryDistance = Math.max(0, Math.min(tx, ty));
-          const distance = boundaryDistance * rand(0.76, 0.96);
-          if (distance > bestDistance) {
-            bestDistance = distance;
-            bestAngle = angle;
+        const ringRadius = clamp(Math.max(W, H) * 0.58, 470, 760);
+        let angle = baseAngle;
+        let x = clamp(player.x + Math.cos(angle) * ringRadius, 76, WORLD_W - 76);
+        let y = clamp(player.y + Math.sin(angle) * ringRadius, 82, WORLD_H - 78);
+        for (let attempt = 0; attempt < 12; attempt += 1) {
+          const candidate = attempt === 0 ? baseAngle : rand(0, TAU);
+          const distance = ringRadius + rand(0, 90);
+          const cx = clamp(player.x + Math.cos(candidate) * distance, 76, WORLD_W - 76);
+          const cy = clamp(player.y + Math.sin(candidate) * distance, 82, WORLD_H - 78);
+          const realDistance = Math.hypot(cx - player.x, cy - player.y);
+          if (realDistance > ringRadius * 0.8) {
+            angle = candidate;
+            x = cx;
+            y = cy;
+            break;
           }
-          if (distance >= 620) break;
         }
-        const useAngle = bestAngle;
-        const dx = Math.cos(useAngle);
-        const dy = Math.sin(useAngle);
-        const tx = Math.abs(dx) > 0.001 ? ((dx > 0 ? WORLD_W - 84 : 84) - player.x) / dx : Infinity;
-        const ty = Math.abs(dy) > 0.001 ? ((dy > 0 ? WORLD_H - 88 : 84) - player.y) / dy : Infinity;
-        const distance = Math.max(540, Math.min(tx, ty) * rand(0.82, 0.97));
         return {
-          angle: useAngle,
-          x: clamp(player.x + dx * distance, 76, WORLD_W - 76),
-          y: clamp(player.y + dy * distance, 82, WORLD_H - 78)
+          angle,
+          x,
+          y
         };
       }
 
@@ -10085,19 +10535,17 @@
         tideState.completed = 0;
         tideState.nextAt = elapsed + TIDE_INTERVAL;
         const batchId = tideState.batchId;
-        const count = 50;
+        const count = 100;
         const playerLevel = player.level;
         for (let index = 0; index < count; index += 1) {
           const baseAngle = (index / count) * TAU + rand(-0.045, 0.045);
           const spawn = getFarTideSpawnPoint(baseAngle);
           const angle = spawn.angle;
-          const tier = index < 10 ? "low" : index < 30 ? "same" : "high";
-          const level = tier === "low" ? Math.max(1, playerLevel - 1) : tier === "same" ? playerLevel : Math.min(MAX_LEVEL, playerLevel + 1);
           const fish = createEnhancedEnemy({
             speciesId,
-            level,
-            size: getUnitFishSize() * (tier === "low" ? rand(0.82, 0.9) : tier === "same" ? rand(0.96, 1.04) : rand(1.08, 1.16)),
-            type: tier === "low" ? "prey" : tier === "same" ? "same" : "predator",
+            level: playerLevel,
+            size: getUnitFishSize() * rand(0.96, 1.05),
+            type: "same",
             x: spawn.x,
             y: spawn.y,
             dir: Math.cos(angle) < 0 ? 1 : -1
@@ -10107,7 +10555,8 @@
           fish.aggro = true;
           fish.calmTimer = 0;
           fish.stunTimer = 0;
-          fish.attackTimer = rand(0.45, 0.95);
+          fish.attackTimer = rand(0.25, 0.55);
+          fish.contactTimer = rand(0.12, 0.42);
           fishes.push(fish);
         }
         const omenRadius = Math.max(W, H) * 0.92;
@@ -10136,13 +10585,14 @@
         const toPlayerY = player.y - boss.y;
         const aimAngle = Math.atan2(toPlayerY, toPlayerX);
         let subType = ability.type;
-        if (subType === "buff" || subType === "dash") {
+        if (subType === "buff") {
           subType = "nova";
-          ability.radius = Math.max(ability.radius || 0, ability.type === "dash" ? 260 : 250);
-          ability.damage = Math.max(ability.damage || 0, ability.type === "dash" ? (ability.damage || 70) * 1.15 : 70);
+          ability.radius = Math.max(ability.radius || 0, 250);
+          ability.damage = Math.max(ability.damage || 0, 70);
           ability.stun = ability.stun || 0.8;
         }
-        const range = (ability.range || ability.dashDistance || 360) * (subType === "nova" ? 1 : 1);
+        const range = ability.range || ability.dashDistance || 360;
+        const telegraphDuration = ability.fast ? (boss.isFinal ? 0.5 : 0.58) : (ability.type === "summon" ? 0.72 : boss.isFinal ? 0.58 : 0.66);
         const effect = {
           type: "bossTelegraph",
           sub: subType,
@@ -10158,14 +10608,15 @@
           pull: ability.pull || 120,
           color: "#ff5368",
           time: 0,
-          duration: 0.92,
+          duration: telegraphDuration,
           triggered: false,
-          damage: Math.round(boss.attack * (subType === "nova" ? 1.15 : 1.0) + (ability.damage || 50) * 0.9),
+          damage: subType === "summon" ? 0 : Math.round(boss.attack * (subType === "nova" ? 1.2 : subType === "dash" ? 1.05 : 1.0) + (ability.damage || 50) * (subType === "dash" ? 1.08 : 0.98)),
           stun: ability.stun || 0,
           slow: ability.slow || 0,
           radial: Boolean(ability.radial),
-          count: ability.type === "barrage" ? (ability.count || 3) : 1,
-          spread: ability.spread || 0.3
+          count: ability.type === "barrage" ? (ability.count || 3) : (ability.type === "summon" ? (ability.count || 4) : 1),
+          spread: ability.spread || 0.3,
+          dashDistance: ability.dashDistance || 300
         };
         if (subType === "vortex") {
           effect.x = clamp(player.x, 80, WORLD_W - 80);
@@ -10228,6 +10679,51 @@
         if (player.hp <= 0) killEnhancedPlayer(boss, `BOSS 技能「${effect.name || "未知技能"}」`);
       }
 
+      function spawnBossMinions(boss, count = 4, color = "#ff8bd0") {
+        if (!boss || !player || state !== "playing") return 0;
+        const aliveMinions = fishes.filter((fish) => fish.isBossMinion && fish.bossOwnerId === boss.id && fish.state === "alive" && !fish.dead).length;
+        const spawnCount = Math.max(0, Math.min(count || 4, 8 - aliveMinions));
+        if (spawnCount <= 0) return 0;
+        const pool = ["piranha", "clownfish", "jellyfish", "lionfish", "seahorse"];
+        for (let index = 0; index < spawnCount; index += 1) {
+          const angle = (index / spawnCount) * TAU + rand(-0.18, 0.18);
+          const distance = boss.size * VIEW_SCALE * 0.95 + 34;
+          const x = clamp(boss.x + Math.cos(angle) * distance, 48, WORLD_W - 48);
+          const y = clamp(boss.y + Math.sin(angle) * distance, 86, WORLD_H - 76);
+          const minion = createEnhancedEnemy({
+            speciesId: pool[(index + boss.skillIndex) % pool.length],
+            level: player.level,
+            size: getUnitFishSize() * rand(0.82, 0.94),
+            type: "same",
+            zoneIndex: boss.zoneIndex,
+            x,
+            y,
+            dir: x < boss.x ? 1 : -1
+          });
+          minion.isBossMinion = true;
+          minion.bossOwnerId = boss.id;
+          minion.aggro = true;
+          minion.calmTimer = 0;
+          minion.attackTimer = rand(0.18, 0.45);
+          minion.nextEnemySkillAt = elapsed + 999;
+          minion.speed *= 1.18;
+          minion.palette = { ...minion.palette, fin: color, light: "#fff1f8" };
+          fishes.push(minion);
+          abilityEffects.push({ type: "bossPortal", x, y, color, time: 0, duration: 0.42 });
+        }
+        floatTexts.push({
+          x: boss.x,
+          y: boss.y - boss.size * VIEW_SCALE * 1.9,
+          vy: -28,
+          text: `BOSS 召唤 ${spawnCount} 条护卫鱼`,
+          color: "#ffd2ee",
+          life: 1.05,
+          maxLife: 1.05,
+          size: 17
+        });
+        return spawnCount;
+      }
+
       function resolveBossSkill(effect) {
         const boss = fishes.find((fish) => fish.id === effect.bossId && fish.state === "alive");
         if (boss) boss.castingName = "";
@@ -10250,6 +10746,22 @@
               break;
             }
           }
+        } else if (effect.sub === "dash") {
+          const dirX = Math.cos(effect.angle);
+          const dirY = Math.sin(effect.angle);
+          const projection = px * dirX + py * dirY;
+          const perpendicular = Math.abs(px * dirY - py * dirX);
+          hit = projection >= -pr * 0.35 && projection <= effect.range + pr && perpendicular <= effect.width * 0.58 + pr * 0.72;
+          if (boss) {
+            const travel = hit
+              ? clamp(projection - pr * 0.75, effect.range * 0.38, effect.range)
+              : effect.range;
+            boss.x = clamp(effect.x + dirX * travel, 42, WORLD_W - 42);
+            boss.y = clamp(effect.y + dirY * travel, 82, WORLD_H - 76);
+            boss.angle = effect.angle;
+          }
+        } else if (effect.sub === "summon") {
+          hit = false;
         } else if (effect.sub === "cone") {
           const delta = Math.abs(angleDelta(effect.angle, Math.atan2(py, px)));
           if (distance - pr <= effect.range && delta <= effect.coneSpan * 0.5 + Math.asin(Math.min(1, pr / Math.max(1, distance)))) hit = true;
@@ -10292,6 +10804,19 @@
             duration: 0.44,
             bossBurst: true
           });
+        } else if (effect.sub === "dash") {
+          abilityEffects.push({
+            type: "dash",
+            x1: effect.x,
+            y1: effect.y,
+            x2: boss ? boss.x : effect.x + Math.cos(effect.angle) * effect.range,
+            y2: boss ? boss.y : effect.y + Math.sin(effect.angle) * effect.range,
+            width: effect.width * 1.15,
+            color: "#ff5368",
+            time: 0,
+            duration: 0.32,
+            bossBurst: true
+          });
         } else {
           abilityEffects.push({
             type: "nova",
@@ -10303,6 +10828,12 @@
             duration: 0.48,
             bossBurst: true
           });
+        }
+
+        if (effect.sub === "summon") {
+          spawnBossMinions(boss, effect.count || 4);
+          updateBossBanner();
+          return;
         }
 
         if (hit) {
@@ -10412,6 +10943,12 @@
         audio.bossEnter();
         showToast(`${boss.isFinal ? "最终决战胜利" : "击败"} ${boss.bossName}！掉落：${drop.name} · +${rewardCoins} 金币`, "level", 4600);
         pushWorldEventFloat(boss.isFinal ? "最终BOSS 讨伐完成" : "BOSS 击杀 · 获得 G 技能装备", player.x, player.y - player.size * VIEW_SCALE * 2, boss.isFinal ? "#fff0ac" : "#ffe27a");
+        for (const fish of fishes) {
+          if (fish.isBossMinion && fish.bossOwnerId === boss.id) {
+            fish.state = "eaten";
+            fish.dead = true;
+          }
+        }
         fishes = fishes.filter((fish) => !fish.dead);
         syncAlertBannerPositions();
         showBossDropChoice(drop);
@@ -10494,17 +11031,19 @@
         boss.bossTierKind = bossTier;
         boss.isSmallBoss = isSmallBoss;
         boss.size = finalBoss ? getBossFishSize() * 1.18 : isSmallBoss ? getUnitFishSize() * 1.48 : getBossFishSize();
-        boss.maxHp = Math.round(boss.maxHp * (finalBoss ? 22 : isSmallBoss ? 4.4 : 10));
+        boss.maxHp = Math.round(boss.maxHp * (finalBoss ? 34 : isSmallBoss ? 7 : 16));
         boss.hp = boss.maxHp;
-        boss.attack *= finalBoss ? 1.52 : isSmallBoss ? 1.04 : 1.25;
-        boss.speed = Math.max(54, boss.speed * (finalBoss ? 0.78 : isSmallBoss ? 0.94 : 0.72));
+        boss.attack *= finalBoss ? 2.25 : isSmallBoss ? 1.35 : 1.85;
+        boss.speed = Math.max(84, boss.speed * (finalBoss ? 1.02 : isSmallBoss ? 1.1 : 0.98));
         boss.attackCooldown *= finalBoss ? 0.8 : isSmallBoss ? 1.02 : 0.86;
         boss.points = Math.round(boss.points * (finalBoss ? 32 : isSmallBoss ? 5.5 : 15));
         boss.calmTimer = 0;
         boss.aggro = true;
         boss.castingName = "";
         boss.skillIndex = 0;
-        boss.nextSkillAt = elapsed + (finalBoss ? rand(2.8, 4.2) : isSmallBoss ? rand(4.8, 6.8) : rand(3.8, 5.5));
+        boss.comboChain = 0;
+        boss.nextSkillAt = elapsed + (finalBoss ? rand(1.65, 2.25) : isSmallBoss ? rand(2.35, 3.15) : rand(1.9, 2.65));
+        initializeBossPoise(boss);
         const baseAbility = getBaseAbility(speciesId);
         // Even a low-level patrol boss must present a full four-skill kit. When the
         // boss body has not reached Lv.5 yet, borrow the species' first form skill.
@@ -10525,7 +11064,13 @@
         const special = { ...cloneAbility(BOSS_SPECIAL_ABILITIES[speciesId]), color: "#ff5f73", code: "BOSS", icon: BOSS_SPECIAL_ABILITIES[speciesId].icon };
         const ultimate = { ...cloneAbility(BOSS_ULTIMATE_ABILITIES[speciesId]), color: finalBoss ? "#ffd36a" : "#b878ff", code: "ULT", icon: "终" };
         if (finalBoss) ultimate.damage = Math.round((ultimate.damage || 80) * 1.28);
-        boss.skillSet = [baseAbility, formAbility, special, ultimate].filter(Boolean);
+        const comboAbilities = [
+          { name: `${sp.name}·猎潮突进`, icon: "突", type: "dash", dashDistance: finalBoss ? 390 : 320, width: 96, damage: finalBoss ? 116 : 86, stun: 0.9, fast: true, cooldown: 5 },
+          { name: "深海震荡波", icon: "震", type: "nova", radius: finalBoss ? 285 : 230, damage: finalBoss ? 108 : 78, slow: 1.2, fast: true, cooldown: 5 },
+          { name: "召潮幼鱼群", icon: "召", type: "summon", count: finalBoss ? 5 : 4, damage: 0, cooldown: 7 },
+          { name: "裂海连珠弹", icon: "弹", type: "barrage", count: finalBoss ? 7 : 5, spread: 0.62, range: finalBoss ? 610 : 520, width: 25, damage: finalBoss ? 72 : 54, slow: 0.8, fast: true, cooldown: 6 }
+        ];
+        boss.skillSet = [baseAbility, formAbility, special, ultimate, ...comboAbilities].filter(Boolean);
         boss.bossName = finalBoss ? `终焉·${form ? form.name : sp.name}` : isSmallBoss ? `巡海小BOSS·${form ? form.name : sp.name}` : `区域BOSS·${form ? form.name : sp.name}`;
         boss.bossTier = form ? form.visual.tier : 5;
         fishes.push(boss);
@@ -10583,7 +11128,14 @@
               boss.nextSkillAt = Math.max(boss.nextSkillAt, elapsed + 0.55);
             } else if (elapsed >= boss.nextSkillAt) {
               triggerBossSkill(boss);
-              boss.nextSkillAt = elapsed + rand(6.2, 8.8);
+              boss.comboChain = (boss.comboChain || 0) + 1;
+              const chaining = boss.comboChain < 2;
+              if (chaining) {
+                boss.nextSkillAt = elapsed + (boss.isFinal ? rand(0.96, 1.32) : rand(1.08, 1.48));
+              } else {
+                boss.comboChain = 0;
+                boss.nextSkillAt = elapsed + (boss.isFinal ? rand(1.95, 2.65) : boss.isSmallBoss ? rand(2.8, 3.65) : rand(2.25, 3.05));
+              }
             }
           }
         } else if (bossState.finalQueued) {
@@ -10617,7 +11169,7 @@
         canvas.style.height = H + "px";
         ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
         VIEW_SCALE = clamp(Math.min(W / 1080, H / 760), 0.76, 1.08);
-        WORLD_W = 7200;
+        WORLD_W = 19200;
         WORLD_H = 7200;
 
         if (state === "playing" || state === "paused" || state === "dying") {
@@ -10660,7 +11212,10 @@
       function getDirectorTarget() {
         const zoneIndex = getCurrentZoneIndex(camera.y + H * 0.48);
         const danger = ZONES[zoneIndex]?.danger || 0.15;
-        return clamp(Math.round((W < 720 ? 26 : 32) + (danger - 0.14) * 16 + (player && player.level > 45 ? 2 : 0)), 24, 38);
+        // Target the school size around the player, not merely on the huge map.
+        // A larger pool plus faster offscreen recycling keeps 24–38 fish readable
+        // inside the active camera even while prey flee and hunters chase.
+        return clamp(Math.round((W < 720 ? 46 : 51) + (danger - 0.14) * 18 + (player && player.level > 45 ? 2 : 0)), 44, 58);
       }
 
       function getDirectorMix() {
@@ -10677,7 +11232,7 @@
       }
 
       function getDirectorSchool() {
-        return fishes.filter((fish) => fish.state === "alive" && !fish.dead && !fish.isBoss && !fish.isTide && !fish.isGuardian && !fish.isLureShark && !fish.isMilestoneTide);
+        return fishes.filter((fish) => fish.state === "alive" && !fish.dead && !fish.isBoss && !fish.isBossMinion && !fish.isTide && !fish.isGuardian && !fish.isLureShark && !fish.isMilestoneTide);
       }
 
       function pickDirectorType() {
@@ -10708,10 +11263,10 @@
         let schoolCount = getDirectorSchool().length;
         let recycledThisTick = 0;
         let changed = false;
-        const nearMarginX = Math.max(120, W * 0.12);
-        const nearMarginY = Math.max(100, H * 0.16);
+        const nearMarginX = Math.max(W < 720 ? 32 : 72, W * 0.08);
+        const nearMarginY = Math.max(W < 720 ? 36 : 56, H * 0.08);
         for (const fish of fishes) {
-          if (fish.state !== "alive" || fish.isBoss || fish.isTide || fish.isGuardian || fish.isMilestoneTide) continue;
+          if (fish.state !== "alive" || fish.isBoss || fish.isBossMinion || fish.isTide || fish.isGuardian || fish.isMilestoneTide) continue;
           if (player.devour && player.devour.target === fish) continue;
           const inNearView = fish.x > camera.x - nearMarginX && fish.x < camera.x + W + nearMarginX
             && fish.y > camera.y - nearMarginY && fish.y < camera.y + H + nearMarginY;
@@ -10723,8 +11278,8 @@
             fish.directorOutsideTimer = (fish.directorOutsideTimer || 0) + dt;
           }
           const tooFar = Math.hypot(fish.x - player.x, fish.y - player.y) > recycleRadius;
-          const driftedOffscreen = passiveSchoolFish && (fish.directorOutsideTimer || 0) > 0.85
-            && schoolCount > Math.ceil(target * 0.7) && recycledThisTick < 3;
+          const driftedOffscreen = passiveSchoolFish && (fish.directorOutsideTimer || 0) > 0.48
+            && schoolCount > Math.ceil(target * 0.68) && recycledThisTick < 6;
           if (tooFar || driftedOffscreen) {
             fish.state = "recycled";
             fish.dead = true;
@@ -10738,6 +11293,15 @@
         if (deficit > 0) {
           const burst = Math.min(3, deficit);
           for (let index = 0; index < burst; index += 1) spawnEnhancedFish();
+        }
+        if (!tideState.active) {
+          const minVisible = 24;
+          const visibleSchool = getDirectorSchool().filter((fish) => fish.x > camera.x && fish.x < camera.x + W && fish.y > camera.y && fish.y < camera.y + H).length;
+          const visibleDeficit = minVisible - visibleSchool;
+          if (visibleDeficit > 0) {
+            const burst = Math.min(3, visibleDeficit);
+            for (let index = 0; index < burst; index += 1) spawnEnhancedFish(null, true, true);
+          }
         }
       }
 
@@ -10939,6 +11503,7 @@
           attack,
           attackCooldown: cooldownBase,
           attackTimer: rand(0.25, 0.7),
+          contactTimer: 0,
           attackAnim: 0,
           age: rand(0, 10),
           phase: rand(0, TAU),
@@ -11030,11 +11595,11 @@
         return { speciesId, level: enemyLevel, size: getUnitFishSize() * visualScale, type, variant, zoneIndex };
       }
 
-      function spawnEnhancedFish(forceType = null) {
+      function spawnEnhancedFish(forceType = null, allowAboveTarget = false, edgeInside = false) {
         const school = getDirectorSchool();
         const target = getDirectorTarget();
         const visible = school.filter((fish) => fish.x > camera.x - 80 && fish.x < camera.x + W + 80 && fish.y > camera.y - 80 && fish.y < camera.y + H + 80);
-        if ((!forceType && school.length >= target) || school.length >= 38 || fishes.filter((fish) => fish.state === "alive").length >= getFishLimitEnhanced()) return false;
+        if ((!allowAboveTarget && !forceType && school.length >= target) || school.length >= target + 18 || fishes.filter((fish) => fish.state === "alive").length >= getFishLimitEnhanced()) return false;
 
         const nearHigh = visible.filter((fish) => fish.level > player.level).length;
         const nearSame = visible.filter((fish) => fish.level === player.level).length;
@@ -11052,9 +11617,18 @@
           x = rand(Math.max(margin, camera.x + 70), Math.min(WORLD_W - margin, camera.x + W - 70));
           if (y < 100 || y > WORLD_H - margin) y = edge === 2 ? camera.y + H + 70 + roll.size : camera.y - 70 - roll.size;
         }
+        if (edgeInside) {
+          if (edge === 0 || edge === 1) {
+            x = edge === 0 ? camera.x + 20 : camera.x + W - 20;
+            y = rand(Math.max(86, camera.y + 78), Math.min(WORLD_H - 96, camera.y + H - 78));
+          } else {
+            y = edge === 2 ? camera.y + 86 : camera.y + H - 82;
+            x = rand(Math.max(margin, camera.x + 54), Math.min(WORLD_W - margin, camera.x + W - 54));
+          }
+        }
         x = clamp(x, margin, WORLD_W - margin);
         y = clamp(y, 86, WORLD_H - margin);
-        if (Math.hypot(x - player.x, y - player.y) < Math.max(260, Math.min(W, H) * 0.38)) {
+        if (!edgeInside && Math.hypot(x - player.x, y - player.y) < Math.max(260, Math.min(W, H) * 0.38)) {
           x = clamp(player.x + (x < player.x ? 1 : -1) * (Math.max(W, 720) * 0.55), margin, WORLD_W - margin);
           y = clamp(player.y + rand(-H * 0.3, H * 0.3), 86, WORLD_H - margin);
         }
@@ -11106,6 +11680,7 @@
           attackTimer: 0,
           invulnerable: 10.5,
           hitImmunity: 0,
+          contactHitImmunity: 0,
           heartbeatTimer: 0,
           lowHpPulse: 0,
           hurtIndicators: [],
@@ -11116,6 +11691,7 @@
           pendingEvolutionLevel: null,
           shopOpen: false,
           coins: 0,
+          starterStipend: 0,
           gear: {},
           ownedGear: {},
           equippedSlots: [],
@@ -11440,7 +12016,7 @@
         pointer.id = null;
         lastInput = "pointer";
 
-        WORLD_W = 7200;
+        WORLD_W = 19200;
         WORLD_H = 7200;
         buildEnhancedScenery();
         buildWorldItems();
@@ -11509,6 +12085,16 @@
 
       function updateEnhancedGame(dt) {
         elapsed += dt;
+        if (player && elapsed <= 60 && player.coins < 300) {
+          // First-minute exploration stipend guarantees the 300-coin starter gear
+          // window even for a cautious player who is still learning to hunt.
+          player.starterStipend = (player.starterStipend || 0) + dt * 5.2;
+          const stipendWhole = Math.floor(player.starterStipend);
+          if (stipendWhole > 0) {
+            player.starterStipend -= stipendWhole;
+            player.coins = Math.min(300, player.coins + stipendWhole);
+          }
+        }
         player.globalCooldown = Math.max(0, (player.globalCooldown || 0) - dt);
         for (const slot of ABILITY_KEYS) {
           player.cooldowns[slot] = Math.max(0, (player.cooldowns[slot] || 0) - dt);
@@ -11540,6 +12126,7 @@
         }
         player.invulnerable = Math.max(0, player.invulnerable - dt);
         player.hitImmunity = Math.max(0, (player.hitImmunity || 0) - dt);
+        player.contactHitImmunity = Math.max(0, (player.contactHitImmunity || 0) - dt);
         if (player.hurtIndicators && player.hurtIndicators.length) {
           for (const indicator of player.hurtIndicators) indicator.life -= dt;
           player.hurtIndicators = player.hurtIndicators.filter((indicator) => indicator.life > 0);
@@ -12186,7 +12773,8 @@
         const multiplier = getComboMultiplier(nextCombo);
         const preySpecies = getSpecies(prey.species || player.species);
         const baseXp = (6 + prey.size * 0.34 + prey.level * 7.5) * (prey.type === "same" ? 1.1 : prey.type === "huge" ? 1.28 : 1) * (preySpecies.xpMul || 1);
-        const xpGain = Math.max(1, Math.round(baseXp * player.xpGainMul * getZoneXpMul(player.y, prey.species) * XP_PACING_MULTIPLIER * (1 + (multiplier - 1) * 0.04)));
+        const earlyXpPacing = player.level <= 5 ? 0.52 : player.level <= 10 ? 0.64 : player.level <= 25 ? 0.78 : player.level <= 45 ? 0.9 : 1;
+        const xpGain = Math.max(1, Math.round(baseXp * player.xpGainMul * getZoneXpMul(player.y, prey.species) * XP_PACING_MULTIPLIER * earlyXpPacing * (1 + (multiplier - 1) * 0.04)));
         const wasFull = player.level < MAX_LEVEL && player.xp >= player.xpNeeded;
         const projectedXp = player.level >= MAX_LEVEL
           ? player.xpNeeded
@@ -12230,7 +12818,9 @@
         const gained = Math.round(prey.points * projection.multiplier * (ZONES[zone]?.reward?.score || 1));
         score += gained;
         eaten += 1;
-        player.coins += Math.max(1, Math.round(prey.points * 0.06 * player.coinMul * getZoneCoinMul(player.y)));
+        const comboCoinMul = 1 + Math.min(0.8, Math.max(0, projection.multiplier - 1) * 0.12);
+        const coinGain = Math.max(8, Math.round(prey.points * 0.32 * comboCoinMul * player.coinMul * getZoneCoinMul(player.y)));
+        player.coins += coinGain;
         if (player.devourCooldownRefund > 0) {
           for (const slot of ABILITY_KEYS) {
             player.cooldowns[slot] = Math.max(0, (player.cooldowns[slot] || 0) - player.devourCooldownRefund);
@@ -12429,6 +13019,7 @@
           const fishSp = getSpecies(fish.species);
           fish.age += dt;
           fish.hitFlash = Math.max(0, fish.hitFlash - dt);
+          fish.contactTimer = Math.max(0, (fish.contactTimer || 0) - dt);
           fish.attackAnim = Math.max(0, fish.attackAnim - dt);
           fish.slowTimer = Math.max(0, fish.slowTimer - dt);
           fish.puffTimer = Math.max(0, fish.puffTimer - dt);
@@ -12436,6 +13027,7 @@
           fish.gulpTimer = Math.max(0, (fish.gulpTimer || 0) - dt);
           fish.calmTimer = Math.max(0, (fish.calmTimer || 0) - dt);
           fish.stunTimer = Math.max(0, (fish.stunTimer || 0) - dt);
+          updateBossPoiseState(fish, dt);
           fish.evadeTimer = Math.max(0, (fish.evadeTimer || 0) - dt);
           fish.huntMarkTimer = Math.max(0, (fish.huntMarkTimer || 0) - dt);
           fish.windupTimer = Math.max(0, (fish.windupTimer || 0) - dt);
@@ -12484,11 +13076,12 @@
 
           const enemyCountersPlayer = isSpeciesCounter(fish.species, player.species);
           const playerCountersEnemy = isSpeciesCounter(player.species, fish.species);
-          const huntSight = clamp(Math.max(W, H) * 0.44, 330, 570) * (stealth.hidden ? stealthFactor : 1);
-          const lowHealth = fish.hp / Math.max(1, fish.maxHp) < 0.28;
+          const huntSight = clamp(Math.max(W, H) * 0.64, 460, 840) * (stealth.hidden ? stealthFactor : 1);
+          const lowHealth = fish.hp / Math.max(1, fish.maxHp) < 0.24;
           const guardRecord = fish.isZoneGateGuard && regionState.zoneGuards ? regionState.zoneGuards.find((entry) => entry.zone === fish.guardZone) : null;
           const guardHomeDistance = Math.hypot(fish.x - (fish.homeX ?? fish.x), fish.y - (fish.homeY ?? fish.y));
           const guardLeash = fish.leashRadius || 680;
+          const guardLineY = fish.isZoneGateGuard ? WORLD_H * ZONES[fish.guardZone].start : 0;
           let guardingReturn = false;
           if (fish.isZoneGateGuard && guardRecord && !guardRecord.unlocked) {
             if (fish.returningHome) {
@@ -12502,33 +13095,31 @@
               } else {
                 const backX = (fish.homeX - fish.x) / Math.max(1, guardHomeDistance);
                 const backY = (fish.homeY - fish.y) / Math.max(1, guardHomeDistance);
-                vx = backX * fish.speed * 1.08 * speedFactor;
-                vy = backY * fish.speed * 1.08 * speedFactor;
+                vx = backX * fish.speed * 1.38 * speedFactor;
+                vy = backY * fish.speed * 1.38 * speedFactor;
                 fish.aggro = false;
                 fish.isHunting = false;
+                fish.gatePursuit = false;
                 fish.windupArmed = false;
                 fish.threatStage = 0;
               }
             } else {
-              if (!fish.aggro && distance < (fish.aggroRange || 430)) {
+              if (!fish.aggro && fish.gatePursuit) {
                 fish.aggro = true;
                 fish.isHunting = true;
                 guardRecord.engaged = true;
-                if (!guardRecord.announced) {
-                  guardRecord.announced = true;
-                  showToast(`⚠ ${fish.variantName || "区域守卫"}锁定追击！进入 ${ZONES[fish.guardZone].name} 前必须击败它`, "error", 3000);
-                  audio.bossCast();
-                }
               }
-              if (fish.aggro && (guardHomeDistance > guardLeash || distance > guardLeash + 140)) {
+              const retreatedAboveLine = player.y < guardLineY - 28;
+              if (fish.aggro && (retreatedAboveLine || guardHomeDistance > guardLeash || distance > guardLeash + 140)) {
                 fish.aggro = false;
                 fish.isHunting = false;
+                fish.gatePursuit = false;
                 fish.returningHome = true;
                 fish.windupTimer = 0;
                 fish.windupArmed = false;
                 fish.threatStage = 0;
                 guardingReturn = true;
-                showToast(`${fish.variantName || "区域守卫"}脱离追击，正在返回入口`, "info", 1800);
+                showToast(`${getZoneGateGuardName(fish.guardZone, fish)}脱战，正在返回警戒位`, "info", 1800);
               }
             }
           }
@@ -12537,12 +13128,17 @@
             const atHome = guardHomeDistance < 90;
             const canPursue = !fish.isZoneGateGuard || fish.aggro;
             const naturallyWeaker = relation < 0;
-            const shouldFlee = canPursue && !fish.isTide && !fish.isZoneGateGuard && (lowHealth || naturallyWeaker || (playerCountersEnemy && !enemyCountersPlayer));
+            const lowHealthFlee = lowHealth && !fish.isTide && !fish.isBoss && !fish.isBossMinion
+              && !fish.isZoneGateGuard && !fish.isGuardian && fish.type !== "predator" && fish.type !== "huge";
+            const shouldFlee = canPursue && !fish.isTide && !fish.isBoss && !fish.isBossMinion
+              && !fish.isZoneGateGuard && !fish.isGuardian && (lowHealthFlee || naturallyWeaker || (playerCountersEnemy && !enemyCountersPlayer));
             const shouldHunt = canPursue && (
               fish.isTide
-              || fish.aggro && distance < huntSight * 1.75
-              || enemyCountersPlayer && distance < huntSight * 1.32
-              || relation > 0 && distance < huntSight
+              || fish.isBoss
+              || fish.isBossMinion
+              || fish.aggro && distance < huntSight * 1.9
+              || enemyCountersPlayer && distance < huntSight * 1.45
+              || relation > 0 && distance < huntSight * 1.08
               || (fish.variantAmbush || relation === 0 && (fish.aggro || fish.hp < fish.maxHp)) && distance < Math.max(huntSight * 0.9, reaction * 1.4)
             );
             if (shouldFlee) {
@@ -12556,9 +13152,9 @@
                 fish.isHunting = false;
               }
             } else if (shouldHunt) {
-              if (enemyCountersPlayer && !fish.isTide && distance < huntSight * 1.32) fish.aggro = true;
-              if (relation > 0 && distance < huntSight) fish.aggro = true;
-              const lead = clamp(distance / Math.max(70, fish.speed + player.moveSpeed * 0.42), 0.12, 0.82);
+              if (enemyCountersPlayer && !fish.isTide && distance < huntSight * 1.45) fish.aggro = true;
+              if (relation > 0 && distance < huntSight * 1.08) fish.aggro = true;
+              const lead = clamp(distance / Math.max(70, fish.speed + player.moveSpeed * 0.42), 0.14, 0.95);
               let targetX = player.x + player.vx * lead;
               let targetY = player.y + player.vy * lead;
               // Same-species pack hunters split to stable opposite flanks instead of stacking on one line.
@@ -12582,7 +13178,13 @@
               const aimY = targetY - fish.y;
               const aimLength = Math.hypot(aimX, aimY) || 1;
               const urgency = clamp(1 - distance / Math.max(1, huntSight * 1.45), 0.15, 1);
-              const power = fish.speed * (0.72 + urgency * 0.52) * speedFactor;
+              let pursuitBoost = 1.48;
+              if (fish.isZoneGateGuard && fish.gatePursuit) pursuitBoost = 3.05;
+              else if (fish.isBoss) pursuitBoost = 2.45;
+              else if (fish.isTide || fish.isBossMinion) pursuitBoost = 2.42;
+              else if (enemyCountersPlayer) pursuitBoost = 2.12;
+              else if (relation > 0 && fish.type !== "prey") pursuitBoost = 1.82;
+              const power = fish.speed * (0.8 + urgency * 0.62) * speedFactor * pursuitBoost;
               vx += (aimX / aimLength) * power;
               vy += (aimY / aimLength) * power;
               fish.isHunting = true;
@@ -12623,7 +13225,7 @@
           let nearestThreat = null;
           let nearestThreatDistance = Infinity;
           let nearestThreatScore = Infinity;
-          if (!calm && !isNeutral) {
+          if (!calm && !isNeutral && !fish.isTide && !fish.isBoss && !fish.isBossMinion) {
             for (const other of fishes) {
               if (other === fish || other.state !== "alive" || other.dead || other.neutral) continue;
               const ox = other.x - fish.x;
@@ -12650,7 +13252,7 @@
             }
           }
 
-          if (nearestThreat) {
+          if (nearestThreat && !fish.isHunting && !fish.isFleeing && !fish.isTide && !fish.isBoss && !fish.isBossMinion) {
             const vision = (fish.size + nearestThreat.size) * 3.15 + 72;
             const urgency = 1 - nearestThreatDistance / vision;
             const power = fish.speed * (0.72 + urgency * 0.46) * speedFactor;
@@ -12692,6 +13294,8 @@
           fish.y = clamp(fish.y, 54, WORLD_H - 48);
           resolveEntityObstacles(fish, radius * 0.7, { allowBreak: false, isPlayerEntity: false });
           if (!fish.isBoss) enforceAbyssGate(fish, radius * 0.7, true);
+          resolveEnemyCollisionDamage(fish);
+          if (state !== "playing") return;
 
           const velocity = Math.hypot(vx, vy);
           if (velocity > 4) {
@@ -12783,7 +13387,7 @@
         if (openSlots <= 0) return;
         const maxRange = clamp(Math.max(W, H) * 0.58, 350, 620);
         const candidates = fishes
-          .filter((fish) => fish.state === "alive" && !fish.dead && !fish.neutral && !fish.isBoss && !fish.isTide
+          .filter((fish) => fish.state === "alive" && !fish.dead && !fish.neutral && !fish.isBoss && !fish.isBossMinion && !fish.isTide
             && !fish.calmTimer && !fish.stunTimer && !fish.returningHome && !(fish.enemyCastLock > 0)
             && elapsed >= (fish.nextEnemySkillAt || 0)
             && (fish.isHunting || fish.aggro || isSpeciesCounter(fish.species, player.species))
@@ -12839,12 +13443,38 @@
         }
       }
 
+      function resolveEnemyCollisionDamage(fish) {
+        if (!fish || !player || state !== "playing" || fish.state !== "alive" || fish.dead) return 0;
+        if (fish.neutral || fish.stunTimer > 0 || fish.calmTimer > 0 || player.devour) return 0;
+        if (player.invulnerable > 0 || (player.contactHitImmunity || 0) > 0 || (fish.contactTimer || 0) > 0) return 0;
+        const fishRadius = fish.size * VIEW_SCALE * (fish.renderScale ?? 1);
+        const playerRadius = player.size * VIEW_SCALE;
+        const touchDistance = fishRadius * 0.66 + playerRadius * 0.7;
+        if (Math.hypot(fish.x - player.x, fish.y - player.y) > touchDistance) return 0;
+        const sp = getSpecies(fish.species);
+        const raw = fish.isBoss
+          ? fish.attack * 0.34 + fish.level * 0.72 + fish.size * 0.18
+          : Math.max(4, fish.attack * 0.34 + fish.level * 0.55 + fish.size * 0.08);
+        player.contactHitImmunity = fish.isBoss ? 0.36 : 0.42;
+        const dealt = damagePlayerFromEnemyAction(fish, raw, `${sp.name}·碰撞`, {
+          collision: true,
+          guard: Boolean(fish.isZoneGateGuard)
+        });
+        if (dealt > 0) {
+          fish.contactTimer = fish.isBoss ? 0.54 : 0.68;
+          spawnBiteSparks(player.x, player.y, fish.palette, fish.isBoss ? 10 : 5);
+        } else {
+          player.contactHitImmunity = 0;
+        }
+        return dealt;
+      }
+
       function damagePlayerFromEnemyAction(fish, baseAmount, label, options = {}) {
         if (!player || !fish || state !== "playing") return 0;
         if (player.invulnerable > 0) return 0;
         if ((player.hitImmunity || 0) > 0) return 0;
         if (player.parryTimer > 0 && triggerParryCounter(fish)) return 0;
-        player.hitImmunity = 0.11;
+        player.hitImmunity = 0.17;
         const relation = getBiteRelation(fish, player);
         let damage = Math.max(1, baseAmount) * relation.mult * rand(0.92, 1.06);
         const countered = isSpeciesCounter(fish.species, player.species);
@@ -13176,9 +13806,11 @@
         for (let firstIndex = 0; firstIndex < fishes.length; firstIndex += 1) {
           const first = fishes[firstIndex];
           if (first.state !== "alive") continue;
+          if (first.isBoss || first.isTide || first.isBossMinion) continue;
           for (let secondIndex = firstIndex + 1; secondIndex < fishes.length; secondIndex += 1) {
             const second = fishes[secondIndex];
             if (second.state !== "alive") continue;
+            if (second.isBoss || second.isTide || second.isBossMinion) continue;
             const dx = second.x - first.x;
             const dy = second.y - first.y;
             const distance = Math.hypot(dx, dy) || 1;
@@ -13495,6 +14127,7 @@
           color: config.color || "#8feaff",
           icon: "普",
           isBasic: true,
+          controlSource: `${config.name}#${player.basicAttackCounter || 0}`,
           damageType: config.damageType || (player.damageType || "physical")
         };
         const dealt = damageEnemyByAbility(target, amount, ability, {
@@ -13503,7 +14136,8 @@
           stun: options.stun ?? config.stun ?? 0,
           knockback: options.knockback || 0,
           fromX: player.x,
-          fromY: player.y
+          fromY: player.y,
+          skipControl: Boolean(options.skipControl)
         });
         if (config.bleedMul && target.state === "alive") {
           target.venomTimer = Math.max(target.venomTimer || 0, config.bleedTime || 3);
@@ -13644,12 +14278,20 @@
           const dy = player.y - target.y;
           const distance = Math.hypot(dx, dy) || 1;
           const stop = player.size * VIEW_SCALE * (config.pullTo || 1.35) + target.size * VIEW_SCALE * 0.6;
-          if (distance > stop) {
+          const grabAllowed = !target.isBoss || applyPlayerControlToFish(target, {
+            slow: config.slow || 0,
+            displacement: distance > stop,
+            source: `${config.name || "触腕抓取"}#${player.basicAttackCounter || 0}`
+          });
+          if (distance > stop && grabAllowed) {
             target.x = clamp(target.x + (dx / distance) * (distance - stop), 40, WORLD_W - 40);
             target.y = clamp(target.y + (dy / distance) * (distance - stop), 80, WORLD_H - 70);
           }
           abilityEffects.push({ type: "tetherLine", x1: player.x, y1: player.y, x2: oldX, y2: oldY, color: config.color, width: 7, salt: rand(0, 1000), time: 0, duration: 0.36 });
-          landPlayerBasicHit(target, damage, config, { slow: config.slow || 0 });
+          landPlayerBasicHit(target, damage, config, {
+            slow: config.slow || 0,
+            skipControl: Boolean(target.isBoss)
+          });
           return;
         }
         const radius = config.radius || config.range || 110;
@@ -13708,12 +14350,15 @@
         fish.hitFlash = 0.24;
         fish.attackAnim = 0.24;
         fish.aggro = true;
+        if (fish.isBoss && fish.hp > 0) damageBossPoise(fish, biteAmount * 0.42);
         player.mouth = 1;
         const playerSp = getSpecies(player.species);
-        if (playerSp.slowOnHit) fish.slowTimer = Math.max(fish.slowTimer, playerSp.slowOnHit);
-        if (playerSp.shockOnHit) fish.slowTimer = Math.max(fish.slowTimer, playerSp.shockOnHit);
-        if (playerSp.inkOnHit) {
-          fish.slowTimer = Math.max(fish.slowTimer, playerSp.inkOnHit);
+        const biteSlow = Math.max(playerSp.slowOnHit || 0, playerSp.shockOnHit || 0, playerSp.inkOnHit || 0);
+        const biteControlApplied = biteSlow > 0 && applyPlayerControlToFish(fish, {
+          slow: biteSlow,
+          source: `${player.species}·缠斗#${player.basicAttackCounter || 0}`
+        });
+        if (playerSp.inkOnHit && biteControlApplied) {
           floatTexts.push({
             x: fish.x,
             y: fish.y - fish.size * VIEW_SCALE * 1.45,
@@ -13786,7 +14431,7 @@
           return;
         }
         if (player.parryTimer > 0 && triggerParryCounter(fish)) return;
-        player.hitImmunity = 0.11;
+        player.hitImmunity = 0.17;
         const info = computeBiteDamage(fish, player);
         applyDamageToPlayer(info.amount);
         triggerDefensiveGearOnHit(info.amount, fish);
@@ -13825,8 +14470,7 @@
           player.venomKiller = { species: fish.species, level: fish.level };
         }
         if (sp.passive === "static_skin" && fish.state === "alive") {
-          fish.stunTimer = Math.max(fish.stunTimer || 0, 0.9);
-          fish.slowTimer = Math.max(fish.slowTimer || 0, 1.2);
+          applyPlayerControlToFish(fish, { stun: 0.9, slow: 1.2, source: "静电反刺" });
           abilityEffects.push({ type: "chainArc", x1: player.x, y1: player.y, x2: fish.x, y2: fish.y, color: "#d5a8ff", width: 4.2, salt: rand(0, 1000), time: 0, duration: 0.34, gearFx: true });
         }
         if (sp.passive === "ink_defense" && (player.speciesProcCooldown || 0) <= 0) {
@@ -14252,9 +14896,22 @@
         fish.attackAnim = 0.3;
         fish.aggro = true;
         if (getSpecies(fish.species).evadeOnHit) fish.evadeTimer = Math.max(fish.evadeTimer || 0, 1.35);
-        if (options.stun) fish.stunTimer = Math.max(fish.stunTimer || 0, options.stun * player.skillDurationMul);
-        if (options.slow) fish.slowTimer = Math.max(fish.slowTimer || 0, options.slow * player.skillDurationMul);
-        if (options.knockback) {
+        const wantsControl = Boolean(options.stun || options.slow || options.knockback || options.pullCenter);
+        if (fish.isBoss && fish.hp > 0 && !options.skipPoise) {
+          const poiseBase = finalAmount * (options.isBasic ? 0.42 : 0.54);
+          const controlBonus = wantsControl ? (options.stun ? 70 : options.slow ? 46 : 52) : 0;
+          damageBossPoise(fish, poiseBase + controlBonus);
+        }
+        let controlAllowed = true;
+        if (wantsControl && fish.hp > 0 && !options.skipControl) {
+          controlAllowed = applyPlayerControlToFish(fish, {
+            stun: options.stun || 0,
+            slow: options.slow || 0,
+            displacement: Boolean(options.knockback || options.pullCenter),
+            source: ability.controlSource || ability.name || "攻击"
+          });
+        }
+        if (controlAllowed && options.knockback && fish.state === "alive") {
           const dx = fish.x - (options.fromX ?? player.x);
           const dy = fish.y - (options.fromY ?? player.y);
           const distance = Math.hypot(dx, dy) || 1;
@@ -14262,7 +14919,7 @@
           fish.x = clamp(fish.x + (dx / distance) * push, 40, WORLD_W - 40);
           fish.y = clamp(fish.y + (dy / distance) * push, 80, WORLD_H - 70);
         }
-        if (options.pullCenter) {
+        if (controlAllowed && options.pullCenter && fish.state === "alive") {
           const dx = options.pullCenter.x - fish.x;
           const dy = options.pullCenter.y - fish.y;
           const distance = Math.hypot(dx, dy) || 1;
@@ -14443,8 +15100,14 @@
           if (distance > radius + fish.size * VIEW_SCALE * 0.72) continue;
           if (mode === "whirlpool" && spec.pullPerTick) {
             const pull = Math.min(spec.pullPerTick * (player.skillRangeMul || 1), Math.max(0, distance - player.size * VIEW_SCALE * 0.9));
-            fish.x = clamp(fish.x + (dx / distance) * pull, 40, WORLD_W - 40);
-            fish.y = clamp(fish.y + (dy / distance) * pull, 80, WORLD_H - 70);
+            const pullAllowed = !fish.isBoss || applyPlayerControlToFish(fish, {
+              displacement: true,
+              source: spec.name || "漩涡领域"
+            });
+            if (pullAllowed) {
+              fish.x = clamp(fish.x + (dx / distance) * pull, 40, WORLD_W - 40);
+              fish.y = clamp(fish.y + (dy / distance) * pull, 80, WORLD_H - 70);
+            }
           }
           if (mode === "poison" && spec.venomScale) {
             fish.venomTimer = Math.max(fish.venomTimer || 0, 3.8);
@@ -14459,7 +15122,7 @@
               slow: spec.slow || 0
             });
           } else if (spec.slow) {
-            fish.slowTimer = Math.max(fish.slowTimer || 0, spec.slow * player.skillDurationMul);
+            applyPlayerControlToFish(fish, { slow: spec.slow, source: spec.name || "领域减速" });
           }
         }
         if (mode === "heal" || mode === "tide" || mode === "sanctuary") {
@@ -14533,8 +15196,14 @@
           if (distance > radius + fish.size * VIEW_SCALE * 0.72) continue;
           if (effect.pull) {
             const pull = Math.min(effect.pull, Math.max(0, distance - 14));
-            fish.x = clamp(fish.x + (dx / distance) * pull, 40, WORLD_W - 40);
-            fish.y = clamp(fish.y + (dy / distance) * pull, 80, WORLD_H - 70);
+            const pullAllowed = !fish.isBoss || applyPlayerControlToFish(fish, {
+              displacement: true,
+              source: spec.name || "延时牵引"
+            });
+            if (pullAllowed) {
+              fish.x = clamp(fish.x + (dx / distance) * pull, 40, WORLD_W - 40);
+              fish.y = clamp(fish.y + (dy / distance) * pull, 80, WORLD_H - 70);
+            }
           }
           if (effect.taunt) {
             fish.aggro = true;
@@ -14550,7 +15219,7 @@
               fromY: effect.y
             });
           } else if (effect.slow) {
-            fish.slowTimer = Math.max(fish.slowTimer || 0, effect.slow * player.skillDurationMul);
+            applyPlayerControlToFish(fish, { slow: effect.slow, source: spec.name || "延时陷阱" });
           }
         }
         if (spec.healPct) healPlayerByAbility(player.maxHp * spec.healPct * player.skillPowerMul);
@@ -14622,12 +15291,21 @@
         const extraControl = jellyBoost ? 0.3 : 0;
         let total = 0;
         for (const fish of getSignatureTargets(radius, 99)) {
-          fish.aggro = false;
-          fish.calmTimer = Math.max(fish.calmTimer || 0, ((ability.calm || 2.8) + extraControl) * player.skillDurationMul);
-          fish.stunTimer = Math.max(fish.stunTimer || 0, ((ability.stun || 1.1) + extraControl) * player.skillDurationMul);
-          fish.attackTimer = Math.max(fish.attackTimer || 0, 1.4);
+          const controlled = applyPlayerControlToFish(fish, {
+            stun: (ability.stun || 1.1) + extraControl,
+            slow: ability.slow || 0,
+            source: ability.name || "催眠波"
+          });
+          if (controlled) {
+            fish.aggro = false;
+            fish.calmTimer = Math.max(fish.calmTimer || 0, ((ability.calm || 2.8) + extraControl) * player.skillDurationMul);
+            fish.attackTimer = Math.max(fish.attackTimer || 0, 1.4);
+          }
           if (ability.damage) {
-            total += damageEnemyByAbility(fish, Math.max(1, Math.round(ability.damage * player.skillPowerMul * (1 + 0.035 * (player.level - 1)))), ability, { slow: ability.slow || 0 });
+            total += damageEnemyByAbility(fish, Math.max(1, Math.round(ability.damage * player.skillPowerMul * (1 + 0.035 * (player.level - 1)))), ability, {
+              slow: ability.slow || 0,
+              skipControl: true
+            });
           }
         }
         abilityEffects.push({ type: "hypnosisWave", x: player.x, y: player.y, radius, color: ability.color || "#d7a1ff", time: 0, duration: 0.82 });
@@ -14710,12 +15388,22 @@
         const oldX = target.x;
         const oldY = target.y;
         const pullDistance = player.size * VIEW_SCALE * 1.55 + target.size * VIEW_SCALE * 0.55;
-        target.x = clamp(player.x + Math.cos(aim) * pullDistance, 40, WORLD_W - 40);
-        target.y = clamp(player.y + Math.sin(aim) * pullDistance, 80, WORLD_H - 70);
-        abilityEffects.push({ type: "tetherLine", x1: oldX, y1: oldY, x2: target.x, y2: target.y, color: ability.color || "#ffd36a", width: 8, salt: rand(0, 1000), time: 0, duration: 0.34, gearFx: true });
+        const executePullAllowed = !target.isBoss || applyPlayerControlToFish(target, {
+          stun: ability.stun || 0,
+          displacement: true,
+          source: ability.name || "处决撕咬"
+        });
+        if (executePullAllowed) {
+          target.x = clamp(player.x + Math.cos(aim) * pullDistance, 40, WORLD_W - 40);
+          target.y = clamp(player.y + Math.sin(aim) * pullDistance, 80, WORLD_H - 70);
+          abilityEffects.push({ type: "tetherLine", x1: oldX, y1: oldY, x2: target.x, y2: target.y, color: ability.color || "#ffd36a", width: 8, salt: rand(0, 1000), time: 0, duration: 0.34, gearFx: true });
+        }
         const lowHealth = target.hp / Math.max(1, target.maxHp) <= (ability.executeThreshold || 0.28);
         const rawDamage = getAbilityDamage(ability.damage || 115) * (lowHealth ? ability.executeMul || 1.8 : 1);
-        const dealt = damageEnemyByAbility(target, Math.max(1, Math.round(rawDamage)), ability, { stun: ability.stun || 0 });
+        const dealt = damageEnemyByAbility(target, Math.max(1, Math.round(rawDamage)), ability, {
+          stun: ability.stun || 0,
+          skipControl: Boolean(target.isBoss)
+        });
         if (ability.healPct && dealt > 0) healPlayerByAbility(dealt * ability.healPct);
         abilityEffects.push({ type: "biteSlash", x: target.x, y: target.y, count: lowHealth ? 6 : 3, color: lowHealth ? "#ffe27a" : (ability.color || "#ffd36a"), time: 0, duration: 0.5 });
         spawnBiteSparks(target.x, target.y, target.palette, lowHealth ? 24 : 14);
@@ -14739,11 +15427,20 @@
           const dy = player.y - target.y;
           const distance = Math.hypot(dx, dy) || 1;
           const stopDistance = player.size * VIEW_SCALE * (ability.pullTo || 1.55) + target.size * VIEW_SCALE * 0.62;
-          if (distance > stopDistance) {
+          const wantsPull = distance > stopDistance;
+          const octopusSlow = player.gear && player.gear.octopus_black_ink
+            ? Math.max(ability.slow || 1.8, (ability.slow || 1.8) + 1.2)
+            : (ability.slow || 0);
+          const controlAllowed = applyPlayerControlToFish(target, {
+            stun: ability.stun || 0,
+            slow: octopusSlow,
+            displacement: wantsPull,
+            source: ability.name || "八腕牵引"
+          });
+          if (wantsPull && controlAllowed) {
             const pull = distance - stopDistance;
             target.x = clamp(target.x + (dx / distance) * pull, 40, WORLD_W - 40);
             target.y = clamp(target.y + (dy / distance) * pull, 80, WORLD_H - 70);
-            if (player.gear && player.gear.octopus_black_ink) target.slowTimer = Math.max(target.slowTimer || 0, (ability.slow || 1.8) * player.skillDurationMul + 1.2);
           }
           abilityEffects.push({
             type: "tetherLine",
@@ -14760,11 +15457,9 @@
           if (ability.damage) {
             totalDamage += damageEnemyByAbility(target, Math.max(1, Math.round(getAbilityDamage(ability.damage))), ability, {
               slow: ability.slow || 0,
-              stun: ability.stun || 0
+              stun: ability.stun || 0,
+              skipControl: true
             });
-          } else {
-            if (ability.slow) target.slowTimer = Math.max(target.slowTimer || 0, ability.slow * player.skillDurationMul);
-            if (ability.stun) target.stunTimer = Math.max(target.stunTimer || 0, ability.stun * player.skillDurationMul);
           }
         });
         if (targets.length) {
@@ -15992,6 +16687,42 @@
             ctx.beginPath();
             ctx.arc(effect.x, effect.y, radius * (effect.type === "orbitalOpen" ? 0.72 : 1.12), 0, TAU);
             ctx.stroke();
+          } else if (effect.type === "bossPoiseBreak") {
+            const burstRadius = Math.max(34, effect.radius * (0.32 + progress * 0.78));
+            ctx.globalAlpha = alpha;
+            ctx.shadowColor = "#7eeeff";
+            ctx.shadowBlur = 34;
+            ctx.strokeStyle = "#c7fbff";
+            ctx.lineWidth = 8 - progress * 5;
+            ctx.beginPath();
+            ctx.arc(effect.x, effect.y, burstRadius, 0, TAU);
+            ctx.stroke();
+            ctx.strokeStyle = "rgba(255, 246, 169, 0.94)";
+            ctx.lineWidth = 3;
+            ctx.setLineDash([14, 9]);
+            ctx.beginPath();
+            ctx.arc(effect.x, effect.y, burstRadius * 0.7, 0, TAU);
+            ctx.stroke();
+            ctx.setLineDash([]);
+            for (let shard = 0; shard < 18; shard += 1) {
+              const angle = (shard / 18) * TAU + time * 0.7;
+              const inner = burstRadius * (0.38 + (shard % 3) * 0.08);
+              const outer = burstRadius * (0.72 + (shard % 4) * 0.09);
+              ctx.lineWidth = shard % 2 ? 3 : 5;
+              ctx.beginPath();
+              ctx.moveTo(effect.x + Math.cos(angle) * inner, effect.y + Math.sin(angle) * inner);
+              ctx.lineTo(effect.x + Math.cos(angle + 0.06) * outer, effect.y + Math.sin(angle + 0.06) * outer);
+              ctx.stroke();
+            }
+            ctx.shadowBlur = 12;
+            ctx.font = '950 22px "Microsoft YaHei UI", "PingFang SC", sans-serif';
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.lineWidth = 6;
+            ctx.strokeStyle = "rgba(5, 28, 44, 0.96)";
+            ctx.strokeText("韧性碎裂 · 眩晕 3 秒", effect.x, effect.y - burstRadius * 0.34);
+            ctx.fillStyle = "#fff5b8";
+            ctx.fillText("韧性碎裂 · 眩晕 3 秒", effect.x, effect.y - burstRadius * 0.34);
           } else if (effect.type === "bossPortal") {
             const portalAlpha = clamp(0.48 + progress * 0.46 + Math.sin(time * 7.5) * 0.06, 0.35, 1);
             const radius = 82 + progress * 48;
@@ -16086,7 +16817,7 @@
             ctx.fillStyle = "rgba(255, 54, 83, 0.16)";
             ctx.lineWidth = 5 + progress * 6;
             ctx.setLineDash([18 + progress * 14, 10]);
-            if (effect.sub === "ray" || effect.sub === "barrage") {
+            if (effect.sub === "ray" || effect.sub === "barrage" || effect.sub === "dash") {
               for (const angle of effect.angles || [effect.angle]) {
                 ctx.save();
                 ctx.translate(effect.x, effect.y);
@@ -16124,10 +16855,10 @@
               ctx.stroke();
             }
             ctx.setLineDash([]);
-            const labelX = effect.sub === "ray" || effect.sub === "barrage"
+            const labelX = effect.sub === "ray" || effect.sub === "barrage" || effect.sub === "dash"
               ? effect.x + Math.cos(effect.angles ? effect.angles[0] : effect.angle) * Math.min(effect.range * 0.44, 190)
               : effect.x;
-            const labelY = effect.sub === "ray" || effect.sub === "barrage"
+            const labelY = effect.sub === "ray" || effect.sub === "barrage" || effect.sub === "dash"
               ? effect.y + Math.sin(effect.angles ? effect.angles[0] : effect.angle) * Math.min(effect.range * 0.44, 190)
               : effect.y;
             ctx.font = '900 16px "Microsoft YaHei UI", "PingFang SC", sans-serif';
@@ -17197,35 +17928,17 @@
           const viewLeft = Math.max(0, camera.x - 80);
           const viewRight = Math.min(WORLD_W, camera.x + W + 80);
           ctx.save();
-          const seal = ctx.createLinearGradient(viewLeft, 0, viewRight, 0);
-          seal.addColorStop(0, "rgba(117, 209, 255, 0)");
-          seal.addColorStop(0.26, rgbWithAlpha(zone.palette.accent, 0.55));
-          seal.addColorStop(0.5, "rgba(255, 225, 145, 0.86)");
-          seal.addColorStop(0.74, rgbWithAlpha(zone.palette.accent, 0.55));
-          seal.addColorStop(1, "rgba(117, 209, 255, 0)");
-          ctx.strokeStyle = seal;
-          ctx.shadowColor = zone.palette.accent;
-          ctx.shadowBlur = 16;
-          ctx.lineWidth = 5;
-          ctx.setLineDash([22, 14]);
-          ctx.lineDashOffset = -time * 26;
+          // The threshold is a trigger for the guard's pursuit, never a physical wall.
+          // Only sparse edge chevrons mark where crossing starts the chase.
+          ctx.globalAlpha = 0.24 + Math.sin(time * 2.6 + zoneIndex) * 0.08;
+          ctx.strokeStyle = zone.palette.accent;
+          ctx.lineWidth = 2;
+          ctx.setLineDash([7, 18]);
           ctx.beginPath();
-          ctx.moveTo(viewLeft, gateY);
-          ctx.lineTo(viewRight, gateY);
+          ctx.moveTo(guard ? guard.homeX - 118 : WORLD_W * 0.5 - 118, gateY);
+          ctx.lineTo(guard ? guard.homeX + 118 : WORLD_W * 0.5 + 118, gateY);
           ctx.stroke();
           ctx.setLineDash([]);
-          const sealPulse = 0.5 + Math.sin(time * 3.2 + zoneIndex) * 0.5;
-          for (let x = Math.ceil(viewLeft / 180) * 180; x < viewRight; x += 180) {
-            ctx.globalAlpha = 0.34 + sealPulse * 0.2;
-            ctx.fillStyle = zone.palette.accent;
-            ctx.beginPath();
-            ctx.moveTo(x, gateY - 9);
-            ctx.lineTo(x + 8, gateY);
-            ctx.lineTo(x, gateY + 9);
-            ctx.lineTo(x - 8, gateY);
-            ctx.closePath();
-            ctx.fill();
-          }
           ctx.globalAlpha = 1;
           if (guard) {
             const aggro = guard.aggro && !guard.returningHome;
@@ -17257,9 +17970,10 @@
             ctx.lineJoin = "round";
             ctx.lineWidth = 4;
             ctx.strokeStyle = "rgba(20, 8, 18, 0.9)";
-            ctx.strokeText(`${aggro ? "追击范围" : "入口警戒范围"} · ${guard.variantName}`, guard.homeX, guard.homeY - 74);
+            const gateLabel = `${aggro ? "越线高速追击" : "越线触发追击"} · ${getZoneGateGuardName(zoneIndex, guard)}`;
+            ctx.strokeText(gateLabel, guard.homeX, guard.homeY - 74);
             ctx.fillStyle = aggro ? "#ff9aa8" : "#ffe29a";
-            ctx.fillText(`${aggro ? "追击范围" : "入口警戒范围"} · ${guard.variantName}`, guard.homeX, guard.homeY - 74);
+            ctx.fillText(gateLabel, guard.homeX, guard.homeY - 74);
           }
           ctx.restore();
         }
@@ -19762,7 +20476,7 @@
             avgX /= tideFish.length;
             avgY /= tideFish.length;
             const tideDist = Math.round(Math.hypot(avgX - player.x, avgY - player.y));
-            drawDirectionMarker(avgX, avgY, "#ffd36a", `鱼潮 ${tideFish.length}/50 · ${tideDist}m`, time, W < 720 ? 72 : 96);
+            drawDirectionMarker(avgX, avgY, "#ffd36a", `鱼潮 ${tideFish.length}/${tideState.total || 100} · ${tideDist}m`, time, W < 720 ? 72 : 96);
             return;
           }
         }
@@ -20457,7 +21171,7 @@
 
       $("#menuGuideBtn").addEventListener("click", () => {
         audio.ui();
-        showToast("玩法：7200×7200 宽幅七区；每区入口有守门精英，击败才解锁首入奖励。近身常驻 24–38 条鱼，捕食者会预判追击、包抄并释放带预警的普攻与技能。绿可吃/黄同级/红危险/蓝中立；Q 开局可用，E Lv.5、R Lv.6、F Lv.10；Lv.15 起每 5 级触发里程碑事件。37 件装备选 6 格。", "info", 7200);
+        showToast("玩法：19200×7200 宽幅七区；入口守卫改为越线高速追击，击败才解锁首入奖励。视野内持续保持鱼群，捕食者会预判追击、包抄并释放带预警的普攻与技能。鱼潮 100 条同级鱼合围；BOSS 带韧性条、控制递减与高频连招。37 件装备选 6 格。", "info", 7600);
       });
 
       $("#speciesBackBtn").addEventListener("click", showMainMenu);
