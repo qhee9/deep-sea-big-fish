@@ -1771,8 +1771,8 @@
 
     .boss-banner {
       top: 78px;
-      width: min(570px, calc(100vw - 28px));
-      padding: 9px 14px 10px;
+      width: min(40vw, 520px);
+      padding: 8px 11px 9px;
       border: 1px solid rgba(255, 92, 111, 0.58);
       border-radius: 17px;
       background: linear-gradient(95deg, rgba(62, 10, 31, 0.94), rgba(29, 17, 61, 0.94));
@@ -1798,6 +1798,8 @@
     }
 
     .boss-name {
+      flex: 1;
+      min-width: 0;
       font-family: var(--display);
       font-size: 17px;
       line-height: 1;
@@ -1808,6 +1810,7 @@
     }
 
     .boss-skill-hint {
+      display: none;
       margin-left: auto;
       max-width: 56%;
       overflow: hidden;
@@ -2104,13 +2107,17 @@
 
       .boss-banner {
         top: 58px;
-        width: min(360px, calc(100vw - 20px));
-        padding: 4px 8px 5px;
+        width: min(52vw, 230px);
+        padding: 4px 6px 5px;
         border-radius: 11px;
       }
 
       .boss-name {
         font-size: 12px;
+      }
+
+      .boss-tag {
+        display: none;
       }
 
       .boss-skill-hint {
@@ -4031,7 +4038,7 @@
     <div class="boss-control-state" id="bossControlState">韧性击碎后眩晕 3 秒</div>
   </div>
   <div class="tide-banner" id="tideBanner" hidden aria-live="polite">
-    <div class="tide-top"><span id="tideTitle">鱼潮来袭</span><b id="tideCount">0/100</b></div>
+    <div class="tide-top"><span id="tideTitle">鱼潮生存 · 0 击杀</span><b id="tideCount">60s</b></div>
     <div class="tide-track"><i id="tideFill"></i></div>
   </div>
   <div class="control-hint" aria-hidden="true">鼠标 / WASD 探索　·　普通攻击自动释放　·　Q/E/R/F/G 技能　·　空格暂停</div>
@@ -4433,6 +4440,12 @@
       const FISH_UNIT_SIZE = 24;
       const BOSS_FISH_SIZE = 64;
       const TIDE_INTERVAL = 120;
+      const TIDE_DURATION = 60;
+      const TIDE_REWARD_TIERS = [
+        { id: "bronze", label: "铜档", min: 8, coins: 160, score: 600, color: "#d99a63" },
+        { id: "silver", label: "银档", min: 24, coins: 380, score: 1150, color: "#d8edf7" },
+        { id: "gold", label: "金档", min: 45, coins: 720, score: 1900, color: "#ffe071" }
+      ];
       const BOSS_INTERVAL = 120;
       const EVENT_COUNTDOWN = 5;
       function getUnitFishSize() {
@@ -4590,7 +4603,7 @@
         seahorse: {
           id: "seahorse", name: "海马", en: "SEAHORSE", playable: true,
           role: "magic", damageType: "magic",
-          tag: "海皇祝福 · 高额经验", desc: "体型小、行踪飘忽；经验与分数收益极高，并可用祝福和光束控制战局。",
+          tag: "召唤军团 · 潮汐统御", desc: "召唤小海马群自动作战，用潮汐漩涡聚怪、军团狂热强化召唤物，并以精英骑士撕开战局。",
           xpMul: 1.8, attackMul: 0.76, speedMul: 0.96, hpMul: 0.72, baseSize: 15,
           baseHp: 68, baseAttack: 15, attackCooldown: 0.42, pointsMul: 1.65, rare: true, sway: true, passive: "tide_blessing",
           palette: { base: "#ffbf52", light: "#fff5ba", dark: "#9a5217", fin: "#66e1d0", stripe: "rgba(255, 248, 220, 0.76)", pattern: "seahorse" },
@@ -5094,6 +5107,7 @@
       let comboTimer = 0;
       let elapsed = 0;
       let spawnTimer = 0;
+      let summonIdCounter = 0;
 
       let player = null;
       let fishes = [];
@@ -5104,7 +5118,7 @@
       let worldItems = [];
       let abilityEffects = [];
       let bossState = { nextSpawnAt: 128, active: false, warning: false, bossId: null, name: "", skillHint: "", pendingSpeciesId: null, pendingX: null, pendingY: null, finalQueued: false };
-      let tideState = { nextAt: 120, active: false, warning: false, batchId: 0, speciesId: null, pendingSpeciesId: null, name: "", total: 100, completed: 0 };
+      let tideState = { nextAt: 120, active: false, warning: false, batchId: 0, speciesId: null, pendingSpeciesId: null, name: "", total: 0, kills: 0, completed: 0, endsAt: 0, spawnEndsAt: 0, spawnTimer: 0, cap: 36, rewardTier: null };
       let WORLD_W = 19200;
       let WORLD_H = 7200;
       let selectedSpecies = null;
@@ -5409,6 +5423,81 @@
         seahorse: { name: "终幕·海皇裁决", icon: "终", type: "ray", range: 780, width: 66, damage: 108, stun: 1.9, cooldown: 8 }
       };
 
+      const BOSS_COMBO_KITS = {
+        clownfish: [
+          { name: "炽焰连珠", icon: "珠", type: "barrage", count: 5, spread: 0.5, range: 540, width: 24, damage: 62, slow: 0.8, fast: true, cooldown: 5 },
+          { name: "海葵引力涡", icon: "涡", type: "vortex", offset: 250, radius: 230, pull: 170, damage: 72, slow: 2.2, cooldown: 7 },
+          { name: "共生小丑群", icon: "召", type: "summon", count: 4, damage: 0, cooldown: 7 },
+          { name: "焰尾冲潮", icon: "冲", type: "dash", dashDistance: 320, width: 92, damage: 84, stun: 0.8, fast: true, cooldown: 5 }
+        ],
+        shark: [
+          { name: "血潮猎袭", icon: "袭", type: "dash", dashDistance: 360, width: 100, damage: 96, stun: 0.9, fast: true, cooldown: 5 },
+          { name: "裂海连噬", icon: "噬", type: "cone", range: 390, angle: 1.35, damage: 90, slow: 1.4, cooldown: 6 },
+          { name: "血鲨群召", icon: "召", type: "summon", count: 4, damage: 0, cooldown: 7 },
+          { name: "狂潮弹幕", icon: "弹", type: "barrage", count: 6, spread: 0.58, range: 560, width: 23, damage: 58, slow: 1.1, fast: true, cooldown: 5 }
+        ],
+        jellyfish: [
+          { name: "电光疾游", icon: "游", type: "dash", dashDistance: 300, width: 96, damage: 78, stun: 1, fast: true, cooldown: 5 },
+          { name: "磁暴脉冲", icon: "磁", type: "nova", radius: 260, damage: 82, stun: 1.1, fast: true, cooldown: 6 },
+          { name: "雷母召唤", icon: "召", type: "summon", count: 4, damage: 0, cooldown: 7 },
+          { name: "电丝弹幕", icon: "丝", type: "barrage", count: 8, radial: true, range: 500, width: 22, damage: 48, stun: 0.7, cooldown: 6 }
+        ],
+        pufferfish: [
+          { name: "棘甲冲撞", icon: "撞", type: "dash", dashDistance: 320, width: 110, damage: 88, stun: 0.9, fast: true, cooldown: 5 },
+          { name: "毒刺散射", icon: "刺", type: "barrage", count: 6, spread: 0.65, range: 500, width: 22, damage: 52, slow: 1.2, fast: true, cooldown: 5 },
+          { name: "幼豚召唤", icon: "召", type: "summon", count: 4, damage: 0, cooldown: 7 },
+          { name: "膨胀震波", icon: "震", type: "nova", radius: 280, damage: 92, slow: 1.4, cooldown: 6 }
+        ],
+        eel: [
+          { name: "雷鳗突进", icon: "进", type: "dash", dashDistance: 350, width: 98, damage: 88, stun: 1.1, fast: true, cooldown: 5 },
+          { name: "万雷弹幕", icon: "雷", type: "barrage", count: 7, spread: 0.7, range: 560, width: 22, damage: 55, stun: 0.8, cooldown: 6 },
+          { name: "雷群召唤", icon: "召", type: "summon", count: 4, damage: 0, cooldown: 7 },
+          { name: "电网收束", icon: "网", type: "vortex", offset: 260, radius: 240, pull: 180, damage: 76, slow: 2.5, cooldown: 7 }
+        ],
+        anglerfish: [
+          { name: "幽灯跃迁", icon: "跃", type: "dash", dashDistance: 300, width: 90, damage: 82, slow: 1.2, fast: true, cooldown: 5 },
+          { name: "千灯齐射", icon: "灯", type: "barrage", count: 6, spread: 0.62, range: 550, width: 24, damage: 56, slow: 1.4, fast: true, cooldown: 5 },
+          { name: "幼灯召唤", icon: "召", type: "summon", count: 4, damage: 0, cooldown: 7 },
+          { name: "猎光涡眼", icon: "眼", type: "vortex", offset: 250, radius: 230, pull: 170, damage: 70, slow: 2.3, cooldown: 7 }
+        ],
+        swordfish: [
+          { name: "逐电突刺", icon: "刺", type: "dash", dashDistance: 380, width: 82, damage: 105, slow: 1.4, fast: true, cooldown: 5 },
+          { name: "裂潮剑雨", icon: "雨", type: "barrage", count: 6, spread: 0.42, range: 600, width: 21, damage: 64, slow: 1, fast: true, cooldown: 5 },
+          { name: "剑卫召集", icon: "召", type: "summon", count: 4, damage: 0, cooldown: 7 },
+          { name: "回旋剑潮", icon: "旋", type: "cone", range: 410, angle: 1.55, damage: 92, slow: 1.4, cooldown: 6 }
+        ],
+        piranha: [
+          { name: "血浪冲锋", icon: "浪", type: "dash", dashDistance: 340, width: 100, damage: 94, stun: 0.7, fast: true, cooldown: 5 },
+          { name: "碎牙弹幕", icon: "牙", type: "barrage", count: 7, spread: 0.7, range: 520, width: 22, damage: 56, slow: 1.2, fast: true, cooldown: 5 },
+          { name: "血食群召", icon: "召", type: "summon", count: 4, damage: 0, cooldown: 7 },
+          { name: "血涡绞杀", icon: "绞", type: "vortex", offset: 255, radius: 235, pull: 180, damage: 72, slow: 2.4, cooldown: 7 }
+        ],
+        manta: [
+          { name: "翼刃摆渡", icon: "翼", type: "dash", dashDistance: 330, width: 130, damage: 88, slow: 1.5, fast: true, cooldown: 5 },
+          { name: "潮翼齐射", icon: "射", type: "barrage", count: 6, spread: 0.8, range: 540, width: 27, damage: 58, slow: 1.2, cooldown: 6 },
+          { name: "幼鳐群召", icon: "召", type: "summon", count: 4, damage: 0, cooldown: 7 },
+          { name: "穹海回旋", icon: "旋", type: "vortex", offset: 270, radius: 260, pull: 195, damage: 74, slow: 2.5, cooldown: 7 }
+        ],
+        octopus: [
+          { name: "墨影穿梭", icon: "影", type: "dash", dashDistance: 300, width: 96, damage: 82, slow: 1.5, fast: true, cooldown: 5 },
+          { name: "八腕弹幕", icon: "腕", type: "barrage", count: 7, spread: 0.78, range: 520, width: 24, damage: 54, slow: 1.6, fast: true, cooldown: 5 },
+          { name: "章鱼子嗣", icon: "召", type: "summon", count: 4, damage: 0, cooldown: 7 },
+          { name: "触手风暴", icon: "触", type: "cone", range: 380, angle: 1.45, damage: 86, slow: 2.2, cooldown: 6 }
+        ],
+        lionfish: [
+          { name: "毒浪突袭", icon: "袭", type: "dash", dashDistance: 320, width: 96, damage: 84, slow: 1.6, fast: true, cooldown: 5 },
+          { name: "万棘散射", icon: "棘", type: "barrage", count: 8, radial: true, range: 500, width: 22, damage: 50, slow: 1.8, cooldown: 6 },
+          { name: "毒棘群召", icon: "召", type: "summon", count: 4, damage: 0, cooldown: 7 },
+          { name: "剧毒涡", icon: "毒", type: "vortex", offset: 250, radius: 230, pull: 165, damage: 70, slow: 2.8, cooldown: 7 }
+        ],
+        seahorse: [
+          { name: "海皇冲潮", icon: "潮", type: "dash", dashDistance: 350, width: 106, damage: 94, stun: 0.9, fast: true, cooldown: 5 },
+          { name: "圣珠弹幕", icon: "珠", type: "barrage", count: 8, radial: true, range: 540, width: 24, damage: 54, slow: 1, cooldown: 6 },
+          { name: "海马军团", icon: "召", type: "summon", count: 4, damage: 0, cooldown: 7 },
+          { name: "天潮审判", icon: "审", type: "nova", radius: 290, damage: 88, stun: 1.2, cooldown: 6 }
+        ]
+      };
+
       const BOSS_EQUIPMENT = {
         clownfish: { name: "焰冠海葵号角", code: "小丑鱼BOSS专属", desc: "G 技能改为「终幕·日蚀火环」，并强化回复与法术输出。", passive: { atkMul: 1.08, skillMul: 1.08, healBonus: 0.05 }, passiveDesc: "攻击 +8% · 法术技能 +8% · 吞噬回复 +5%" },
         shark: { name: "巨齿猎皇徽", code: "鲨鱼BOSS专属", desc: "G 技能改为「终幕·深海猎场」，强化物理爆发。", passive: { atkMul: 1.14, atkSpdMul: 0.94 }, passiveDesc: "攻击 +14% · 普攻间隔 -6%" },
@@ -5488,9 +5577,9 @@
           description: "向前方扇形射出 7 根毒棘，贯穿并减速沿途鱼群。"
         },
         seahorse: {
-          slot: "Q", name: "海皇光柱", code: "ROYAL", icon: "冠", color: "#ffe071",
-          type: "ray", cooldown: 9, range: 590, width: 40, damage: 70, stun: 1.25,
-          description: "从卷尾核心射出海皇光柱，贯穿并麻痹直线上的鱼。"
+          slot: "Q", name: "小海马群", code: "LEGION", icon: "群", color: "#ffe071",
+          type: "summon", summonKind: "small_seahorse", cooldown: 11, count: 4, duration: 8.5,
+          description: "召唤 4 只小海马环绕作战，自动向附近敌鱼发射潮汐弹；技能升级可增加数量与持续时间。"
         }
       };
 
@@ -5648,18 +5737,18 @@
         seahorse: {
           accent: "#ffe071", secondary: "#59e0cd", theme: "祝福与光束", pattern: ["wave", "nebula", "solar"], tails: ["ribbon", "royal", "royal"], fins: ["crown", "rays", "crown"], length: 1.1, height: 1.34,
           branches5: [
-            { id: "gold_seahorse", name: "金冠海马", skill: "金冠光束", type: "buff", desc: "金冠释放海皇祝福，回复生命并强化攻击、速度与减伤。" },
-            { id: "coral_seahorse", name: "珊瑚海马", skill: "珊瑚水环", type: "nova", desc: "珊瑚卷尾拍出环形水盾，震伤附近鱼群并保护自身。" }
+            { id: "gold_seahorse", name: "金冠海马", skill: "潮汐漩涡", type: "vortex", desc: "金冠卷起牵引潮汐漩涡，持续吸附并重创范围内的鱼群。" },
+            { id: "coral_seahorse", name: "珊瑚海马", skill: "潮汐漩涡", type: "vortex", desc: "珊瑚尾环化作深海漩涡，把周围鱼群拖入潮心并减速。" }
           ],
           branches10: [
-            [{ id: "sun_king", name: "日轮海龙王", skill: "日轮圣枪", type: "barrage" }, { id: "jade_dragon", name: "碧潮海马皇", skill: "碧潮王冠", type: "vortex" }],
-            [{ id: "solar_guard", name: "太阳海神", skill: "圣阳护域", type: "cone" }, { id: "emerald_rider", name: "翡翠龙骑", skill: "翡翠冲锋", type: "dash" }]
+            [{ id: "sun_king", name: "日轮海龙王", skill: "军团狂热", type: "buff" }, { id: "jade_dragon", name: "碧潮海马皇", skill: "军团狂热", type: "buff" }],
+            [{ id: "solar_guard", name: "太阳海神", skill: "军团狂热", type: "buff" }, { id: "emerald_rider", name: "翡翠龙骑", skill: "军团狂热", type: "buff" }]
           ],
           apex: [
-            { names: ["太阳海神", "翡翠龙皇"], skills: ["太阳神罚", "翡翠龙息"] },
-            { names: ["日轮龙帝", "碧潮海皇"], skills: ["日轮天枪", "碧潮龙啸"] },
-            { names: ["金冠海圣", "珊瑚龙后"], skills: ["金冠圣域", "珊瑚万环"] },
-            { names: ["太阳龙骑", "碧海骑士皇"], skills: ["太阳冲锋", "碧海天刃"] }
+            { names: ["太阳海神", "翡翠龙皇"], skills: ["精英骑士", "精英骑士"] },
+            { names: ["日轮龙帝", "碧潮海皇"], skills: ["精英骑士", "精英骑士"] },
+            { names: ["金冠海圣", "珊瑚龙后"], skills: ["精英骑士", "精英骑士"] },
+            { names: ["太阳龙骑", "碧海骑士皇"], skills: ["精英骑士", "精英骑士"] }
           ]
         }
       };
@@ -5710,6 +5799,27 @@
             ]
           });
         }
+        if (speciesId === "seahorse" && type === "vortex") {
+          Object.assign(spec, {
+            cooldown: 9,
+            offset: 255,
+            radius: 255,
+            pull: 185,
+            damage: 58,
+            slow: 2.5,
+            tidalVortex: true
+          });
+        } else if (speciesId === "seahorse" && type === "buff") {
+          Object.assign(spec, {
+            cooldown: 14,
+            radius: 0,
+            damage: 0,
+            healPct: 0,
+            buffs: [],
+            legionFrenzy: true,
+            duration: 7
+          });
+        }
         const descriptions = {
           ray: "发射贯穿直线的高能光束，对沿途鱼群造成伤害。",
           barrage: "向我方或四周发射多道专属光束，覆盖大范围鱼群。",
@@ -5719,7 +5829,9 @@
           dash: "向前高速冲锋，碾过并伤害路径上的鱼群。",
           buff: "回复生命并在短时间内强化攻击、速度与减伤。"
         };
-        spec.description = `${descriptions[type] || descriptions.nova}${spec.stun ? " 附带麻痹控制。" : spec.slow ? " 命中会施加减速。" : spec.healPct ? " 同时回复生命。" : ""}`;
+        if (spec.legionFrenzy) spec.description = "军团狂热：7 秒内海马召唤物攻速与移速大幅提升、伤害 +30%，并强化玩家普攻节奏。";
+        else if (spec.tidalVortex) spec.description = "制造潮汐漩涡，牵引范围内鱼群并造成持续法术伤害与 2.5 秒减速。";
+        else spec.description = `${descriptions[type] || descriptions.nova}${spec.stun ? " 附带麻痹控制。" : spec.slow ? " 命中会施加减速。" : spec.healPct ? " 同时回复生命。" : ""}`;
         return spec;
       }
 
@@ -5897,9 +6009,16 @@
           orbital: "召唤多个环绕自身的飞刃或能量球，持续切割贴近环轨的鱼群。",
           hypnosis: "释放催眠波，使范围内鱼群眩晕、镇静并暂时无法继续追猎。",
           sanctuary: "在身边展开持续潮池，周期回复生命、生成护盾并减速靠近的鱼群。",
-          vortex: "生成持续吸附的漩涡，将鱼群拖向中心并造成范围伤害与减速。"
+          vortex: "生成持续吸附的漩涡，将鱼群拖向中心并造成范围伤害与减速。",
+          summon: "召唤可持续作战的专属召唤物，自动跟随并攻击附近敌鱼。"
         };
-        spec.description = `${descByType[type] || "释放专属主动技能。"} 冷却 ${Number(spec.cooldown).toFixed(spec.cooldown % 1 ? 1 : 0)} 秒。`;
+        if (spec.legionFrenzy) {
+          spec.description = `军团狂热：${spec.duration || 7} 秒内海马召唤物攻速与移速大幅提升、伤害 +30%，并强化玩家普攻节奏。`;
+        } else if (spec.tidalVortex) {
+          spec.description = "制造潮汐漩涡，牵引范围内鱼群并造成持续法术伤害与 2.5 秒减速。";
+        } else {
+          spec.description = `${descByType[type] || "释放专属主动技能。"} 冷却 ${Number(spec.cooldown).toFixed(spec.cooldown % 1 ? 1 : 0)} 秒。`;
+        }
         return spec;
       }
 
@@ -6148,25 +6267,25 @@
             ]
           },
           seahorse: {
-            q: ["海皇潮池", "sanctuary", "潮", "#ffe071", { cooldown: 11, mode: "tide", color: "#ffe071", radius: 166, duration: 6, tickInterval: 0.62, damage: 0, healPerTick: 0.022, shieldPerTick: 0.011, slow: 0.5 }],
+            q: ["小海马群", "summon", "群", "#ffe071", { cooldown: 11, summonKind: "small_seahorse", count: 4, duration: 8.5 }],
             e: [
-              ["海皇祝福", "buff", "佑", "#ffe071", { cooldown: 12, radius: 195, healPct: 0.22, buffs: [{ type: "attack", value: 0.22, timer: 7 }, { type: "speed", value: 0.22, timer: 7 }, { type: "damageReduction", value: 0.25, timer: 7 }] }],
-              ["圣泡泡弹", "homing", "泡", "#8ef2e1", { count: 3, damage: 28, healPct: 0.32, slow: 1.3, flightTime: 0.46, splash: 42 }]
+              ["潮汐漩涡", "vortex", "潮", "#ffe071", { cooldown: 9, offset: 255, radius: 255, pull: 185, damage: 58, slow: 2.5, tidalVortex: true }],
+              ["潮汐漩涡", "vortex", "汐", "#8ef2e1", { cooldown: 9, offset: 255, radius: 255, pull: 185, damage: 58, slow: 2.5, tidalVortex: true }]
             ],
             r: [
-              ["泡泡囚笼", "hypnosis", "泡", "#b9fff1", { radius: 208, calm: 3.0, stun: 1.45, damage: 16 }],
-              ["洋流漩涡", "vortex", "流", "#75e6dc", { offset: 270, radius: 232, pull: 172, damage: 30, slow: 2.3 }],
-              ["圣潮护盾", "shieldBurst", "盾", "#ffe58a", { radius: 202, shieldPct: 0.29, damage: 20, knockback: 112, healPct: 0.1, slow: 0.7 }],
-              ["潮汐链接", "chain", "链", "#75e6dc", { range: 455, targets: 4, chainRange: 185, damage: 30, slow: 1.4, healPct: 0.12 }]
+              ["军团狂热", "buff", "军", "#ffe071", { cooldown: 14, duration: 7, radius: 0, damage: 0, healPct: 0, buffs: [], legionFrenzy: true }],
+              ["军团狂热", "buff", "团", "#75e6dc", { cooldown: 14, duration: 7, radius: 0, damage: 0, healPct: 0, buffs: [], legionFrenzy: true }],
+              ["军团狂热", "buff", "狂", "#ffe58a", { cooldown: 14, duration: 7, radius: 0, damage: 0, healPct: 0, buffs: [], legionFrenzy: true }],
+              ["军团狂热", "buff", "热", "#75e6dc", { cooldown: 14, duration: 7, radius: 0, damage: 0, healPct: 0, buffs: [], legionFrenzy: true }]
             ],
             f: [
-              ["海皇圣域", "sanctuary", "潮", "#ffe071", { mode: "tide", color: "#ffe071", radius: 196, duration: 7.5, tickInterval: 0.58, damage: 12, healPerTick: 0.026, shieldPerTick: 0.014, slow: 0.7 }],
-              ["太阳泡泡群", "homing", "泡", "#fff0a2", { count: 6, damage: 32, healPct: 0.36, slow: 1.6, flightTime: 0.43, splash: 58 }],
-              ["永恒泡牢", "hypnosis", "泡", "#b9fff1", { radius: 238, calm: 3.7, stun: 1.75, damage: 24, slow: 1.1 }],
-              ["碧海龙卷", "vortex", "涡", "#59e0cd", { offset: 305, radius: 270, pull: 220, damage: 48, slow: 2.8 }],
-              ["圣阳护盾", "shieldBurst", "盾", "#fff0a2", { radius: 228, shieldPct: 0.35, damage: 34, knockback: 130, healPct: 0.12, slow: 1.0 }],
-              ["翡翠星环", "orbital", "环", "#59e0cd", { count: 5, radius: 98, duration: 7, damage: 28, slow: 0.75, healPct: 0.025 }],
-              ["海皇回击", "parry", "反", "#ffe071", { duration: 2.6, counterDamage: 108, stun: 1.5, shieldPct: 0.16, healPct: 0.14 }]
+              ["精英骑士", "summon", "骑", "#ffe071", { cooldown: 19, summonKind: "elite_knight", count: 1, duration: 14, damage: 1.2 }],
+              ["精英骑士", "summon", "骑", "#fff0a2", { cooldown: 19, summonKind: "elite_knight", count: 1, duration: 14, damage: 1.2 }],
+              ["精英骑士", "summon", "骑", "#b9fff1", { cooldown: 19, summonKind: "elite_knight", count: 1, duration: 14, damage: 1.2 }],
+              ["精英骑士", "summon", "骑", "#59e0cd", { cooldown: 19, summonKind: "elite_knight", count: 1, duration: 14, damage: 1.2 }],
+              ["精英骑士", "summon", "骑", "#fff0a2", { cooldown: 19, summonKind: "elite_knight", count: 1, duration: 14, damage: 1.2 }],
+              ["精英骑士", "summon", "骑", "#59e0cd", { cooldown: 19, summonKind: "elite_knight", count: 1, duration: 14, damage: 1.2 }],
+              ["精英骑士", "summon", "骑", "#ffe071", { cooldown: 19, summonKind: "elite_knight", count: 1, duration: 14, damage: 1.2 }]
             ]
           }
         };
@@ -8024,7 +8143,7 @@
       }
 
       // 经主动猎杀模拟校准：普通玩家约 15–20 分钟完成 Lv.100。
-      const XP_PACING_MULTIPLIER = 1.0;
+      const XP_PACING_MULTIPLIER = 0.86;
 
       const EARLY_SKILL_CHOICE_LEVELS = new Set([2, 4, 6, 8, 9, 11, 13, 14]);
 
@@ -8242,6 +8361,24 @@
 
       function getFormAbility(form, level) {
         if (level === 15) {
+          if (form.speciesId === "seahorse") {
+            const guardVariant = form.visual && form.visual.variant === "guard";
+            return {
+              slot: "F",
+              name: form.skillName || "精英骑士",
+              code: "KNIGHT",
+              icon: "骑",
+              color: guardVariant ? "#8ff4d2" : "#ffe071",
+              type: "summon",
+              summonKind: "elite_knight",
+              cooldown: 19,
+              count: 1,
+              duration: guardVariant ? 16 : 14,
+              damage: guardVariant ? 1.08 : 1.24,
+              tier: 15,
+              description: "召唤一名精英海马骑士。骑士会自动追击敌人、释放贯穿潮枪，并以高额伤害撕开鱼群。"
+            };
+          }
           if (form.abilitySpec) {
             const ability = cloneAbility(form.abilitySpec);
             const fury = form.visual && form.visual.variant === "fury";
@@ -8349,7 +8486,7 @@
           if (out.radius) out.radius *= 1 + 0.09 * upgrade;
           if (out.width) out.width *= 1 + 0.075 * upgrade;
           if (out.angle) out.angle *= 1 + 0.04 * upgrade;
-          if (out.duration && out.type === "aura") out.duration *= 1 + 0.05 * upgrade;
+          if (out.duration && (out.type === "aura" || out.type === "summon")) out.duration *= 1 + 0.07 * upgrade;
           if (out.targets) {
             const targetGrowth = out.targetGrowth ?? (out.type === "multiBite" ? 1.5 : 1);
             out.targets = Math.round(out.targets + upgrade * targetGrowth);
@@ -8359,6 +8496,7 @@
           if (out.hits) out.hits += Math.floor(upgrade / 2);
           if (out.count && out.type === "barrage") out.count += Math.floor(upgrade * 0.75);
           if (out.count && out.type === "orbital") out.count += Math.floor(upgrade / 2);
+          if (out.count && out.type === "summon" && out.summonKind === "small_seahorse") out.count += Math.floor(upgrade / 2);
           if (out.buffs) out.buffs = out.buffs.map((buff) => ({ ...buff, value: buff.value * (1 + 0.08 * upgrade) }));
         }
         const projectile = out.type === "ray" || out.type === "barrage";
@@ -8928,6 +9066,7 @@
       }
 
       function completeZoneObjective(zoneIndex) {
+        if (zoneIndex > 0 && !isZoneUnlocked(zoneIndex)) return;
         const progress = zoneProgress[zoneIndex];
         const zone = ZONES[zoneIndex];
         if (!progress || progress.done) return;
@@ -8955,6 +9094,7 @@
       }
 
       function progressZoneObjective(zoneIndex, amount = 1) {
+        if (zoneIndex > 0 && !isZoneUnlocked(zoneIndex)) return;
         const progress = zoneProgress[zoneIndex];
         if (!progress || progress.done) return;
         progress.progress = clamp(progress.progress + amount, 0, progress.target);
@@ -9773,6 +9913,14 @@
 
       function collectWorldItem(item) {
         if (!item.active || !player) return;
+        if (item.zone > 0 && !isZoneUnlocked(item.zone)) {
+          if (elapsed - (item.blockedNoticeAt || -10) > 2.4) {
+            item.blockedNoticeAt = elapsed;
+            const guard = fishes.find((fish) => fish.isZoneGateGuard && fish.guardZone === item.zone && fish.state === "alive" && !fish.dead);
+            showToast(`深层奖励锁定：先击败 ${getZoneGateGuardName(item.zone, guard)}（Lv.${ZONE_GATE_GUARD_CONFIGS[item.zone].level}）`, "error", 2400);
+          }
+          return;
+        }
         const radius = 42;
         const closeItem = (respawn) => {
           item.active = false;
@@ -10117,7 +10265,7 @@
 
       function resetWorldEvents() {
         bossState = { nextSpawnAt: 128, active: false, warning: false, tier: "region", bossId: null, name: "", skillHint: "", pendingSpeciesId: null, pendingX: null, pendingY: null, finalQueued: false };
-        tideState = { nextAt: 120, active: false, warning: false, batchId: 0, speciesId: null, pendingSpeciesId: null, name: "", total: 100, completed: 0 };
+        tideState = { nextAt: 120, active: false, warning: false, batchId: 0, speciesId: null, pendingSpeciesId: null, name: "", total: 0, kills: 0, completed: 0, endsAt: 0, spawnEndsAt: 0, spawnTimer: 0, cap: 36, rewardTier: null };
         abilityEffects = abilityEffects.filter((effect) => effect.type !== "tideOmen" && effect.type !== "bossPortal");
         hideBossTideBanners();
         resetRegionSystems();
@@ -10430,9 +10578,50 @@
         if (fish.poiseBreakStun && (fish.stunTimer || 0) <= 0) recoverBossPoise(fish);
       }
 
+      function clampBossInsideBattlefield(boss) {
+        if (!boss || !boss.isBoss || !player) return;
+        const padX = W < 720 ? 46 : 68;
+        const topSafe = W < 720 ? 150 : 152;
+        const bottomSafe = W < 720 ? 150 : 112;
+        const minX = Math.max(34, camera.x + Math.min(padX, W * 0.18));
+        const maxX = Math.min(WORLD_W - 34, camera.x + W - Math.min(padX, W * 0.18));
+        const minY = Math.max(74, camera.y + Math.min(topSafe, H * 0.34));
+        const maxY = Math.min(WORLD_H - 66, camera.y + H - Math.min(bottomSafe, H * 0.28));
+        boss.x = clamp(boss.x, minX, Math.max(minX, maxX));
+        boss.y = clamp(boss.y, minY, Math.max(minY, maxY));
+      }
+
       function getTideAliveCount() {
         if (!tideState.active) return 0;
         return fishes.filter((fish) => fish.isTide && fish.tideBatchId === tideState.batchId && fish.state === "alive").length;
+      }
+
+      function getTideRewardTier(kills = 0) {
+        let reached = null;
+        for (const tier of TIDE_REWARD_TIERS) {
+          if (kills >= tier.min) reached = tier;
+        }
+        return reached;
+      }
+
+      function registerTideKill() {
+        if (!tideState.active) return;
+        const previousTier = getTideRewardTier(tideState.kills || 0);
+        tideState.kills = (tideState.kills || 0) + 1;
+        const newTier = getTideRewardTier(tideState.kills);
+        if (newTier && (!previousTier || newTier.id !== previousTier.id)) {
+          floatTexts.push({
+            x: player.x,
+            y: player.y - player.size * VIEW_SCALE * 2.35,
+            vy: -28,
+            text: `鱼潮达到${newTier.label} · ${tideState.kills} 击杀`,
+            color: newTier.color,
+            life: 1.3,
+            maxLife: 1.3,
+            size: 18
+          });
+        }
+        updateTideBanner();
       }
 
       function updateTideBanner(aliveCount = getTideAliveCount()) {
@@ -10451,33 +10640,65 @@
           syncAlertBannerPositions();
           return;
         }
-        if (W < 720 && !tideState.active) {
+        if (!tideState.active) {
           dom.tideBanner.hidden = true;
           dom.tideBanner.classList.remove("countdown");
           document.body.classList.remove("tide-active", "tide-countdown");
           syncAlertBannerPositions();
           return;
         }
-        const defeated = clamp(tideState.total - aliveCount, 0, tideState.total);
-        tideState.completed = defeated;
+        const remaining = Math.max(0, tideState.endsAt - elapsed);
+        const kills = tideState.kills || 0;
+        const tier = getTideRewardTier(kills);
+        const nextTier = TIDE_REWARD_TIERS.find((entry) => kills < entry.min) || null;
+        const rankProgress = nextTier ? kills / Math.max(1, nextTier.min) : 1;
+        tideState.completed = kills;
         dom.tideBanner.hidden = false;
         dom.tideBanner.classList.remove("countdown");
         document.body.classList.remove("tide-countdown");
         document.body.classList.add("tide-active");
-        dom.tideTitle.textContent = `⚠ ${tideState.name}鱼潮来袭`;
-        dom.tideCount.textContent = `${defeated}/${tideState.total}`;
-        dom.tideFill.style.width = `${Math.round((defeated / tideState.total) * 100)}%`;
+        dom.tideTitle.textContent = `⚠ ${tideState.name}鱼潮生存 · ${kills}击杀 · ${tier ? tier.label : "冲铜档"}`;
+        dom.tideCount.textContent = `${nextTier ? `距${nextTier.label}${nextTier.min - kills}` : "金档"} · ${Math.ceil(remaining)}s`;
+        dom.tideFill.style.width = `${Math.round(clamp(rankProgress, 0, 1) * 100)}%`;
         syncAlertBannerPositions();
       }
 
-      function finishTide() {
+      function finishTide(reason = "timeout") {
         if (!tideState.active) return;
+        const kills = tideState.kills || 0;
+        const tier = getTideRewardTier(kills);
+        const reward = tier ? Math.round(tier.coins * (player.coinMul || 1)) : 0;
+        const gainedScore = tier ? tier.score : Math.round(kills * 35);
+        if (reward > 0) player.coins += reward;
+        score += gainedScore;
+        const clearedName = tideState.name || "深海";
         tideState.active = false;
+        tideState.warning = false;
+        tideState.rewardTier = tier ? tier.id : null;
+        player.devourQueue = player.devourQueue.filter((fish) => !fish.isTide);
+        for (const fish of fishes) {
+          if (fish.isTide && fish !== (player.devour && player.devour.target)) {
+            fish.state = "eaten";
+            fish.dead = true;
+          }
+        }
+        fishes = fishes.filter((fish) => !fish.dead);
         dom.tideBanner.hidden = true;
-        const reward = Math.round(200 * (player.coinMul || 1));
-        player.coins += reward;
-        score += 600;
-        showToast(`击退${tideState.name}鱼潮！奖励 +${reward} 金币`, "level", 2800);
+        if (tier) {
+          showToast(`鱼潮结束 · ${clearedName}鱼潮 ${kills} 击杀 · ${tier.label}奖励 +${reward} 金币`, "level", 3600);
+          floatTexts.push({
+            x: player.x,
+            y: player.y - player.size * VIEW_SCALE * 2.45,
+            vy: -28,
+            text: `${tier.label}奖励 · ${kills} 击杀 · +${reward} 金币`,
+            color: tier.color,
+            life: 1.8,
+            maxLife: 1.8,
+            size: 22
+          });
+        } else {
+          showToast(`鱼潮结束 · ${kills} 击杀 · 未达铜档（8 击杀）`, "info", 3000);
+        }
         audio.levelUp();
         animateScore();
         updateEnhancedHud(true);
@@ -10519,6 +10740,57 @@
         };
       }
 
+      function spawnTideBatch(limit = 4) {
+        if (!player || !tideState.active) return 0;
+        const alive = getTideAliveCount();
+        const count = Math.max(0, Math.min(limit, (tideState.cap || 36) - alive));
+        if (count <= 0) return 0;
+        const levelOffsets = [-3, -2, -2, -1, -2, 0];
+        const sequence = tideState.total || 0;
+        for (let index = 0; index < count; index += 1) {
+          const baseAngle = rand(0, TAU);
+          const spawn = getFarTideSpawnPoint(baseAngle);
+          const angle = spawn.angle;
+          const offset = levelOffsets[(sequence + index) % levelOffsets.length];
+          const level = clamp(player.level + offset, 1, MAX_LEVEL);
+          const fish = createEnhancedEnemy({
+            speciesId: tideState.speciesId,
+            level,
+            size: getUnitFishSize() * rand(0.94, 1.06),
+            type: "same",
+            x: spawn.x,
+            y: spawn.y,
+            dir: Math.cos(angle) < 0 ? 1 : -1
+          });
+          fish.isTide = true;
+          fish.tideBatchId = tideState.batchId;
+          fish.noFlee = true;
+          fish.aggro = true;
+          fish.calmTimer = 0;
+          fish.stunTimer = 0;
+          fish.attackTimer = rand(0.18, 0.42);
+          fish.contactTimer = rand(0.08, 0.3);
+          fish.nextEnemySkillAt = elapsed + 9999;
+          fishes.push(fish);
+        }
+        tideState.total = sequence + count;
+        return count;
+      }
+
+      function updateTideSurvival(dt) {
+        if (!tideState.active || !player) return;
+        const alive = getTideAliveCount();
+        if (elapsed < tideState.spawnEndsAt) {
+          tideState.spawnTimer -= dt;
+          if (tideState.spawnTimer <= 0 && alive < tideState.cap) {
+            const requested = W < 720 ? 3 : 4;
+            const spawned = spawnTideBatch(Math.min(requested, tideState.cap - alive));
+            tideState.spawnTimer = spawned > 0 ? 0.4 : 0.12;
+          }
+        }
+        if (elapsed >= tideState.endsAt) finishTide("timeout");
+      }
+
       function triggerFishTide() {
         if (!player) return;
         const speciesId = tideState.pendingSpeciesId || pick(ENEMY_SPECIES_KEYS);
@@ -10532,33 +10804,16 @@
         tideState.pendingSpeciesId = null;
         tideState.speciesId = speciesId;
         tideState.name = sp.name;
+        tideState.total = 0;
+        tideState.kills = 0;
         tideState.completed = 0;
+        tideState.endsAt = elapsed + TIDE_DURATION;
+        tideState.spawnEndsAt = tideState.endsAt;
+        tideState.spawnTimer = 0;
+        tideState.cap = W < 720 ? 22 : 36;
+        tideState.rewardTier = null;
         tideState.nextAt = elapsed + TIDE_INTERVAL;
-        const batchId = tideState.batchId;
-        const count = 100;
-        const playerLevel = player.level;
-        for (let index = 0; index < count; index += 1) {
-          const baseAngle = (index / count) * TAU + rand(-0.045, 0.045);
-          const spawn = getFarTideSpawnPoint(baseAngle);
-          const angle = spawn.angle;
-          const fish = createEnhancedEnemy({
-            speciesId,
-            level: playerLevel,
-            size: getUnitFishSize() * rand(0.96, 1.05),
-            type: "same",
-            x: spawn.x,
-            y: spawn.y,
-            dir: Math.cos(angle) < 0 ? 1 : -1
-          });
-          fish.isTide = true;
-          fish.tideBatchId = batchId;
-          fish.aggro = true;
-          fish.calmTimer = 0;
-          fish.stunTimer = 0;
-          fish.attackTimer = rand(0.25, 0.55);
-          fish.contactTimer = rand(0.12, 0.42);
-          fishes.push(fish);
-        }
+        spawnTideBatch(W < 720 ? 4 : 6);
         const omenRadius = Math.max(W, H) * 0.92;
         abilityEffects.push({
           type: "tideOmen",
@@ -10569,10 +10824,10 @@
           time: 0,
           duration: 1.8
         });
-        showToast(`⚠ ${sp.name}鱼潮已从远海合围！`, "level", 2600);
+        showToast(`⚠ ${sp.name}鱼潮来袭！持续 60 秒 · 按击杀结算铜/银/金奖励`, "level", 3200);
         audio.tideAlert();
         shake = Math.max(shake, 4.5);
-        updateTideBanner(count);
+        updateTideBanner();
         syncAlertBannerPositions();
       }
 
@@ -10649,11 +10904,13 @@
         if (countered) damage *= 1.25;
         damage *= player.damageTakenMul || 1;
         damage *= Math.max(0.15, 1 - getBuffValue("damageReduction"));
-        if (player.puffTimer > 0) damage *= 0.68;
+        if (isPlayerPufferInflated()) damage *= 0.68;
         damage *= getZoneDamageTakenMul(player.y, player.species);
         damage = Math.max(1, Math.round(damage));
         applyDamageToPlayer(damage);
         triggerDefensiveGearOnHit(damage, boss);
+        triggerPufferInflation();
+        triggerPufferSpikeCounter(boss, damage);
         if (boss) registerHurtDirection(boss.x, boss.y, 1);
         if (getSpecies(player.species).evadeOnHit) addPlayerBuff("speed", 0.35, 1.5);
         player.hitFlash = 0.32;
@@ -11064,12 +11321,16 @@
         const special = { ...cloneAbility(BOSS_SPECIAL_ABILITIES[speciesId]), color: "#ff5f73", code: "BOSS", icon: BOSS_SPECIAL_ABILITIES[speciesId].icon };
         const ultimate = { ...cloneAbility(BOSS_ULTIMATE_ABILITIES[speciesId]), color: finalBoss ? "#ffd36a" : "#b878ff", code: "ULT", icon: "终" };
         if (finalBoss) ultimate.damage = Math.round((ultimate.damage || 80) * 1.28);
-        const comboAbilities = [
-          { name: `${sp.name}·猎潮突进`, icon: "突", type: "dash", dashDistance: finalBoss ? 390 : 320, width: 96, damage: finalBoss ? 116 : 86, stun: 0.9, fast: true, cooldown: 5 },
-          { name: "深海震荡波", icon: "震", type: "nova", radius: finalBoss ? 285 : 230, damage: finalBoss ? 108 : 78, slow: 1.2, fast: true, cooldown: 5 },
-          { name: "召潮幼鱼群", icon: "召", type: "summon", count: finalBoss ? 5 : 4, damage: 0, cooldown: 7 },
-          { name: "裂海连珠弹", icon: "弹", type: "barrage", count: finalBoss ? 7 : 5, spread: 0.62, range: finalBoss ? 610 : 520, width: 25, damage: finalBoss ? 72 : 54, slow: 0.8, fast: true, cooldown: 6 }
-        ];
+        const comboAbilities = (BOSS_COMBO_KITS[speciesId] || BOSS_COMBO_KITS.shark).map((entry) => {
+          const combo = cloneAbility(entry);
+          if (finalBoss) {
+            if (combo.damage) combo.damage = Math.round(combo.damage * 1.14);
+            if (combo.range) combo.range = Math.round(combo.range * 1.1);
+            if (combo.dashDistance) combo.dashDistance = Math.round(combo.dashDistance * 1.12);
+            if (combo.type === "summon") combo.count = (combo.count || 4) + 1;
+          }
+          return combo;
+        });
         boss.skillSet = [baseAbility, formAbility, special, ultimate, ...comboAbilities].filter(Boolean);
         boss.bossName = finalBoss ? `终焉·${form ? form.name : sp.name}` : isSmallBoss ? `巡海小BOSS·${form ? form.name : sp.name}` : `区域BOSS·${form ? form.name : sp.name}`;
         boss.bossTier = form ? form.visual.tier : 5;
@@ -11105,10 +11366,8 @@
         if (!tideState.warning && elapsed >= tideState.nextAt - EVENT_COUNTDOWN) startTideWarning();
         if (elapsed >= tideState.nextAt) triggerFishTide();
         if (tideState.active) {
-          const aliveTide = getTideAliveCount();
-          if (aliveTide <= 0) finishTide();
-          if (tideState.warning) updateTideBanner();
-          else updateTideBanner(aliveTide);
+          updateTideSurvival(dt);
+          if (tideState.active) updateTideBanner();
         } else if (tideState.warning) {
           updateTideBanner();
         } else {
@@ -11221,7 +11480,7 @@
       function getDirectorMix() {
         const zoneIndex = getCurrentZoneIndex(camera.y + H * 0.48);
         const dangerBase = ZONES[zoneIndex]?.danger || 0.15;
-        let danger = clamp(0.2 + (dangerBase - 0.15) * 0.58 + (player && player.level >= 30 ? 0.018 : 0) - (player && player.level >= 65 ? 0.022 : 0), 0.12, 0.3);
+        let danger = clamp(0.2 + (dangerBase - 0.15) * 0.58 + Math.min(0.09, elapsed / 7200) + (player && player.level >= 30 ? 0.018 : 0) - (player && player.level >= 65 ? 0.022 : 0), 0.12, 0.36);
         if (elapsed < 10.5) danger = 0;
         const seekingBreakthrough = Boolean(player && player.breakReady);
         const preyShare = seekingBreakthrough ? 0.3 : 0.55;
@@ -11477,6 +11736,10 @@
         let attack = (7 + size * 0.3 + level * 4.2) * sp.attackMul * attackMul;
         let cooldownBase = sp.attackCooldown * (type === "prey" ? 1.26 : type === "same" ? 1.05 : 0.96);
         let points = Math.round((5 + size * size * 0.075 + level * 10) * (type === "same" ? 1.25 : type === "predator" ? 2 : type === "huge" ? 2.8 : 1) * (sp.pointsMul || 1));
+        const timePressure = clamp(elapsed / 900, 0, 1) * 0.38;
+        maxHp = Math.round(maxHp * (1 + timePressure * 0.65));
+        attack *= 1 + timePressure;
+        speed *= 1 + timePressure * 0.22;
         if (form) {
           const fx = form.effects || {};
           maxHp = Math.round(maxHp * (fx.hpMul || 1));
@@ -11730,6 +11993,12 @@
           devourQueue: [],
           gulp: 0,
           puffTimer: 0,
+          spikeArmorTimer: 0,
+          pufferVacuumTimer: 0,
+          wasPufferInflated: false,
+          spikeCounterCooldown: 0,
+          summons: [],
+          legionFrenzyTimer: 0,
           slowTimer: 0,
           inkTimer: 0,
           venomTimer: 0,
@@ -11999,6 +12268,7 @@
         combo = 0;
         comboTimer = 0;
         elapsed = 0;
+        summonIdCounter = 0;
         spawnTimer = 0.95;
         shake = 0;
         deathTimer = 0;
@@ -12048,7 +12318,7 @@
               swordfish: "按住 Q 蓄力、松开释放突刺；E 路线可进入格挡反击。",
               eel: "每 2.2 秒自动电击周围；Q 为可连续跳跃的电弧链。",
               octopus: "Q 会同时牵引多条鱼；R/F 可继续选择处决、催眠或墨海领域。",
-              seahorse: "Q 展开潮池持续回血与叠盾；E 分支可发射追踪圣泡。",
+              seahorse: "Q 召唤小海马群；E 释放潮汐漩涡；R 开启军团狂热；F 召唤精英骑士。",
               anglerfish: "Q 在瞄准位置布置延时诱饵；E 分支可选择闪现或替身诱饵。"
             };
             showToast(`${sp.name}：${sp.tag}。${signatureHints[selectedSpecies] || `克制 ${counterSpeciesNameList(selectedSpecies)}`} 首个鱼潮 02:00 到来`, "info", 4200);
@@ -12132,6 +12402,10 @@
           player.hurtIndicators = player.hurtIndicators.filter((indicator) => indicator.life > 0);
         }
         player.puffTimer = Math.max(0, player.puffTimer - dt);
+        player.spikeArmorTimer = Math.max(0, (player.spikeArmorTimer || 0) - dt);
+        player.pufferVacuumTimer = Math.max(0, (player.pufferVacuumTimer || 0) - dt);
+        player.spikeCounterCooldown = Math.max(0, (player.spikeCounterCooldown || 0) - dt);
+        player.legionFrenzyTimer = Math.max(0, (player.legionFrenzyTimer || 0) - dt);
         player.slowTimer = Math.max(0, player.slowTimer - dt);
         player.inkTimer = Math.max(0, (player.inkTimer || 0) - dt);
         if ((player.venomTimer || 0) > 0) {
@@ -12179,6 +12453,23 @@
         player.attackBuffTimer = Math.max(0, (player.attackBuffTimer || 0) - dt);
         player.parryTimer = Math.max(0, (player.parryTimer || 0) - dt);
         if (player.parryTimer <= 0) player.parryAbility = null;
+        if (player.species === "pufferfish") {
+          const pufferInflatedNow = isPlayerPufferInflated();
+          if (player.wasPufferInflated && !pufferInflatedNow) {
+            player.pufferVacuumTimer = 3.2;
+            floatTexts.push({
+              x: player.x,
+              y: player.y - player.size * VIEW_SCALE * 2.1,
+              vy: -25,
+              text: "尖刺回缩 · 真空期",
+              color: "#ffd27a",
+              life: 0.85,
+              maxLife: 0.85,
+              size: 15
+            });
+          }
+          player.wasPufferInflated = pufferInflatedNow;
+        }
         devourFlash = Math.max(0, devourFlash - dt * 3.4);
         hitVignette = Math.max(0, hitVignette - dt * 3.8);
 
@@ -12195,6 +12486,8 @@
         updateSignatureOrbitals(dt);
         updateSpeciesPassives(dt);
         updateEnhancedPlayer(dt);
+        if (state !== "playing") return;
+        updatePlayerSummons(dt);
         if (state !== "playing") return;
         updateWorldItems(dt);
         if (state !== "playing") return;
@@ -12255,6 +12548,8 @@
         const moveSpeed = player.moveSpeed
           * (1 + getBuffValue("speed"))
           * (1 + 0.14 * (player.momentum || 0))
+          * (player.species === "pufferfish" && isPlayerPufferInflated() ? 0.42 : 1)
+          * ((player.legionFrenzyTimer || 0) > 0 ? 1.12 : 1)
           * (player.slowTimer > 0 ? 0.7 : 1)
           * ((player.inkTimer || 0) > 0 ? 0.72 : 1)
           * (player.charging ? 0.3 : 1)
@@ -12364,6 +12659,38 @@
         return Math.max(1, fish.level || 1) * 10 + typeBonus;
       }
 
+      function isPlayerPufferInflated() {
+        if (!player || player.species !== "pufferfish") return false;
+        if ((player.pufferVacuumTimer || 0) > 0) return false;
+        return (player.puffTimer || 0) > 0
+          || (player.spikeArmorTimer || 0) > 0
+          || (player.parryTimer || 0) > 0
+          || Boolean((player.auras || []).some((aura) => aura.spec && aura.spec.mode === "reflect"));
+      }
+
+      function triggerPufferInflation() {
+        if (!player || player.species !== "pufferfish" || (player.pufferVacuumTimer || 0) > 0) return false;
+        if (isPlayerPufferInflated()) return false;
+        player.puffTimer = Math.max(player.puffTimer || 0, 0.82);
+        return true;
+      }
+
+      function triggerPufferSpikeCounter(attacker, incomingDamage) {
+        if (!player || player.species !== "pufferfish" || !attacker || attacker === player) return 0;
+        if (!isPlayerPufferInflated() || (player.spikeCounterCooldown || 0) > 0) return 0;
+        if (attacker.state !== "alive" || attacker.dead) return 0;
+        player.spikeCounterCooldown = 0.46;
+        const reflected = Math.max(2, Math.round(player.attack * 0.34 + incomingDamage * 0.22));
+        damageEnemyByAbility(attacker, reflected, { name: "膨胀尖刺", color: "#ffe07f", icon: "棘", damageType: "physical" }, {
+          fromGear: true,
+          noCrown: true,
+          applyCounter: false,
+          slow: 0.35
+        });
+        spawnBiteSparks(attacker.x, attacker.y, { light: "#fff8d5", base: "#ffd65f", fin: "#ff9a55" }, 5);
+        return reflected;
+      }
+
       function getBiteRelation(attacker, target) {
         // Compare real levels for the large damage curve. The combat-rank helper adds a
         // whole +10 block for ordinary tier differences, which previously made a Lv.2
@@ -12407,7 +12734,7 @@
         if (target === player && attacker !== player) damage *= 0.6;
         if (target === player) damage *= Math.max(0.15, 1 - getBuffValue("damageReduction"));
         damage *= getZoneDamageTakenMul(targetY, target.species);
-        if (target.puffTimer > 0) damage *= 0.68;
+        if (target === player ? isPlayerPufferInflated() : target.puffTimer > 0) damage *= 0.68;
         return { amount: Math.max(1, Math.round(damage)), relation, countered };
       }
 
@@ -12814,12 +13141,33 @@
         handleMilestonePrey(prey);
         combo = projection.nextCombo;
         comboTimer = COMBO_WINDOW;
+        if (combo >= 5 && combo % 5 === 0) {
+          const streakCoins = Math.round((28 + Math.min(110, combo * 4)) * (player.coinMul || 1));
+          const streakHeal = Math.round(player.maxHp * 0.04);
+          player.coins += streakCoins;
+          player.hp = Math.min(player.maxHp, player.hp + streakHeal);
+          score += 180 + combo * 45;
+          for (const slot of ABILITY_KEYS) {
+            player.cooldowns[slot] = Math.max(0, (player.cooldowns[slot] || 0) - 0.8);
+          }
+          floatTexts.push({
+            x: player.x,
+            y: player.y - player.size * VIEW_SCALE * 2.3,
+            vy: -30,
+            text: `连杀 ×${combo} · +${streakCoins} 金币 · 冷却 -0.8s`,
+            color: "#ffe07a",
+            life: 1.35,
+            maxLife: 1.35,
+            size: 18
+          });
+        }
         const zone = getCurrentZoneIndex(player.y);
         const gained = Math.round(prey.points * projection.multiplier * (ZONES[zone]?.reward?.score || 1));
         score += gained;
         eaten += 1;
+        if (prey.isTide && prey.tideBatchId === tideState.batchId) registerTideKill();
         const comboCoinMul = 1 + Math.min(0.8, Math.max(0, projection.multiplier - 1) * 0.12);
-        const coinGain = Math.max(8, Math.round(prey.points * 0.32 * comboCoinMul * player.coinMul * getZoneCoinMul(player.y)));
+        const coinGain = Math.max(6, Math.round(prey.points * 0.24 * comboCoinMul * player.coinMul * getZoneCoinMul(player.y)));
         player.coins += coinGain;
         if (player.devourCooldownRefund > 0) {
           for (const slot of ABILITY_KEYS) {
@@ -13043,6 +13391,7 @@
               fish.hitFlash = Math.max(fish.hitFlash, 0.14);
               if (fish.hp <= 0) {
                 triggerLavaFishExplosion(fish);
+                if (fish.isTide && fish.tideBatchId === tideState.batchId) registerTideKill();
                 fish.state = "eaten";
                 fish.dead = true;
                 npcEatCount += 1;
@@ -13080,7 +13429,6 @@
           const lowHealth = fish.hp / Math.max(1, fish.maxHp) < 0.24;
           const guardRecord = fish.isZoneGateGuard && regionState.zoneGuards ? regionState.zoneGuards.find((entry) => entry.zone === fish.guardZone) : null;
           const guardHomeDistance = Math.hypot(fish.x - (fish.homeX ?? fish.x), fish.y - (fish.homeY ?? fish.y));
-          const guardLeash = fish.leashRadius || 680;
           const guardLineY = fish.isZoneGateGuard ? WORLD_H * ZONES[fish.guardZone].start : 0;
           let guardingReturn = false;
           if (fish.isZoneGateGuard && guardRecord && !guardRecord.unlocked) {
@@ -13110,7 +13458,7 @@
                 guardRecord.engaged = true;
               }
               const retreatedAboveLine = player.y < guardLineY - 28;
-              if (fish.aggro && (retreatedAboveLine || guardHomeDistance > guardLeash || distance > guardLeash + 140)) {
+              if (fish.aggro && retreatedAboveLine) {
                 fish.aggro = false;
                 fish.isHunting = false;
                 fish.gatePursuit = false;
@@ -13136,6 +13484,7 @@
               fish.isTide
               || fish.isBoss
               || fish.isBossMinion
+              || (fish.isZoneGateGuard && fish.gatePursuit)
               || fish.aggro && distance < huntSight * 1.9
               || enemyCountersPlayer && distance < huntSight * 1.45
               || relation > 0 && distance < huntSight * 1.08
@@ -13179,7 +13528,7 @@
               const aimLength = Math.hypot(aimX, aimY) || 1;
               const urgency = clamp(1 - distance / Math.max(1, huntSight * 1.45), 0.15, 1);
               let pursuitBoost = 1.48;
-              if (fish.isZoneGateGuard && fish.gatePursuit) pursuitBoost = 3.05;
+              if (fish.isZoneGateGuard && fish.gatePursuit) pursuitBoost = 4.2;
               else if (fish.isBoss) pursuitBoost = 2.45;
               else if (fish.isTide || fish.isBossMinion) pursuitBoost = 2.42;
               else if (enemyCountersPlayer) pursuitBoost = 2.12;
@@ -13294,6 +13643,7 @@
           fish.y = clamp(fish.y, 54, WORLD_H - 48);
           resolveEntityObstacles(fish, radius * 0.7, { allowBreak: false, isPlayerEntity: false });
           if (!fish.isBoss) enforceAbyssGate(fish, radius * 0.7, true);
+          if (fish.isBoss) clampBossInsideBattlefield(fish);
           resolveEnemyCollisionDamage(fish);
           if (state !== "playing") return;
 
@@ -13309,16 +13659,23 @@
 
       function getEnemySkillChoices(fish) {
         const choices = [getBaseAbility(fish.species)];
-        if (fish.form && fish.level >= 5) {
+        const level = fish.level || 1;
+        const mirroredCount = level < 5 ? 1 : level < 6 ? 2 : level < 10 ? 3 : 4;
+        const tiers = [];
+        if (level >= 5) tiers.push(5);
+        if (level >= 6) tiers.push(10);
+        if (level >= 10) tiers.push(15);
+        for (const tier of tiers) {
+          if (choices.length >= mirroredCount) break;
           try {
-            const tier = fish.form.visual && fish.form.visual.tier ? fish.form.visual.tier : fish.level >= 15 ? 15 : fish.level >= 10 ? 10 : 5;
-            const formAbility = getFormAbility(fish.form, tier);
+            const formAtTier = tier === (fish.form && fish.form.visual && fish.form.visual.tier) ? fish.form : getEnemyFormForLevel(fish.species, tier);
+            const formAbility = formAtTier ? getFormAbility(formAtTier, tier) : null;
             if (formAbility && formAbility.name && !choices.some((skill) => skill.name === formAbility.name)) choices.push(formAbility);
           } catch (error) {
-            // Form-specific skill data is optional; the base species skill always remains available.
+            // Optional form skills must never prevent the base skill from working.
           }
         }
-        return choices;
+        return choices.slice(0, mirroredCount);
       }
 
       function castEnemySkill(fish) {
@@ -13429,20 +13786,6 @@
         enforceAbyssGate(player, player.size * VIEW_SCALE * 0.72);
       }
 
-      function repelByZoneGuard(guard) {
-        if (!guard || !guard.isZoneGateGuard || !player) return;
-        const zone = ZONES[guard.guardZone];
-        const tooLow = zone && player.level < zone.recommended[0] - 2;
-        pushPlayerAwayFrom(guard.x, guard.y, tooLow ? 230 : 135, tooLow ? 520 : 260);
-        player.slowTimer = Math.max(player.slowTimer || 0, tooLow ? 0.9 : 0.42);
-        player.invulnerable = Math.max(player.invulnerable || 0, tooLow ? 1.8 : 0.24);
-        if (tooLow) player.hp = Math.max(player.hp, Math.round(player.maxHp * 0.35));
-        if (elapsed - (regionState.lastGuardRepelToast || -10) > 1.4) {
-          regionState.lastGuardRepelToast = elapsed;
-          showToast(tooLow ? `等级不足：被${guard.variantName || "区域守卫"}打退！推荐 Lv.${zone.recommended[0]}–${zone.recommended[1]}` : `${guard.variantName || "区域守卫"}将你震退`, "error", 2100);
-        }
-      }
-
       function resolveEnemyCollisionDamage(fish) {
         if (!fish || !player || state !== "playing" || fish.state !== "alive" || fish.dead) return 0;
         if (fish.neutral || fish.stunTimer > 0 || fish.calmTimer > 0 || player.devour) return 0;
@@ -13451,6 +13794,25 @@
         const playerRadius = player.size * VIEW_SCALE;
         const touchDistance = fishRadius * 0.66 + playerRadius * 0.7;
         if (Math.hypot(fish.x - player.x, fish.y - player.y) > touchDistance) return 0;
+        if (fish.level <= player.level - 2 && !fish.isBoss && !fish.isTide && !fish.isZoneGateGuard && !fish.isGuardian) {
+          fish.hp = 0;
+          fish.state = "queued";
+          fish.dead = false;
+          fish.hitFlash = 0.28;
+          player.devourQueue.push(fish);
+          floatTexts.push({
+            x: fish.x,
+            y: fish.y - fish.size * VIEW_SCALE * 1.3,
+            vy: -30,
+            text: "碰撞吞噬",
+            color: "#9ff3c8",
+            life: 0.72,
+            maxLife: 0.72,
+            size: 14
+          });
+          spawnBiteSparks(fish.x, fish.y, fish.palette, 8);
+          return 0;
+        }
         const sp = getSpecies(fish.species);
         const raw = fish.isBoss
           ? fish.attack * 0.34 + fish.level * 0.72 + fish.size * 0.18
@@ -13485,11 +13847,13 @@
         damage *= player.damageTakenMul || 1;
         damage *= Math.max(0.15, 1 - getBuffValue("damageReduction"));
         damage *= getZoneDamageTakenMul(player.y, player.species);
-        if (player.puffTimer > 0) damage *= 0.68;
+        if (isPlayerPufferInflated()) damage *= 0.68;
         if (options.guard) damage *= 0.84;
         const amount = Math.max(1, Math.round(damage));
         applyDamageToPlayer(amount);
         triggerDefensiveGearOnHit(amount, fish);
+        triggerPufferInflation();
+        triggerPufferSpikeCounter(fish, amount);
         player.hitFlash = Math.max(player.hitFlash || 0, 0.25);
         hitVignette = Math.max(hitVignette, 0.78);
         registerHurtDirection(fish.x, fish.y, options.skill ? 1 : 0.72);
@@ -13519,7 +13883,6 @@
         spawnBiteSparks(player.x, player.y, fish.palette, options.skill ? 12 : 6);
         shake = Math.max(shake, options.skill ? 6.5 : 3.2);
         audio.hurt();
-        if (fish.isZoneGateGuard) repelByZoneGuard(fish);
         maybeTriggerStarlightFin();
         updateEnhancedHud();
         if (player.hp <= 0) killEnhancedPlayer(fish, `被${sp.name}${options.skill ? `技能「${options.skill}」` : "攻击"}击败`);
@@ -13731,7 +14094,7 @@
 
         if (nearest && player.attackTimer <= 0) {
           performBasicAttack(nearest);
-          player.attackTimer = player.attackCooldown * (basicConfig.cooldownMul || 1) * getZoneCooldownMul(player.y, player.species);
+          player.attackTimer = player.attackCooldown * (basicConfig.cooldownMul || 1) * getZoneCooldownMul(player.y, player.species) * ((player.legionFrenzyTimer || 0) > 0 ? 0.84 : 1);
         }
       }
 
@@ -14057,6 +14420,7 @@
         let damage = player.attack * (config.damageMul || 1) * multiplier;
         if (player.nextBasicEmpowered) damage *= 1.8;
         if (player.gear && player.gear.comet_scale_belt && (player.momentum || 0) >= 0.6) damage *= 1.2;
+        if ((player.legionFrenzyTimer || 0) > 0) damage *= 1.1;
         return Math.max(1, Math.round(damage));
       }
 
@@ -14341,6 +14705,7 @@
         let biteAmount = info.amount;
         const rolePower = player.damageType === "magic" ? (player.magicPowerMul || 1) : (player.physicalPowerMul || 1);
         biteAmount = Math.round(biteAmount * rolePower);
+        if ((player.legionFrenzyTimer || 0) > 0) biteAmount = Math.round(biteAmount * 1.1);
         if (player.nextBasicEmpowered) {
           biteAmount = Math.round(biteAmount * 1.8);
           player.nextBasicEmpowered = false;
@@ -14435,6 +14800,8 @@
         const info = computeBiteDamage(fish, player);
         applyDamageToPlayer(info.amount);
         triggerDefensiveGearOnHit(info.amount, fish);
+        triggerPufferInflation();
+        triggerPufferSpikeCounter(fish, info.amount);
         player.hitFlash = 0.26;
         fish.attackTimer = fish.attackCooldown * getZoneCooldownMul(fish.y, fish.species);
         fish.attackAnim = 0.25;
@@ -14443,7 +14810,6 @@
         registerHurtDirection(fish.x, fish.y, 0.72);
         const sp = getSpecies(player.species);
         const attackerSp = getSpecies(fish.species);
-        if (sp.puffOnHit) player.puffTimer = Math.max(player.puffTimer, 1.35);
         if (sp.evadeOnHit) addPlayerBuff("speed", 0.35, 1.5);
         if (attackerSp.slowOnHit) player.slowTimer = Math.max(player.slowTimer, attackerSp.slowOnHit);
         if (fish.species === "eel") player.slowTimer = Math.max(player.slowTimer, 1.25);
@@ -14514,7 +14880,6 @@
         shake = Math.max(shake, info.relation.code === "amp" ? 7 : 4);
         audio.hurt();
         updateEnhancedHud();
-        if (fish.isZoneGateGuard) repelByZoneGuard(fish);
         if (player.hp <= 0) killEnhancedPlayer(fish, `被${getSpecies(fish.species).name}普攻击败`);
       }
 
@@ -14615,6 +14980,8 @@
         player.parryAbility = null;
         player.auras = [];
         player.orbitals = [];
+        player.summons = [];
+        player.legionFrenzyTimer = 0;
         lastKiller = killer ? { species: killer.species, level: killer.level } : null;
         lastDeathReason = reason || lastDeathReason || "未知原因";
         state = "dying";
@@ -14825,6 +15192,9 @@
           if (buff.type === "damageReduction") value = Math.min(0.82, value);
           if (buff.type === "speed") value = Math.min(1.0, value);
           addPlayerBuff(buff.type, value, buff.timer);
+          if (player.species === "pufferfish" && buff.type === "damageReduction") {
+            player.spikeArmorTimer = Math.max(player.spikeArmorTimer || 0, buff.timer * (player.skillDurationMul || 1));
+          }
         }
       }
 
@@ -14927,6 +15297,7 @@
           fish.x = clamp(fish.x + (dx / distance) * pull, 40, WORLD_W - 40);
           fish.y = clamp(fish.y + (dy / distance) * pull, 80, WORLD_H - 70);
         }
+        if (fish.isBoss) clampBossInsideBattlefield(fish);
         const radius = fish.size * VIEW_SCALE;
         floatTexts.push({
           x: fish.x,
@@ -15315,6 +15686,7 @@
 
       function triggerShieldBurstEffect(ability) {
         const radius = (ability.radius || 190) * (player.skillRangeMul || 1);
+        if (player.species === "pufferfish") player.spikeArmorTimer = Math.max(player.spikeArmorTimer || 0, 3.5 * (player.skillDurationMul || 1));
         const shield = player.maxHp * (ability.shieldPct || 0) * (1 + 0.08 * (player.skillLevels[ability.slot] - 1 || 0));
         restorePlayerVital(player.maxHp * (ability.healPct || 0), shield);
         let total = 0;
@@ -15469,6 +15841,299 @@
         return totalDamage;
       }
 
+      function getPlayerSummonFrenzyMul() {
+        return player && (player.legionFrenzyTimer || 0) > 0 ? 1.3 : 1;
+      }
+
+      function spawnSeahorseSummon(ability, echoPass = false) {
+        if (!player || !ability) return 0;
+        const kind = ability.summonKind || "small_seahorse";
+        const isKnight = kind === "elite_knight";
+        const count = Math.max(1, Math.round(ability.count || (isKnight ? 1 : 4)));
+        if (!Array.isArray(player.summons)) player.summons = [];
+        if (isKnight) {
+          player.summons = player.summons.filter((summon) => summon.kind !== "elite_knight");
+        } else if (!echoPass) {
+          player.summons = player.summons.filter((summon) => summon.kind !== "small_seahorse");
+        }
+        const existingSmall = player.summons.filter((summon) => summon.kind === "small_seahorse").length;
+        const spawnCount = isKnight ? 1 : Math.min(count, Math.max(0, 8 - existingSmall));
+        for (let index = 0; index < spawnCount; index += 1) {
+          const angle = (index / Math.max(1, spawnCount)) * TAU + rand(-0.2, 0.2);
+          const orbitRadius = isKnight ? 118 : 56 + index * 9;
+          player.summons.push({
+            id: `summon_${summonIdCounter += 1}`,
+            kind,
+            x: player.x + Math.cos(angle) * orbitRadius,
+            y: player.y + Math.sin(angle) * orbitRadius,
+            angle: player.angle,
+            orbitAngle: angle,
+            orbitRadius,
+            age: 0,
+            duration: Math.max(3.5, (ability.duration || (isKnight ? 14 : 8.5)) * (player.skillDurationMul || 1)),
+            attackTimer: rand(0.12, 0.38),
+            attackInterval: isKnight ? 0.54 : 0.72,
+            damageMul: isKnight ? (ability.damage || 1.18) : 1,
+            targetId: null,
+            shootAnim: 0
+          });
+        }
+        abilityEffects.push({
+          type: "nova",
+          x: player.x,
+          y: player.y,
+          radius: isKnight ? 126 : 88,
+          color: isKnight ? "#ffe071" : "#7df0d2",
+          time: 0,
+          duration: 0.46,
+          gearFx: true
+        });
+        floatTexts.push({
+          x: player.x,
+          y: player.y - player.size * VIEW_SCALE * 2.15,
+          vy: -28,
+          text: isKnight ? "精英骑士 · 降临" : `小海马群 ×${spawnCount}`,
+          color: isKnight ? "#ffe58d" : "#9ff5df",
+          life: 1.05,
+          maxLife: 1.05,
+          size: isKnight ? 19 : 16
+        });
+        audio.cast("nova");
+        return spawnCount;
+      }
+
+      function triggerLegionFrenzy(ability) {
+        if (!player) return 0;
+        const duration = Math.max(3.5, (ability.duration || 7) * (player.skillDurationMul || 1));
+        player.legionFrenzyTimer = Math.max(player.legionFrenzyTimer || 0, duration);
+        if (!Array.isArray(player.summons)) player.summons = [];
+        if (!player.summons.length) {
+          spawnSeahorseSummon({ summonKind: "small_seahorse", count: 2, duration: 4.2 }, true);
+        }
+        player.summons.forEach((summon) => {
+          summon.attackTimer = Math.min(summon.attackTimer || 0.2, 0.16);
+          summon.age = Math.max(0, summon.age - 1.2);
+        });
+        abilityEffects.push({ type: "nova", x: player.x, y: player.y, radius: 190, color: "#ffd85f", time: 0, duration: 0.62, gearFx: true });
+        abilityEffects.push({ type: "shieldWave", x: player.x, y: player.y, radius: 150, color: "#ffd85f", time: 0, duration: 0.52, gearFx: true });
+        floatTexts.push({
+          x: player.x,
+          y: player.y - player.size * VIEW_SCALE * 2.2,
+          vy: -30,
+          text: "军团狂热 · 召唤物攻速与移速大幅提升",
+          color: "#ffe37b",
+          life: 1.2,
+          maxLife: 1.2,
+          size: 18
+        });
+        shake = Math.max(shake, 4.2);
+        audio.levelUp();
+        return Math.round(duration);
+      }
+
+      function updatePlayerSummons(dt) {
+        if (!player) return;
+        if (!Array.isArray(player.summons)) player.summons = [];
+        const frenzy = (player.legionFrenzyTimer || 0) > 0;
+        const nextSummons = [];
+        for (const summon of player.summons) {
+          summon.age += dt;
+          if (summon.age >= summon.duration) continue;
+          const isKnight = summon.kind === "elite_knight";
+          summon.shootAnim = Math.max(0, (summon.shootAnim || 0) - dt * 4.5);
+          summon.attackTimer -= dt;
+          let target = null;
+          let bestScore = Infinity;
+          const searchRange = isKnight ? 560 : 430;
+          for (const fish of fishes) {
+            if (!fish || fish.state !== "alive" || fish.dead || fish.neutral) continue;
+            const distanceToPlayer = Math.hypot(fish.x - player.x, fish.y - player.y);
+            const distanceToSummon = Math.hypot(fish.x - summon.x, fish.y - summon.y);
+            if (distanceToPlayer > searchRange || distanceToSummon > searchRange + 90) continue;
+            const score = distanceToSummon - (fish.isBoss ? 170 : fish.isTide ? 55 : 0);
+            if (score < bestScore) {
+              bestScore = score;
+              target = fish;
+            }
+          }
+          summon.targetId = target ? target.id : null;
+          if (target) {
+            const targetAngle = Math.atan2(target.y - player.y, target.x - player.x);
+            summon.orbitAngle = approachAngle(summon.orbitAngle, targetAngle + (isKnight ? 0 : (summon.id.endsWith("0") || summon.id.endsWith("2") || summon.id.endsWith("4") || summon.id.endsWith("6") || summon.id.endsWith("8") ? 0.62 : -0.62)), 1 - Math.exp(-dt * 4.2));
+          } else {
+            summon.orbitAngle += dt * (frenzy ? 1.75 : 1.05);
+          }
+          let targetX;
+          let targetY;
+          if (isKnight && target && Math.hypot(target.x - player.x, target.y - player.y) < 560) {
+            const engageRadius = target.size * VIEW_SCALE + 74;
+            targetX = target.x - Math.cos(summon.orbitAngle) * engageRadius;
+            targetY = target.y - Math.sin(summon.orbitAngle) * engageRadius * 0.72;
+          } else {
+            targetX = player.x + Math.cos(summon.orbitAngle) * summon.orbitRadius;
+            targetY = player.y + Math.sin(summon.orbitAngle) * summon.orbitRadius * 0.72;
+          }
+          const moveSpeed = (isKnight ? 360 : 285) * (frenzy ? 1.45 : 1);
+          const follow = 1 - Math.exp(-dt * (isKnight ? 7.5 : 8.8));
+          const dx = targetX - summon.x;
+          const dy = targetY - summon.y;
+          const desiredDistance = Math.hypot(dx, dy);
+          if (desiredDistance > 1) {
+            const step = Math.min(desiredDistance, moveSpeed * dt);
+            summon.x = clamp(summon.x + (dx / desiredDistance) * step, 30, WORLD_W - 30);
+            summon.y = clamp(summon.y + (dy / desiredDistance) * step, 62, WORLD_H - 58);
+            if (desiredDistance > 16) summon.angle = approachAngle(summon.angle, Math.atan2(dy, dx), follow);
+          }
+          if (target && summon.attackTimer <= 0) {
+            const interval = (isKnight ? 0.54 : 0.72) * (frenzy ? 0.42 : 1);
+            summon.attackTimer = interval;
+            summon.shootAnim = 1;
+            summon.angle = Math.atan2(target.y - summon.y, target.x - summon.x);
+            const base = isKnight
+              ? (player.attack * 0.94 + player.level * 4.4) * (summon.damageMul || 1)
+              : player.attack * 0.3 + player.level * 1.35;
+            const damage = Math.max(1, Math.round(base * (player.skillPowerMul || 1) * getPlayerSummonFrenzyMul()));
+            const ability = isKnight
+              ? { name: "精英骑士·潮枪", color: "#ffe071", icon: "骑", damageType: "magic" }
+              : { name: "小海马·潮弹", color: "#8ff4d2", icon: "马", damageType: "magic" };
+            const impactX = target.x;
+            const impactY = target.y;
+            damageEnemyByAbility(target, damage, ability, {
+              fromGear: true,
+              noCrown: true,
+              applyCounter: false,
+              slow: isKnight ? 0.8 : 0
+            });
+            abilityEffects.push({
+              type: "summonBolt",
+              x1: summon.x,
+              y1: summon.y,
+              x2: impactX,
+              y2: impactY,
+              color: ability.color,
+              knight: isKnight,
+              time: 0,
+              duration: 0.28
+            });
+            if (isKnight && target.state === "alive") {
+              const splashRadius = 86;
+              for (const other of fishes) {
+                if (!other || other === target || other.state !== "alive" || other.dead || other.neutral) continue;
+                if (Math.hypot(other.x - impactX, other.y - impactY) > splashRadius + other.size * VIEW_SCALE * 0.6) continue;
+                damageEnemyByAbility(other, Math.max(1, Math.round(damage * 0.42)), {
+                  name: "精英骑士·潮汐裂枪",
+                  color: "#ffe071",
+                  icon: "骑",
+                  damageType: "magic"
+                }, { fromGear: true, noCrown: true, applyCounter: false, slow: 0.6 });
+              }
+              abilityEffects.push({ type: "nova", x: impactX, y: impactY, radius: splashRadius, color: "#ffe071", time: 0, duration: 0.36, gearFx: true });
+            }
+          }
+          nextSummons.push(summon);
+        }
+        if (player.summons.length && !nextSummons.length) {
+          floatTexts.push({
+            x: player.x,
+            y: player.y - player.size * VIEW_SCALE * 2,
+            vy: -22,
+            text: "海马召唤物回归潮汐",
+            color: "#9feeda",
+            life: 0.85,
+            maxLife: 0.85,
+            size: 14
+          });
+        }
+        player.summons = nextSummons;
+      }
+
+      function drawPlayerSummons(time) {
+        if (!player || !Array.isArray(player.summons) || !player.summons.length) return;
+        const frenzy = (player.legionFrenzyTimer || 0) > 0;
+        for (const summon of player.summons) {
+          const isKnight = summon.kind === "elite_knight";
+          const scale = isKnight ? 1.32 : 0.8;
+          const radius = player.size * VIEW_SCALE * scale;
+          ctx.save();
+          ctx.translate(summon.x, summon.y);
+          ctx.rotate(summon.angle);
+          ctx.globalAlpha = clamp(Math.min(summon.age * 4, (summon.duration - summon.age) * 3), 0, 1);
+          ctx.shadowColor = isKnight ? "#ffd85f" : "#72efd3";
+          ctx.shadowBlur = frenzy ? 18 : 10;
+          ctx.fillStyle = isKnight ? "#f5c85a" : "#78dfc2";
+          ctx.strokeStyle = isKnight ? "#fff3c4" : "#dbfff5";
+          ctx.lineWidth = isKnight ? 3.2 : 2;
+          ctx.beginPath();
+          ctx.moveTo(radius * 0.72, 0);
+          ctx.quadraticCurveTo(radius * 0.35, -radius * 0.58, -radius * 0.18, -radius * 0.36);
+          ctx.quadraticCurveTo(-radius * 0.56, -radius * 0.22, -radius * 0.55, radius * 0.2);
+          ctx.quadraticCurveTo(-radius * 0.46, radius * 0.64, radius * 0.04, radius * 0.38);
+          ctx.quadraticCurveTo(radius * 0.42, radius * 0.22, radius * 0.72, 0);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(-radius * 0.5, radius * 0.12);
+          ctx.lineTo(-radius * 0.95, radius * 0.36 + Math.sin(time * 8 + summon.orbitAngle) * radius * 0.08);
+          ctx.lineTo(-radius * 0.62, -radius * 0.02);
+          ctx.closePath();
+          ctx.fill();
+          ctx.fillStyle = "#173a46";
+          ctx.beginPath();
+          ctx.arc(radius * 0.3, -radius * 0.14, Math.max(1.7, radius * 0.075), 0, TAU);
+          ctx.fill();
+          if (isKnight) {
+            ctx.shadowBlur = 8;
+            ctx.fillStyle = "#fff1ad";
+            ctx.beginPath();
+            ctx.moveTo(radius * 0.08, -radius * 0.46);
+            ctx.lineTo(radius * 0.24, -radius * 0.82);
+            ctx.lineTo(radius * 0.4, -radius * 0.48);
+            ctx.lineTo(radius * 0.56, -radius * 0.76);
+            ctx.lineTo(radius * 0.62, -radius * 0.34);
+            ctx.closePath();
+            ctx.fill();
+            ctx.strokeStyle = "#fff7d7";
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(radius * 0.08, -radius * 0.1);
+            ctx.lineTo(radius * 1.48, -radius * 0.1);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(radius * 1.48, -radius * 0.1);
+            ctx.lineTo(radius * 1.16, -radius * 0.32);
+            ctx.moveTo(radius * 1.48, -radius * 0.1);
+            ctx.lineTo(radius * 1.16, radius * 0.12);
+            ctx.stroke();
+          } else {
+            ctx.fillStyle = "#fff0a5";
+            ctx.beginPath();
+            ctx.arc(radius * 0.22, -radius * 0.4, radius * 0.1, 0, TAU);
+            ctx.fill();
+          }
+          if (frenzy) {
+            ctx.globalAlpha *= 0.45 + Math.sin(time * 12 + summon.orbitAngle) * 0.2;
+            ctx.strokeStyle = "#ffdc67";
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(0, 0, radius * 1.34, 0, TAU);
+            ctx.stroke();
+          }
+          ctx.restore();
+          if (isKnight) {
+            ctx.save();
+            ctx.font = '800 9px "Microsoft YaHei UI", sans-serif';
+            ctx.textAlign = "center";
+            ctx.lineWidth = 3;
+            ctx.strokeStyle = "rgba(20, 22, 16, 0.86)";
+            ctx.strokeText("精英骑士", summon.x, summon.y - radius * 1.38 - 10);
+            ctx.fillStyle = "#ffe896";
+            ctx.fillText("精英骑士", summon.x, summon.y - radius * 1.38 - 10);
+            ctx.restore();
+          }
+        }
+      }
+
       function triggerBlinkStrike(ability) {
         const aim = getAbilityAimAngle();
         const range = (ability.range || 380) * (player.skillRangeMul || 1);
@@ -15521,6 +16186,7 @@
 
       function triggerParryStance(ability) {
         player.parryTimer = (ability.duration || 2.2) * (player.skillDurationMul || 1);
+        if (player.species === "pufferfish") player.spikeArmorTimer = Math.max(player.spikeArmorTimer || 0, player.parryTimer);
         player.parryAbility = cloneAbility(ability);
         player.parryAbility.counterDamage = (ability.counterDamage || 74) * player.skillPowerMul;
         abilityEffects.push({ type: "nova", x: player.x, y: player.y, radius: 88, color: ability.color || "#d8fbff", time: 0, duration: 0.42, gearFx: true });
@@ -15669,6 +16335,10 @@
         echo.echo = false;
         echo.damage = (ability.damage || 0) * 0.6;
         echo.healPct = (ability.healPct || 0) * 0.5;
+        if (echo.type === "summon") {
+          echo.damage = ability.damage || 1;
+          if (echo.summonKind === "small_seahorse") echo.count = Math.max(1, Math.floor((ability.count || 4) * 0.5));
+        }
         echo.buffs = (ability.buffs || []).map((buff) => ({ ...buff, value: buff.value * 0.5 }));
         abilityEffects.push({
           type: "echoTrigger",
@@ -15705,6 +16375,18 @@
           return totalDamage;
         };
 
+        if (ability.legionFrenzy) {
+          totalDamage = triggerLegionFrenzy(ability);
+          finishSignatureCast();
+          return;
+        }
+
+        if (ability.type === "summon") {
+          totalDamage = spawnSeahorseSummon(ability, echoPass);
+          finishSignatureCast();
+          return;
+        }
+
         if (ability.type === "hunt") {
           totalDamage = triggerHuntMark(ability);
           finishSignatureCast();
@@ -15730,6 +16412,9 @@
             time: 0,
             tickTimer: 0.08
           });
+          if (player.species === "pufferfish" && ability.mode === "reflect") {
+            player.spikeArmorTimer = Math.max(player.spikeArmorTimer || 0, duration);
+          }
           abilityEffects.push({ type: "auraOpen", x: player.x, y: player.y, radius, color, time: 0, duration: 0.46, gearFx: true });
           finishSignatureCast();
           return;
@@ -16299,7 +16984,22 @@
           ctx.fillStyle = effect.color;
           ctx.lineCap = "round";
           ctx.lineJoin = "round";
-          if (effect.type === "enemyProjectile") {
+          if (effect.type === "summonBolt") {
+            const tx = lerp(effect.x1, effect.x2, progress);
+            const ty = lerp(effect.y1, effect.y2, progress);
+            ctx.shadowColor = effect.color;
+            ctx.shadowBlur = effect.knight ? 22 : 13;
+            ctx.strokeStyle = effect.color;
+            ctx.lineWidth = effect.knight ? 6 : 3.5;
+            ctx.beginPath();
+            ctx.moveTo(lerp(effect.x1, effect.x2, Math.max(0, progress - 0.22)), lerp(effect.y1, effect.y2, Math.max(0, progress - 0.22)));
+            ctx.lineTo(tx, ty);
+            ctx.stroke();
+            ctx.fillStyle = effect.knight ? "#fff5bd" : "#c8fff1";
+            ctx.beginPath();
+            ctx.arc(tx, ty, effect.knight ? 7 : 4.2, 0, TAU);
+            ctx.fill();
+          } else if (effect.type === "enemyProjectile") {
             const hx = lerp(effect.x1, effect.x2, progress);
             const hy = lerp(effect.y1, effect.y2, progress);
             const angle = Math.atan2(effect.y2 - effect.y1, effect.x2 - effect.x1);
@@ -17921,60 +18621,25 @@
         for (let zoneIndex = 1; zoneIndex < ZONES.length; zoneIndex += 1) {
           const record = regionState.zoneGuards[zoneIndex];
           if (!record || record.unlocked) continue;
-          const zone = ZONES[zoneIndex];
-          const gateY = WORLD_H * zone.start;
-          if (gateY < camera.y - 180 || gateY > camera.y + H + 180) continue;
           const guard = fishes.find((fish) => fish.id === record.guardId && fish.state === "alive" && !fish.dead);
-          const viewLeft = Math.max(0, camera.x - 80);
-          const viewRight = Math.min(WORLD_W, camera.x + W + 80);
+          if (!guard) continue;
+          const margin = 130;
+          if (guard.x < camera.x - margin || guard.x > camera.x + W + margin || guard.y < camera.y - margin || guard.y > camera.y + H + margin) continue;
           ctx.save();
-          // The threshold is a trigger for the guard's pursuit, never a physical wall.
-          // Only sparse edge chevrons mark where crossing starts the chase.
-          ctx.globalAlpha = 0.24 + Math.sin(time * 2.6 + zoneIndex) * 0.08;
-          ctx.strokeStyle = zone.palette.accent;
-          ctx.lineWidth = 2;
-          ctx.setLineDash([7, 18]);
-          ctx.beginPath();
-          ctx.moveTo(guard ? guard.homeX - 118 : WORLD_W * 0.5 - 118, gateY);
-          ctx.lineTo(guard ? guard.homeX + 118 : WORLD_W * 0.5 + 118, gateY);
-          ctx.stroke();
-          ctx.setLineDash([]);
-          ctx.globalAlpha = 1;
-          if (guard) {
-            const aggro = guard.aggro && !guard.returningHome;
-            ctx.strokeStyle = aggro ? "rgba(255, 88, 110, 0.76)" : "rgba(255, 214, 112, 0.42)";
-            ctx.lineWidth = aggro ? 3.5 : 2.2;
-            ctx.setLineDash(aggro ? [18, 12] : [8, 12]);
-            ctx.lineDashOffset = -time * (aggro ? 24 : 10);
-            ctx.beginPath();
-            ctx.arc(guard.homeX, guard.homeY, guard.aggroRange || 430, 0, TAU);
-            ctx.stroke();
-            if (aggro) {
-              ctx.strokeStyle = "rgba(255, 77, 102, 0.24)";
-              ctx.lineWidth = 2;
-              ctx.beginPath();
-              ctx.arc(guard.homeX, guard.homeY, guard.leashRadius || 680, 0, TAU);
-              ctx.stroke();
-              ctx.setLineDash([9, 9]);
-              ctx.strokeStyle = "rgba(255, 120, 135, 0.42)";
-              ctx.beginPath();
-              ctx.moveTo(guard.homeX, guard.homeY);
-              ctx.lineTo(guard.x, guard.y);
-              ctx.stroke();
-            }
-            ctx.setLineDash([]);
-            ctx.globalAlpha = 0.9;
-            ctx.font = '900 11px "Microsoft YaHei UI", "PingFang SC", sans-serif';
-            ctx.textAlign = "center";
-            ctx.textBaseline = "bottom";
-            ctx.lineJoin = "round";
-            ctx.lineWidth = 4;
-            ctx.strokeStyle = "rgba(20, 8, 18, 0.9)";
-            const gateLabel = `${aggro ? "越线高速追击" : "越线触发追击"} · ${getZoneGateGuardName(zoneIndex, guard)}`;
-            ctx.strokeText(gateLabel, guard.homeX, guard.homeY - 74);
-            ctx.fillStyle = aggro ? "#ff9aa8" : "#ffe29a";
-            ctx.fillText(gateLabel, guard.homeX, guard.homeY - 74);
-          }
+          const aggro = guard.aggro && !guard.returningHome;
+          const gateLabel = `${aggro ? "高速追猎" : "越线即追"} · ${getZoneGateGuardName(zoneIndex, guard)}`;
+          const labelX = guard.x;
+          const labelY = guard.y - guard.size * VIEW_SCALE * 1.68 - 24;
+          ctx.globalAlpha = aggro ? 0.96 : 0.78;
+          ctx.font = '700 9px "Microsoft YaHei UI", "PingFang SC", sans-serif';
+          ctx.textAlign = "center";
+          ctx.textBaseline = "bottom";
+          ctx.lineJoin = "round";
+          ctx.lineWidth = 3;
+          ctx.strokeStyle = "rgba(4, 18, 30, 0.9)";
+          ctx.strokeText(gateLabel, labelX, labelY);
+          ctx.fillStyle = aggro ? "#ffb2bd" : "#ffe7ab";
+          ctx.fillText(gateLabel, labelX, labelY);
           ctx.restore();
         }
       }
@@ -20178,7 +20843,7 @@
           attackAnim: player.mouth,
           hitFlash: player.hitFlash,
           slowTimer: player.slowTimer,
-          puffTimer: player.puffTimer,
+          puffTimer: isPlayerPufferInflated() ? Math.max(player.puffTimer || 0, 0.35) : 0,
           renderScale: 1,
           renderAlpha: 1,
           state: "alive",
@@ -20476,7 +21141,7 @@
             avgX /= tideFish.length;
             avgY /= tideFish.length;
             const tideDist = Math.round(Math.hypot(avgX - player.x, avgY - player.y));
-            drawDirectionMarker(avgX, avgY, "#ffd36a", `鱼潮 ${tideFish.length}/${tideState.total || 100} · ${tideDist}m`, time, W < 720 ? 72 : 96);
+            drawDirectionMarker(avgX, avgY, "#ffd36a", `鱼潮 ${tideState.kills || 0}杀 · 敌${tideFish.length} · ${tideDist}m`, time, W < 720 ? 72 : 96);
             return;
           }
         }
@@ -20832,6 +21497,7 @@
           if (state === "dying") drawEnhancedDyingPlayer(time);
           else if (player) {
             drawEnhancedPlayer(time);
+            drawPlayerSummons(time);
             if (player.devour && player.devour.target.renderScale > 0.001) {
               drawEnhancedFish(player.devour.target, "devour", time);
             }
