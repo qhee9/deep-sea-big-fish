@@ -1831,13 +1831,14 @@
       }
 
       .boss-banner {
-        top: 62px;
-        padding: 7px 10px 8px;
-        border-radius: 14px;
+        top: 58px;
+        width: min(360px, calc(100vw - 20px));
+        padding: 4px 8px 5px;
+        border-radius: 11px;
       }
 
       .boss-name {
-        font-size: 14px;
+        font-size: 12px;
       }
 
       .boss-skill-hint {
@@ -1845,25 +1846,27 @@
       }
 
       .tide-banner {
-        top: 62px;
-        padding: 7px 11px 8px;
+        top: 58px;
+        width: min(300px, calc(100vw - 24px));
+        padding: 4px 8px 5px;
+        border-radius: 11px;
       }
 
       .tide-top {
-        font-size: 10px;
+        font-size: 9px;
       }
 
       body.tide-active .toast {
-        top: max(128px, calc(env(safe-area-inset-top) + 120px));
+        top: max(94px, calc(env(safe-area-inset-top) + 88px));
       }
 
       body.boss-active .toast {
-        top: max(132px, calc(env(safe-area-inset-top) + 124px));
+        top: max(96px, calc(env(safe-area-inset-top) + 90px));
       }
 
       body.boss-active.tide-active .toast,
       body.boss-countdown.tide-active .toast {
-        top: max(183px, calc(env(safe-area-inset-top) + 175px));
+        top: max(134px, calc(env(safe-area-inset-top) + 126px));
       }
 
       .ability-slot small {
@@ -1897,6 +1900,142 @@
     .shop-panel {
       width: min(900px, calc(100vw - 32px));
       padding: 27px 25px 24px;
+    }
+
+    .boss-drop-overlay {
+      z-index: 78;
+      background:
+        radial-gradient(circle at 50% 38%, rgba(193, 104, 255, 0.22), transparent 42%),
+        rgba(2, 13, 32, 0.9);
+    }
+
+    .boss-drop-panel {
+      width: min(650px, calc(100vw - 28px));
+      padding: 28px 26px 24px;
+    }
+
+    .boss-drop-panel h2 {
+      margin: 4px 0 0;
+      font-family: var(--display);
+      font-size: clamp(32px, 5vw, 48px);
+      line-height: 1;
+    }
+
+    .boss-drop-sub {
+      max-width: 520px;
+      margin: 12px auto 18px;
+      color: #b7d8e7;
+      font-size: 11px;
+      line-height: 1.65;
+    }
+
+    .boss-drop-card {
+      display: grid;
+      grid-template-columns: 74px 1fr;
+      gap: 16px;
+      align-items: start;
+      padding: 17px;
+      border: 1px solid rgba(209, 142, 255, 0.48);
+      border-radius: 20px;
+      background:
+        radial-gradient(circle at 12% 18%, rgba(207, 119, 255, 0.2), transparent 34%),
+        rgba(13, 37, 72, 0.72);
+      text-align: left;
+    }
+
+    .boss-drop-icon {
+      width: 68px;
+      height: 68px;
+      display: grid;
+      place-items: center;
+      border-radius: 20px;
+      background: linear-gradient(145deg, #e5a1ff, #6b5cff);
+      color: #fff9db;
+      font-family: var(--display);
+      font-size: 30px;
+      font-weight: 900;
+      box-shadow: 0 0 25px rgba(190, 111, 255, 0.4);
+    }
+
+    .boss-drop-card small {
+      color: #d6a9ff;
+      font-family: var(--mono);
+      font-size: 9px;
+      font-weight: 900;
+      letter-spacing: 0.07em;
+    }
+
+    .boss-drop-card h3 {
+      margin: 3px 0 0;
+      color: #fff3c5;
+      font-family: var(--display);
+      font-size: 27px;
+      line-height: 1.1;
+    }
+
+    .boss-drop-card p {
+      margin: 7px 0 0;
+      color: #b8d7e6;
+      font-size: 10px;
+      line-height: 1.55;
+    }
+
+    .boss-drop-skill,
+    .boss-drop-passive {
+      margin-top: 9px;
+      padding: 8px 10px;
+      border-radius: 11px;
+      background: rgba(4, 21, 45, 0.58);
+    }
+
+    .boss-drop-skill b {
+      display: block;
+      color: #ffe07f;
+      font-size: 12px;
+    }
+
+    .boss-drop-skill span,
+    .boss-drop-passive {
+      display: block;
+      color: #c9e5f0;
+      font-size: 9px;
+      line-height: 1.5;
+    }
+
+    .boss-drop-current {
+      margin-top: 13px;
+      padding: 9px 12px;
+      border-radius: 12px;
+      background: rgba(4, 22, 42, 0.56);
+      color: #a8ccdc;
+      font-size: 10px;
+    }
+
+    .boss-drop-actions {
+      margin-top: 18px;
+    }
+
+    @media (max-width: 720px) {
+      .boss-drop-panel {
+        padding: 20px 15px 17px;
+      }
+
+      .boss-drop-card {
+        grid-template-columns: 52px 1fr;
+        gap: 10px;
+        padding: 12px;
+      }
+
+      .boss-drop-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 15px;
+        font-size: 22px;
+      }
+
+      .boss-drop-card h3 {
+        font-size: 21px;
+      }
     }
 
     .shop-top {
@@ -1941,6 +2080,79 @@
       text-align: left;
     }
 
+    .shop-tabs {
+      display: flex;
+      gap: 7px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .shop-tab {
+      padding: 7px 12px;
+      border: 1px solid rgba(166, 227, 249, 0.16);
+      border-radius: 999px;
+      background: rgba(7, 43, 68, 0.62);
+      color: #b6d9e8;
+      font-size: 10px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .shop-tab.active[data-category="physical"] {
+      color: #ffe0aa;
+      border-color: rgba(255, 164, 102, 0.72);
+      background: rgba(127, 57, 25, 0.6);
+    }
+
+    .shop-tab.active[data-category="magic"] {
+      color: #e7ceff;
+      border-color: rgba(196, 145, 255, 0.72);
+      background: rgba(74, 42, 126, 0.62);
+    }
+
+    .shop-tab.active[data-category="tank"] {
+      color: #d3fbef;
+      border-color: rgba(102, 232, 191, 0.68);
+      background: rgba(22, 96, 79, 0.56);
+    }
+
+    .shop-slots {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      min-height: 30px;
+      margin-bottom: 12px;
+      padding: 7px 9px;
+      border: 1px solid rgba(151, 222, 248, 0.14);
+      border-radius: 12px;
+      background: rgba(3, 28, 48, 0.48);
+      text-align: left;
+    }
+
+    .slot-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 7px;
+      border-radius: 999px;
+      background: rgba(90, 178, 212, 0.14);
+      color: #eafaff;
+      font-size: 8px;
+      font-weight: 850;
+    }
+
+    .slot-chip.boss {
+      background: rgba(174, 103, 255, 0.2);
+      color: #f0d8ff;
+    }
+
+    .slot-chip.empty {
+      opacity: 0.48;
+      border: 1px dashed rgba(155, 220, 244, 0.25);
+      background: transparent;
+    }
+
     .shop-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -1977,6 +2189,12 @@
     .shop-card.owned {
       opacity: 0.72;
       border-color: rgba(103, 241, 185, 0.32);
+    }
+
+    .shop-card.equipped {
+      opacity: 1;
+      border-color: var(--gear-color);
+      box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gear-color) 34%, transparent), 0 0 22px color-mix(in srgb, var(--gear-color) 16%, transparent);
     }
 
     .shop-card small {
@@ -2485,6 +2703,336 @@
       }
     }
 
+    .touch-feedback-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 240;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    #controlsSettingsBtn {
+      display: none;
+    }
+
+    body.mobile-controls #controlsSettingsBtn {
+      display: inline-flex;
+    }
+
+    .touch-ripple {
+      position: absolute;
+      width: 26px;
+      height: 26px;
+      margin: -13px 0 0 -13px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 245, 187, 0.92);
+      background: rgba(109, 225, 255, 0.24);
+      box-shadow: 0 0 18px rgba(109, 225, 255, 0.7);
+      animation: touchRipple 480ms ease-out forwards;
+    }
+
+    @keyframes touchRipple {
+      from { opacity: 0.95; transform: scale(0.45); }
+      to { opacity: 0; transform: scale(2.05); }
+    }
+
+    .mobile-joystick {
+      position: fixed;
+      left: var(--joy-x, 16%);
+      top: var(--joy-y, 81%);
+      width: var(--joy-size, 104px);
+      height: var(--joy-size, 104px);
+      margin: calc(var(--joy-size, 104px) / -2) 0 0 calc(var(--joy-size, 104px) / -2);
+      z-index: 21;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      display: none;
+    }
+
+    body.mobile-controls .mobile-joystick:not([hidden]) {
+      display: block;
+    }
+
+    .joystick-ring {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      border: 2px solid rgba(143, 226, 250, 0.46);
+      background:
+        radial-gradient(circle, rgba(114, 220, 246, 0.14) 0 30%, transparent 32%),
+        rgba(3, 28, 49, 0.48);
+      box-shadow: inset 0 0 18px rgba(71, 193, 229, 0.16), 0 5px 20px rgba(0, 0, 0, 0.28);
+      backdrop-filter: blur(7px);
+      -webkit-backdrop-filter: blur(7px);
+      pointer-events: none;
+    }
+
+    .joystick-ring::before,
+    .joystick-ring::after {
+      content: "";
+      position: absolute;
+      background: rgba(179, 236, 250, 0.22);
+      border-radius: 999px;
+    }
+
+    .joystick-ring::before {
+      left: 50%;
+      top: 12%;
+      width: 1px;
+      height: 76%;
+    }
+
+    .joystick-ring::after {
+      top: 50%;
+      left: 12%;
+      height: 1px;
+      width: 76%;
+    }
+
+    .joystick-knob {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 44%;
+      height: 44%;
+      margin: -22% 0 0 -22%;
+      border-radius: 50%;
+      background: radial-gradient(circle at 34% 26%, #fff9cb, #76dbf4 48%, #277fae);
+      border: 2px solid rgba(255, 255, 255, 0.56);
+      box-shadow: 0 0 18px rgba(100, 221, 248, 0.58), 0 5px 13px rgba(0, 0, 0, 0.3);
+      transform: translate(0, 0);
+      transition: transform 40ms linear;
+    }
+
+    body.mobile-controls .ability-bar {
+      position: fixed;
+      inset: 0;
+      z-index: 22;
+      display: block;
+      width: auto;
+      height: auto;
+      padding: 0;
+      border: 0;
+      border-radius: 0;
+      background: none;
+      box-shadow: none;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      transform: none;
+      pointer-events: none;
+      gap: 0;
+    }
+
+    body.mobile-controls .ability-slot {
+      position: absolute;
+      left: var(--control-x, 12%);
+      top: var(--control-y, 58%);
+      width: 54px;
+      height: 54px;
+      margin: 0;
+      transform: translate(-50%, -50%);
+      pointer-events: auto;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      transition: transform 80ms ease, filter 80ms ease, border-color 150ms ease;
+    }
+
+    body.mobile-controls .ability-slot.pressed,
+    body.mobile-controls .ability-slot:active {
+      transform: translate(-50%, -50%) scale(0.9);
+      filter: brightness(1.35);
+      border-color: var(--ability-color);
+    }
+
+    body.mobile-controls .legend,
+    body.mobile-controls .zone-info,
+    body.mobile-controls .control-hint {
+      display: none;
+    }
+
+    .controls-overlay {
+      z-index: 92;
+      display: block;
+      padding: 0;
+      overflow: hidden;
+      background:
+        linear-gradient(rgba(105, 210, 242, 0.045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(105, 210, 242, 0.045) 1px, transparent 1px),
+        rgba(1, 14, 31, 0.84);
+      background-size: 32px 32px, 32px 32px, auto;
+      backdrop-filter: blur(3px);
+      -webkit-backdrop-filter: blur(3px);
+    }
+
+    .controls-topbar {
+      position: absolute;
+      z-index: 4;
+      top: max(14px, env(safe-area-inset-top));
+      left: 50%;
+      width: min(860px, calc(100vw - 24px));
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 13px 16px;
+      border-radius: 19px;
+      border: 1px solid rgba(166, 229, 251, 0.2);
+      background: rgba(4, 36, 61, 0.92);
+      box-shadow: 0 16px 44px rgba(0, 0, 0, 0.34);
+      text-align: left;
+    }
+
+    .controls-topbar h2 {
+      margin: 2px 0 0;
+      font-family: var(--display);
+      font-size: clamp(21px, 3vw, 32px);
+      line-height: 1.1;
+    }
+
+    .controls-topbar p {
+      max-width: 590px;
+      margin: 5px 0 0;
+      color: #a9cfdf;
+      font-size: 10px;
+      line-height: 1.55;
+    }
+
+    .controls-actions {
+      display: flex;
+      gap: 7px;
+      flex: 0 0 auto;
+    }
+
+    .controls-actions .primary-btn,
+    .controls-actions .secondary-btn {
+      min-height: 40px;
+      padding: 9px 14px;
+      font-size: 11px;
+    }
+
+    .controls-preview {
+      position: absolute;
+      inset: 0;
+    }
+
+    .layout-draggable {
+      position: absolute;
+      left: var(--layout-x, 50%);
+      top: var(--layout-y, 50%);
+      transform: translate(-50%, -50%);
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      cursor: grab;
+    }
+
+    .layout-draggable.dragging {
+      z-index: 20 !important;
+      transform: translate(-50%, -50%) scale(1.12);
+      filter: brightness(1.25);
+      cursor: grabbing;
+    }
+
+    .layout-joystick {
+      width: 112px;
+      height: 112px;
+    }
+
+    .layout-joystick > .joystick-ring {
+      width: 105px;
+      height: 105px;
+      margin: 0 auto;
+    }
+
+    .layout-joystick > span {
+      position: absolute;
+      left: 50%;
+      top: calc(100% + 4px);
+      transform: translateX(-50%);
+      color: #d8f6ff;
+      font-size: 9px;
+      font-weight: 850;
+      white-space: nowrap;
+      text-shadow: 0 1px 5px #001323;
+    }
+
+    .layout-skill {
+      min-width: 58px;
+      height: 58px;
+      padding: 5px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border-radius: 17px;
+      border: 1px solid rgba(172, 234, 255, 0.48);
+      background:
+        radial-gradient(circle at 32% 22%, rgba(153, 231, 255, 0.32), transparent 36%),
+        rgba(8, 55, 85, 0.9);
+      color: #f2fcff;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    }
+
+    .layout-skill b {
+      font-family: var(--display);
+      font-size: 20px;
+      line-height: 1;
+    }
+
+    .layout-skill span {
+      margin-top: 3px;
+      color: #a9d3e4;
+      font-size: 7px;
+      white-space: nowrap;
+    }
+
+    @media (max-width: 720px) {
+      .controls-topbar {
+        display: block;
+        padding: 10px 11px;
+      }
+
+      .controls-topbar p {
+        font-size: 9px;
+      }
+
+      .controls-actions {
+        margin-top: 8px;
+      }
+
+      .controls-actions .primary-btn,
+      .controls-actions .secondary-btn {
+        flex: 1;
+        min-height: 36px;
+        padding: 7px 10px;
+      }
+
+      .layout-joystick {
+        width: 96px;
+        height: 96px;
+      }
+
+      .layout-joystick > .joystick-ring {
+        width: 90px;
+        height: 90px;
+      }
+
+      .layout-skill {
+        min-width: 52px;
+        height: 52px;
+        border-radius: 15px;
+      }
+
+      body.mobile-controls .ability-slot {
+        width: 50px;
+        height: 50px;
+      }
+    }
+
     @media (prefers-reduced-motion: reduce) {
       *,
       *::before,
@@ -2596,7 +3144,7 @@
     <div class="tide-top"><span id="tideTitle">鱼潮来袭</span><b id="tideCount">0/50</b></div>
     <div class="tide-track"><i id="tideFill"></i></div>
   </div>
-  <div class="control-hint" aria-hidden="true">鼠标 / 触控 · WASD 探索　·　Q/E/R/F 技能　·　空格暂停</div>
+  <div class="control-hint" aria-hidden="true">鼠标 / WASD 探索　·　普通攻击自动释放　·　Q/E/R/F/G 技能　·　空格暂停</div>
 
   <section class="overlay main-menu-overlay" id="mainMenuOverlay" aria-labelledby="mainMenuTitle">
     <div class="panel main-menu-panel">
@@ -2606,7 +3154,7 @@
       <div class="main-menu-features">
         <div class="menu-feature"><small>LV.100 & SKILLS</small><b>百级成长与技能分支</b><span>Q / E / R / F 主动释放；技能满 5 级后选择永久分支，通用强化可无限叠加。</span></div>
         <div class="menu-feature"><small>BOSS & TIDE</small><b>两分钟生态事件</b><span>提前 5 秒预告倒计时；鱼潮从远海合围，四技能 BOSS 从随机漩涡中降临。</span></div>
-        <div class="menu-feature"><small>12 PLAYABLE FISH</small><b>十二主角与十四装备</b><span>全部 12 种鱼均可选为主角、互相克制与捕食；十四件高价原创装备改变战斗机制。</span></div>
+        <div class="menu-feature"><small>30 GEAR · 6 SLOTS</small><b>十二主角与三十装备</b><span>12 件物理、12 件法术、6 件坦克装备自由选择六格；12 种 BOSS 各有独立 G 装备。</span></div>
       </div>
       <div class="main-menu-actions">
         <button class="primary-btn" id="menuStartBtn" type="button">
@@ -2730,6 +3278,7 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6.5l5.5 5.5-5.5 5.5"/></svg>
         </button>
         <button class="secondary-btn" id="restartFromPauseBtn" type="button">重新选择种族</button>
+        <button class="secondary-btn" id="controlsSettingsBtn" type="button">操作布局设置</button>
         <button class="secondary-btn" id="returnMenuFromPauseBtn" type="button">返回主页面</button>
       </div>
     </div>
@@ -2785,7 +3334,9 @@
         </div>
         <div class="shop-coins">金币<b id="shopCoins">0</b></div>
       </div>
-      <p class="shop-sub">金币产出已下调、装备价格整体提高。十四件装备均有独立机制，本局永久生效；潮生珠的复活整局只能触发一次。</p>
+      <p class="shop-sub">物理 12 件 · 法术 12 件 · 坦克 6 件。玩家只能同时装备 6 件，可自由购买、装备与卸下；BOSS 装备独占 G 槽，不占六格。</p>
+      <div class="shop-tabs" id="shopTabs" aria-label="装备类型"></div>
+      <div class="shop-slots" id="shopSlots" aria-label="已装备栏"></div>
       <div class="shop-grid" id="shopGrid"></div>
       <div class="shop-actions">
         <button class="primary-btn" id="shopCloseBtn" type="button">
@@ -2793,6 +3344,58 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6.5l5.5 5.5-5.5 5.5"/></svg>
         </button>
       </div>
+    </div>
+  </section>
+
+  <section class="overlay hidden boss-drop-overlay" id="bossDropOverlay" aria-labelledby="bossDropTitle">
+    <div class="panel boss-drop-panel">
+      <div class="eyebrow">BOSS EQUIPMENT · 专属掉落</div>
+      <h2 id="bossDropTitle">BOSS 装备掉落</h2>
+      <p class="boss-drop-sub" id="bossDropSub">BOSS 装备独占 G 槽，不占用六个普通装备格。只能携带一件，可选择替换。</p>
+      <div class="boss-drop-card">
+        <div class="boss-drop-icon" id="bossDropIcon">王</div>
+        <div>
+          <small id="bossDropBoss">BOSS</small>
+          <h3 id="bossDropName">未知装备</h3>
+          <p id="bossDropDesc"></p>
+          <div class="boss-drop-skill"><b id="bossDropSkillName">G 技能</b><span id="bossDropSkillDesc"></span></div>
+          <div class="boss-drop-passive" id="bossDropPassive"></div>
+        </div>
+      </div>
+      <div class="boss-drop-current" id="bossDropCurrent"></div>
+      <div class="button-row boss-drop-actions">
+        <button class="primary-btn" id="equipBossDropBtn" type="button">装备新掉落</button>
+        <button class="secondary-btn" id="keepBossGearBtn" type="button">保留当前装备</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="touch-feedback-layer" id="touchFeedbackLayer" aria-hidden="true"></div>
+  <div class="mobile-joystick" id="mobileJoystick" hidden aria-label="移动摇杆">
+    <div class="joystick-ring"><div class="joystick-knob" id="joystickKnob"></div></div>
+  </div>
+
+  <section class="overlay hidden controls-overlay" id="controlsOverlay" aria-labelledby="controlsTitle">
+    <div class="controls-topbar">
+      <div>
+        <div class="eyebrow">MOBILE CONTROL LAB · 操作布局</div>
+        <h2 id="controlsTitle">拖动按钮，设置自己的手机布局</h2>
+        <p>拖动左侧固定摇杆或 Q / E / R / F / G 按钮。位置会保存在本机；游戏时一根手指按住摇杆，其余手指可直接点按技能。</p>
+      </div>
+      <div class="controls-actions">
+        <button class="secondary-btn" id="resetControlsBtn" type="button">恢复默认</button>
+        <button class="primary-btn" id="saveControlsBtn" type="button">保存布局</button>
+      </div>
+    </div>
+    <div class="controls-preview" id="controlsPreview">
+      <div class="layout-draggable layout-joystick" data-layout-key="joystick">
+        <div class="joystick-ring"><div class="joystick-knob"></div></div><span>固定摇杆</span>
+      </div>
+      <button class="layout-draggable layout-skill" data-layout-slot="Q" type="button"><b>Q</b><span>主动技能</span></button>
+      <button class="layout-draggable layout-skill" data-layout-slot="E" type="button"><b>E</b><span>主动技能</span></button>
+      <button class="layout-draggable layout-skill" data-layout-slot="R" type="button"><b>R</b><span>主动技能</span></button>
+      <button class="layout-draggable layout-skill" data-layout-slot="F" type="button"><b>F</b><span>主动技能</span></button>
+      <button class="layout-draggable layout-skill" data-layout-slot="G" type="button"><b>G</b><span>BOSS技能</span></button>
     </div>
   </section>
 
@@ -2848,6 +3451,16 @@
         coinBadge: document.getElementById("coinBadge"),
         shopCoins: document.getElementById("shopCoins"),
         shopGrid: document.getElementById("shopGrid"),
+        shopTabs: document.getElementById("shopTabs"),
+        shopSlots: document.getElementById("shopSlots"),
+        bossDropOverlay: document.getElementById("bossDropOverlay"),
+        bossDropBoss: document.getElementById("bossDropBoss"),
+        bossDropName: document.getElementById("bossDropName"),
+        bossDropDesc: document.getElementById("bossDropDesc"),
+        bossDropSkillName: document.getElementById("bossDropSkillName"),
+        bossDropSkillDesc: document.getElementById("bossDropSkillDesc"),
+        bossDropPassive: document.getElementById("bossDropPassive"),
+        bossDropCurrent: document.getElementById("bossDropCurrent"),
         abilityBar: document.getElementById("abilityBar"),
         bossBanner: document.getElementById("bossBanner"),
         bossTag: document.querySelector(".boss-tag"),
@@ -2863,6 +3476,49 @@
         menuBestPillValue: document.getElementById("menuBestPillValue")
       };
 
+      const DEFAULT_CONTROL_LAYOUT = {
+        joystick: { x: 16, y: 81 },
+        abilities: {
+          Q: { x: 10, y: 63 },
+          E: { x: 24, y: 63 },
+          R: { x: 10, y: 50 },
+          F: { x: 24, y: 50 },
+          G: { x: 17, y: 37 }
+        }
+      };
+
+      function cloneControlLayout(layout = DEFAULT_CONTROL_LAYOUT) {
+        return {
+          joystick: { ...layout.joystick },
+          abilities: Object.fromEntries(Object.entries(layout.abilities).map(([slot, pos]) => [slot, { ...pos }]))
+        };
+      }
+
+      function loadControlLayout() {
+        try {
+          const saved = JSON.parse(localStorage.getItem("bigFishControlLayoutV2") || "null");
+          if (!saved || !saved.joystick || !saved.abilities) return cloneControlLayout();
+          const merged = cloneControlLayout();
+          merged.joystick.x = clamp(Number(saved.joystick.x) || merged.joystick.x, 5, 95);
+          merged.joystick.y = clamp(Number(saved.joystick.y) || merged.joystick.y, 10, 94);
+          for (const slot of ["Q", "E", "R", "F", "G"]) {
+            if (saved.abilities[slot]) {
+              merged.abilities[slot].x = clamp(Number(saved.abilities[slot].x) || merged.abilities[slot].x, 5, 95);
+              merged.abilities[slot].y = clamp(Number(saved.abilities[slot].y) || merged.abilities[slot].y, 10, 94);
+            }
+          }
+          return merged;
+        } catch (error) {
+          return cloneControlLayout();
+        }
+      }
+
+      let controlLayout = loadControlLayout();
+      let layoutDraft = cloneControlLayout(controlLayout);
+      let layoutDrag = null;
+      const joystickState = { pointerId: null, x: 0, y: 0, magnitude: 0 };
+      const abilityPointerSlots = new Map();
+
       const LEVELS = [20, 29, 38, 48, 59];
       const LEVEL_NAMES = ["小鱼苗", "成长中", "掠食者", "深海猎手", "深海霸主"];
       const MAX_SIZE = 68;
@@ -2874,10 +3530,18 @@
       const TIDE_INTERVAL = 120;
       const BOSS_INTERVAL = 120;
       const EVENT_COUNTDOWN = 5;
+      function getUnitFishSize() {
+        return W < 720 ? 20 : FISH_UNIT_SIZE;
+      }
+
+      function getBossFishSize() {
+        return W < 720 ? 52 : BOSS_FISH_SIZE;
+      }
 
       const SPECIES = {
         clownfish: {
           id: "clownfish",
+          role: "magic", damageType: "magic",
           name: "小丑鱼",
           en: "CLOWNFISH",
           tag: "成长加速 · 半血再生",
@@ -2896,6 +3560,7 @@
         },
         shark: {
           id: "shark",
+          role: "physical", damageType: "physical",
           name: "鲨鱼",
           en: "SHARK",
           tag: "流血猎杀 · 残血增伤",
@@ -2914,6 +3579,7 @@
         },
         jellyfish: {
           id: "jellyfish",
+          role: "magic", damageType: "magic",
           name: "水母",
           en: "JELLYFISH",
           tag: "连击减速 · 静电反刺",
@@ -2934,6 +3600,7 @@
         },
         pufferfish: {
           id: "pufferfish",
+          role: "tank", damageType: "physical",
           name: "河豚",
           en: "PUFFERFISH",
           tag: "护盾反震 · 滚动冲撞",
@@ -2954,6 +3621,7 @@
         },
         eel: {
           id: "eel", name: "电鳗", en: "ELECTRIC EEL", playable: true,
+          role: "magic", damageType: "magic",
           tag: "周围放电 · 电弧连锁", desc: "每 2.2 秒自动电击并麻痹周围鱼群；主动技能可布置静电场、电磁牵引与环绕雷珠。", passive: "electric_aura",
           xpMul: 1.1, attackMul: 1.08, speedMul: 1.14, hpMul: 0.92, baseSize: 26,
           baseHp: 108, baseAttack: 22, attackCooldown: 0.4, shockOnHit: 1.25,
@@ -2962,6 +3630,7 @@
         },
         anglerfish: {
           id: "anglerfish", name: "灯笼鱼", en: "ANGLERFISH", playable: true,
+          role: "magic", damageType: "magic",
           tag: "伏击爆发 · 诱光猎手", desc: "对尚未警觉的满血猎物首次撕咬额外增伤 18%，攻击凶猛且经验收益较高。",
           xpMul: 1.22, attackMul: 1.32, speedMul: 0.86, hpMul: 1.08, baseSize: 23,
           baseHp: 116, baseAttack: 24, attackCooldown: 0.5, ambush: true, passive: "first_strike",
@@ -2970,6 +3639,7 @@
         },
         swordfish: {
           id: "swordfish", name: "剑鱼", en: "SWORDFISH", playable: true,
+          role: "physical", damageType: "physical",
           tag: "蓄力冲刺 · 越游越快", desc: "持续移动会叠加最高 14% 速度；剑吻撕咬 +12%，核心技能需要按住蓄力后释放。", passive: "momentum",
           xpMul: 1.16, attackMul: 1.24, speedMul: 1.3, hpMul: 0.84, baseSize: 25,
           baseHp: 98, baseAttack: 25, attackCooldown: 0.43, ambush: true, swordBonus: true,
@@ -2978,6 +3648,7 @@
         },
         piranha: {
           id: "piranha", name: "食人鱼", en: "PIRANHA", playable: true,
+          role: "physical", damageType: "physical",
           tag: "急速连噬 · 嗜血", desc: "撕咬命中会吸取生命，攻击间隔很短，靠持续近身缠斗压制猎物。",
           xpMul: 0.92, attackMul: 1.02, speedMul: 1.18, hpMul: 0.8, baseSize: 16,
           baseHp: 74, baseAttack: 18, attackCooldown: 0.31, packHunter: true, lifesteal: 0.18, passive: "lifesteal",
@@ -2986,6 +3657,7 @@
         },
         manta: {
           id: "manta", name: "魔鬼鱼", en: "MANTA RAY", playable: true,
+          role: "tank", damageType: "physical",
           tag: "巨翼滑翔 · 受击加速", desc: "宽大的胸鳍带来高额减伤；受击后短暂加速，难以连续命中。",
           xpMul: 1.28, attackMul: 0.92, speedMul: 0.94, hpMul: 1.24, baseSize: 29,
           baseHp: 134, baseAttack: 22, attackCooldown: 0.54, damageTakenMul: 0.84, evadeOnHit: true, passive: "evade",
@@ -2994,6 +3666,7 @@
         },
         octopus: {
           id: "octopus", name: "章鱼", en: "OCTOPUS", playable: true,
+          role: "magic", damageType: "magic",
           tag: "墨雾缠绕 · 强减速", desc: "八条触腕会喷出浓墨，撕咬让猎物长时间减速并遮挡视野。",
           xpMul: 1.22, attackMul: 1.02, speedMul: 0.84, hpMul: 1.06, baseSize: 24,
           baseHp: 114, baseAttack: 21, attackCooldown: 0.48, slowOnHit: 1.85, inkOnHit: 2.3, passive: "ink_defense",
@@ -3002,6 +3675,7 @@
         },
         lionfish: {
           id: "lionfish", name: "狮子鱼", en: "LIONFISH", playable: true,
+          role: "magic", damageType: "magic",
           tag: "毒棘 · 持续中毒", desc: "扇形毒棘会让目标持续中毒，血量再厚也经不起毒素累积。",
           xpMul: 1.3, attackMul: 1.06, speedMul: 0.79, hpMul: 1.0, baseSize: 22,
           baseHp: 106, baseAttack: 22, attackCooldown: 0.46, venom: true, passive: "toxic_spines",
@@ -3010,6 +3684,7 @@
         },
         seahorse: {
           id: "seahorse", name: "海马", en: "SEAHORSE", playable: true,
+          role: "magic", damageType: "magic",
           tag: "海皇祝福 · 高额经验", desc: "体型小、行踪飘忽；经验与分数收益极高，并可用祝福和光束控制战局。",
           xpMul: 1.8, attackMul: 0.76, speedMul: 0.96, hpMul: 0.72, baseSize: 15,
           baseHp: 68, baseAttack: 15, attackCooldown: 0.42, pointsMul: 1.65, rare: true, sway: true, passive: "tide_blessing",
@@ -3021,6 +3696,20 @@
       const BASE_FORM_SPECIES_KEYS = ["clownfish", "shark", "jellyfish", "pufferfish"];
       const SPECIES_KEYS = Object.keys(SPECIES);
       const ENEMY_SPECIES_KEYS = Object.keys(SPECIES);
+      const BASIC_ATTACKS = {
+        clownfish: { name: "海葵泡弹", mode: "projectile", style: "bubble", range: 335, speed: 420, damageMul: 0.62, cooldownMul: 1.12, damageType: "magic", healPct: 0.02, color: "#ffaf67" },
+        shark: { name: "裂肉重咬", mode: "melee", style: "bleedBite", range: 102, damageMul: 1.08, cooldownMul: 1.06, bleedMul: 0.2, bleedTime: 3, color: "#8fc7df", damageType: "physical" },
+        jellyfish: { name: "麻痹水母脉冲", mode: "pulse", style: "paralysisPulse", range: 144, radius: 146, damageMul: 0.64, cooldownMul: 1.18, slow: 1.25, color: "#d1a4ff", damageType: "magic" },
+        pufferfish: { name: "棘甲顶撞", mode: "melee", style: "spikeBash", range: 106, radius: 96, damageMul: 0.72, cooldownMul: 1.28, knockback: 58, shieldPct: 0.025, color: "#ffe07f", damageType: "physical" },
+        eel: { name: "三跳电弧", mode: "chain", style: "chain", range: 312, chainRange: 136, targets: 3, damageMul: 0.62, cooldownMul: 1.18, stun: 0.22, color: "#ffe45c", damageType: "magic" },
+        anglerfish: { name: "诱光爆破弹", mode: "projectile", style: "lureOrb", range: 385, speed: 335, damageMul: 1.0, cooldownMul: 1.42, splash: 64, color: "#7ff3d4", damageType: "magic" },
+        swordfish: { name: "贯潮剑刺", mode: "melee", style: "pierce", range: 180, width: 34, maxTargets: 3, damageMul: 0.94, cooldownMul: 1.02, color: "#d8fbff", damageType: "physical" },
+        piranha: { name: "嗜血撕咬", mode: "bite", style: "bite", range: 98, damageMul: 1.0, cooldownMul: 1.0, color: "#ff8b67", damageType: "physical" },
+        manta: { name: "巨翼横扫", mode: "melee", style: "wingSweep", range: 132, radius: 132, damageMul: 0.68, cooldownMul: 1.24, knockback: 48, color: "#78dfee", damageType: "physical" },
+        octopus: { name: "触腕抓取", mode: "melee", style: "grab", range: 252, damageMul: 0.64, cooldownMul: 1.3, slow: 1.2, pullTo: 1.35, color: "#f090bc", damageType: "magic" },
+        lionfish: { name: "三棘扇射", mode: "spines", style: "spine", range: 272, speed: 405, targets: 3, damageMul: 0.43, cooldownMul: 1.18, slow: 0.65, venomMul: 0.55, color: "#ff9a66", damageType: "magic" },
+        seahorse: { name: "回弹圣泡", mode: "projectile", style: "holyBubble", range: 288, speed: 390, damageMul: 0.5, cooldownMul: 1.12, bounces: 2, healPct: 0.03, slow: 0.5, color: "#ffe071", damageType: "magic" }
+      };
       const SPECIES_COUNTERS = {
         clownfish: ["jellyfish", "anglerfish", "seahorse"],
         shark: ["clownfish", "piranha"],
@@ -3505,6 +4194,7 @@
       let hitVignette = 0;
       let npcEatCount = 0;
       let fishIdCounter = 0;
+      let shopCategory = "physical";
 
       const camera = { x: 0, y: 0, zoom: 1, targetZoom: 1 };
       const ZONES = [
@@ -3535,20 +4225,41 @@
       ];
 
       const SHOP_ITEMS = [
-        { id: "tideheart_pearl", name: "潮生珠", code: "唯一 · 每局复活一次", price: 1200, color: "#ff8e9d", desc: "致命伤害时以 55% 生命复活，获得 2.4 秒无敌并震退周围鱼群。整局仅触发一次。" },
-        { id: "leviathan_fang", name: "九首裂鳍", code: "普通撕咬 · 分裂猎杀", price: 680, color: "#ff9d5c", desc: "攻击 +8%；普通撕咬对目标附近至多 2 条鱼追加 35% 的裂鳍伤害。" },
-        { id: "frostscale_aegis", name: "寒潮鳞甲", code: "受击 · 极寒新星", price: 620, color: "#75d9ff", desc: "减伤 8%；受到撕咬时释放寒潮（6 秒冷却），冻结附近鱼群 1.6 秒并造成伤害。" },
-        { id: "abyssal_crown", name: "无尽海渊之冠", code: "技能增伤 · 深渊爆裂", price: 860, color: "#c59bff", desc: "主动技能伤害与治疗 +30%；技能命中引发爆裂，对附近至多 3 个目标追加 25% 范围伤害。" },
-        { id: "tidecomet_fins", name: "疾影双鳍", code: "受击 · 追潮疾行", price: 560, color: "#64f0c2", desc: "移动速度 +10%；受到伤害后进入追潮状态 2 秒：速度 +35%，减伤 +15%。" },
-        { id: "titan_carver", name: "巨兽切割牙", code: "挑战强者 · 处决印记", price: 880, color: "#ffd35f", desc: "攻击 +10%；对 BOSS 与等级不低于自己的鱼额外造成 25% 伤害。" },
-        { id: "thorns_mail", name: "逆鳞棘甲", code: "受击 · 反伤 22%", price: 720, color: "#ff7887", desc: "生命 +10%，减伤 6%；受到撕咬时把 22% 伤害反刺给攻击者。" },
-        { id: "glutton_maw", name: "贪潮巨口", code: "吞噬 · 潮爆回生", price: 760, color: "#ffb65e", desc: "吞噬回复额外 +6%；每次吞噬释放潮爆，对附近至多 3 条鱼造成 45% 攻击力的伤害。" },
-        { id: "treasure_mirror", name: "寻宝海镜", code: "金币 +45% · 拾取 +65%", price: 540, color: "#8de7ff", desc: "金币收益 +45%，道具拾取范围 +65%；触碰道具时还会折射少量额外金币。" },
-        { id: "storm_lantern_core", name: "风暴灯笼核", code: "每第三次撕咬 · 链雷", price: 840, color: "#73e5ff", desc: "每第三次普通撕咬释放链雷，对目标附近至多 3 条鱼造成 45% 攻击力的连锁伤害。" },
-        { id: "bloodcoral_crown", name: "血珊瑚王冠", code: "击杀护盾 · 强化吞噬", price: 920, color: "#ff657d", desc: "生命 +8%，吞噬回复 +8%；用普通撕咬击杀鱼时获得相当于 12% 最大生命的血盾，最高叠加到 30%。" },
-        { id: "void_anchor", name: "归墟锚甲", code: "净化控制 · 应急护盾", price: 980, color: "#b79bff", desc: "受到减速或墨雾时净化控制并获得 18% 最大生命的护盾，冷却 12 秒。" },
-        { id: "starlight_fin", name: "星潮时鳍", code: "濒死凝滞 · 星辉回生", price: 1100, color: "#ffe58b", desc: "生命 +5%；首次或冷却完成后生命跌至 25% 以下时，进入 1.6 秒无敌凝滞并回复 20% 生命，冷却 24 秒。" },
-        { id: "whale_harpoon", name: "鲸王猎叉", code: "攻击强化 · 残血处决", price: 1020, color: "#ffbb67", desc: "攻击 +12%；普通撕咬会把生命低于 12% 的普通鱼直接处决，对 BOSS 的处决阈值为 6%。" }
+        // 物理型 12 件
+        { id: "leviathan_fang", category: "physical", name: "九首裂鳍", code: "普攻分裂", price: 760, color: "#ff9d5c", desc: "普通攻击对目标附近至多 2 条鱼追加 35% 伤害。" },
+        { id: "tidecomet_fins", category: "physical", name: "疾影双鳍", code: "受击疾行", price: 720, color: "#64f0c2", desc: "移速 +10%；受击后 2 秒内速度 +35%、减伤 15%。" },
+        { id: "titan_carver", category: "physical", name: "巨兽切割牙", code: "越级处决", price: 1080, color: "#ffd35f", desc: "攻击 +10%；对 BOSS 与同级/更高等级目标额外造成 25% 伤害。" },
+        { id: "storm_lantern_core", category: "physical", name: "风暴灯笼核", code: "三击链雷", price: 980, color: "#73e5ff", desc: "每第三次普通攻击释放链雷，对附近至多 3 条鱼造成 45% 攻击力伤害。" },
+        { id: "whale_harpoon", category: "physical", name: "鲸王猎叉", code: "残血处决", price: 1160, color: "#ffbb67", desc: "攻击 +12%；普通攻击处决生命低于 12% 的鱼，BOSS 阈值为 6%。" },
+        { id: "shark_tooth_quiver", category: "physical", name: "鲨齿箭匣", code: "三击追射", price: 900, color: "#9ed8ed", desc: "每第三次普通攻击向另一条鱼追加一枚 35% 伤害的追猎鲨齿。" },
+        { id: "blade_tide_gauntlet", category: "physical", name: "刃潮拳套", code: "施法后强化普攻", price: 1040, color: "#b6fff0", desc: "释放任意主动技能后，下一次普通攻击伤害 +80%，并额外斩出 5 道刃光。" },
+        { id: "comet_scale_belt", category: "physical", name: "彗鳞腰带", code: "动量增伤", price: 880, color: "#7fe8d1", desc: "移动叠满动量时，普通攻击额外造成 20% 伤害。" },
+        { id: "echo_conch", category: "physical", name: "回音海螺", code: "击杀回音", price: 920, color: "#8de7ff", desc: "普通攻击击杀鱼后，向附近另一条鱼弹射 35% 伤害的回音。" },
+        { id: "blood_fang_ring", category: "physical", name: "血牙指环", code: "普攻流血", price: 960, color: "#ff7d7d", desc: "普通攻击附加 3.2 秒流血，持续造成物理伤害。" },
+        { id: "piranha_frenzy_plate", category: "physical", name: "群噬狂潮甲", code: "击杀叠攻速", price: 1220, color: "#ff8b67", desc: "每次击杀叠加 1 层群噬，最多 6 层；每层提高 5% 攻击速度。" },
+        { id: "harpoon_chain", category: "physical", name: "连潮锚链", code: "普攻牵引", price: 940, color: "#ffc27c", desc: "普通攻击命中会把目标向自己拉近 28 像素，BOSS 只拉动 10 像素。" },
+
+        // 法术型 12 件
+        { id: "abyssal_crown", category: "magic", name: "无尽海渊之冠", code: "技能爆裂", price: 1260, color: "#c59bff", desc: "主动技能伤害与治疗 +30%；技能命中引发 25% 范围爆裂。" },
+        { id: "frostscale_aegis", category: "magic", name: "寒潮鳞甲", code: "受击极寒新星", price: 980, color: "#75d9ff", desc: "减伤 8%；受击时释放寒潮，冻结附近鱼群 1.6 秒并造成法术伤害。" },
+        { id: "ember_heart", category: "magic", name: "余烬海心", code: "技能灼烧", price: 1120, color: "#ff8962", desc: "主动技能命中会附加 3.8 秒灼烧，持续造成火焰法术伤害。" },
+        { id: "mana_current_orb", category: "magic", name: "潮能法球", code: "吞噬减冷却", price: 980, color: "#78e8ff", desc: "每次吞噬额外使全部技能冷却减少 0.9 秒，可与技能强化叠加。" },
+        { id: "mirror_lure", category: "magic", name: "幻光水镜", code: "领域/环绕延长", price: 1180, color: "#d4a5ff", desc: "持续领域、环绕物和潮池技能的持续时间延长 25%。" },
+        { id: "clown_scepter", category: "magic", name: "小丑共生权杖", code: "小丑鱼专属技能变异", price: 1480, color: "#ffaf67", desc: "小丑鱼专属：施放 Q 时额外召唤 4 枚追踪共生泡，海葵潮池半径额外 +20%。" },
+        { id: "jelly_crown", category: "magic", name: "水母雷神经冠", code: "链电/催眠强化", price: 1280, color: "#d1a4ff", desc: "链电额外跳跃 2 个目标；催眠波范围 +20%，镇静与眩晕延长 0.3 秒。" },
+        { id: "eel_coil", category: "magic", name: "电鳗雷龙线圈", code: "电击被动加速", price: 1320, color: "#ffe45c", desc: "电鳗被动由 2.2 秒缩短为 1.5 秒，带电领域跳动间隔缩短 25%。" },
+        { id: "octopus_black_ink", category: "magic", name: "深渊墨囊", code: "牵引多目标", price: 1240, color: "#d684ee", desc: "触腕牵引额外多抓 1 个目标，并使被拉近的鱼额外减速 1.2 秒。" },
+        { id: "lion_venom_gland", category: "magic", name: "狮王毒腺", code: "毒素扩散", price: 1300, color: "#ff9a66", desc: "中毒强度 +50%；普通攻击击杀中毒鱼时会向附近鱼群扩散毒素。" },
+        { id: "angler_lure_crystal", category: "magic", name: "灯笼诱光晶", code: "陷阱追加追踪灯焰", price: 1340, color: "#7ff3d4", desc: "陷阱与替身半径 +25%，引爆后再发射 2 枚追踪灯焰。" },
+        { id: "seahorse_pearl", category: "magic", name: "海马圣潮珠", code: "潮池净化", price: 1220, color: "#ffe071", desc: "潮池/治愈领域持续净化减速与墨雾，每次跳动额外生成 1% 最大生命护盾。" },
+
+        // 坦克型 6 件
+        { id: "tideheart_pearl", category: "tank", name: "潮生珠", code: "唯一复活", price: 1600, color: "#ff8e9d", desc: "致命伤害时以 55% 生命复活，获得 2.4 秒无敌并震退鱼群。整局仅触发一次。" },
+        { id: "thorns_mail", category: "tank", name: "逆鳞棘甲", code: "反伤 22%", price: 1080, color: "#ff7887", desc: "生命 +10%，减伤 6%；受击时把 22% 伤害反刺给攻击者。" },
+        { id: "bloodcoral_crown", category: "tank", name: "血珊瑚王冠", code: "击杀血盾", price: 1120, color: "#ff657d", desc: "生命 +8%，吞噬回复 +8%；击杀获得 12% 最大生命血盾，最高 30%。" },
+        { id: "void_anchor", category: "tank", name: "归墟锚甲", code: "净化控制", price: 1180, color: "#b79bff", desc: "受到减速或墨雾时净化并获得 18% 最大生命护盾，冷却 12 秒。" },
+        { id: "glutton_maw", category: "tank", name: "贪潮巨口", code: "吞噬潮爆", price: 1100, color: "#ffb65e", desc: "吞噬回复 +6%；每次吞噬对附近至多 3 条鱼造成 45% 攻击力的潮爆。" },
+        { id: "starlight_fin", category: "tank", name: "星潮时鳍", code: "濒死凝滞", price: 1500, color: "#ffe58b", desc: "生命 +5%；生命低于 25% 时进入 1.6 秒无敌凝滞并回复 20% 生命，冷却 24 秒。" }
       ];
 
       const BOSS_SPECIAL_ABILITIES = {
@@ -3590,6 +4301,21 @@
         octopus: { name: "终幕·万象墨狱", icon: "终", type: "vortex", offset: 315, radius: 330, pull: 225, damage: 96, slow: 3.4, cooldown: 8 },
         lionfish: { name: "终幕·毒海天罗", icon: "终", type: "barrage", count: 12, radial: true, range: 600, width: 29, damage: 70, slow: 2.5, cooldown: 8 },
         seahorse: { name: "终幕·海皇裁决", icon: "终", type: "ray", range: 780, width: 66, damage: 108, stun: 1.9, cooldown: 8 }
+      };
+
+      const BOSS_EQUIPMENT = {
+        clownfish: { name: "焰冠海葵号角", code: "小丑鱼BOSS专属", desc: "G 技能改为「终幕·日蚀火环」，并强化回复与法术输出。", passive: { atkMul: 1.08, skillMul: 1.08, healBonus: 0.05 }, passiveDesc: "攻击 +8% · 法术技能 +8% · 吞噬回复 +5%" },
+        shark: { name: "巨齿猎皇徽", code: "鲨鱼BOSS专属", desc: "G 技能改为「终幕·深海猎场」，强化物理爆发。", passive: { atkMul: 1.14, atkSpdMul: 0.94 }, passiveDesc: "攻击 +14% · 普攻间隔 -6%" },
+        jellyfish: { name: "雷母神经环", code: "水母BOSS专属", desc: "G 技能改为「终幕·磁暴星环」，强化控制与法术。", passive: { skillMul: 1.13, cdMul: 0.92 }, passiveDesc: "法术技能 +13% · 冷却 -8%" },
+        pufferfish: { name: "泰坦棘甲", code: "河豚BOSS专属", desc: "G 技能改为「终幕·地脉震裂」，大幅强化生存。", passive: { hpMul: 1.16, defMul: 0.9 }, passiveDesc: "生命 +16% · 受到伤害 -10%" },
+        eel: { name: "雷龙导电核", code: "电鳗BOSS专属", desc: "G 技能改为「终幕·天雷贯海」，强化法术与冷却。", passive: { skillMul: 1.12, cdMul: 0.9 }, passiveDesc: "法术技能 +12% · 冷却 -10%" },
+        anglerfish: { name: "万灯幽核", code: "灯笼鱼BOSS专属", desc: "G 技能改为「终幕·万灯陨落」，强化陷阱与经验获取。", passive: { skillMul: 1.1, xpBonus: 0.2 }, passiveDesc: "法术技能 +10% · 经验 +20%" },
+        swordfish: { name: "断界剑脊", code: "剑鱼BOSS专属", desc: "G 技能改为「终幕·千刃归墟」，强化物理连击。", passive: { atkMul: 1.15, atkSpdMul: 0.9 }, passiveDesc: "攻击 +15% · 普攻间隔 -10%" },
+        piranha: { name: "血海牙冠", code: "食人鱼BOSS专属", desc: "G 技能改为「终幕·无尽血潮」，强化吸血。", passive: { atkMul: 1.1, healBonus: 0.12 }, passiveDesc: "攻击 +10% · 吞噬回复 +12%" },
+        manta: { name: "穹海翼骨", code: "魔鬼鱼BOSS专属", desc: "G 技能改为「终幕·穹海翼刃」，强化坦克能力。", passive: { hpMul: 1.13, defMul: 0.91 }, passiveDesc: "生命 +13% · 受到伤害 -9%" },
+        octopus: { name: "万象墨核", code: "章鱼BOSS专属", desc: "G 技能改为「终幕·万象墨狱」，延长控制与领域。", passive: { skillMul: 1.1, durationMul: 1.2 }, passiveDesc: "法术技能 +10% · 领域/控制持续 +20%" },
+        lionfish: { name: "毒海王冠", code: "狮子鱼BOSS专属", desc: "G 技能改为「终幕·毒海天罗」，强化毒素与法术。", passive: { skillMul: 1.12, poisonMul: 1.4 }, passiveDesc: "法术技能 +12% · 持续毒伤 +40%" },
+        seahorse: { name: "海皇日冕", code: "海马BOSS专属", desc: "G 技能改为「终幕·海皇裁决」，强化治疗与领域。", passive: { healBonus: 0.12, durationMul: 1.15, skillMul: 1.07 }, passiveDesc: "吞噬回复 +12% · 领域持续 +15% · 法术 +7%" }
       };
 
       const BASE_ABILITIES = {
@@ -4030,6 +4756,7 @@
           aura: { cooldown: 12, radius: 155, duration: 5, tickInterval: 0.55, damage: 24, mode: "electric", slow: 0, stun: 0, healPerTick: 0, shieldPerTick: 0, pullPerTick: 0, venomScale: 0 },
           tether: { cooldown: 9, range: 480, targets: 4, damage: 34, slow: 1.8, pullTo: 1.55, stun: 0 },
           charge: { cooldown: 9, dashDistance: 390, width: 108, damage: 96, chargeTime: 1.15, knockback: 55, stun: 0.8, slow: 1.2 },
+          hunt: { cooldown: 10, range: 310, damage: 34, markTime: 6, markBonus: 0.25, huntHeal: 0.08 },
           multiBite: { cooldown: 8, range: 175, targets: 3, hits: 3, damage: 22, healPct: 0.12, slow: 0 },
           executeBite: { cooldown: 9, range: 260, damage: 115, executeThreshold: 0.28, executeMul: 1.8, healPct: 0.18, stun: 0.55 },
           trap: { cooldown: 9, offset: 190, radius: 155, damage: 58, delay: 0.9, pull: 0, stun: 0, slow: 1.5, knockback: 0, taunt: false, healPct: 0 },
@@ -4040,6 +4767,7 @@
           parry: { cooldown: 10, duration: 2.2, counterDamage: 74, stun: 1.1, healPct: 0.08, shieldPct: 0.08 },
           orbital: { cooldown: 10, duration: 6, count: 3, radius: 88, speed: 3.5, tickInterval: 0.32, damage: 24, stun: 0, slow: 0, healPct: 0 },
           hypnosis: { cooldown: 12, radius: 205, calm: 2.8, stun: 1.1, damage: 18, slow: 0 },
+          sanctuary: { cooldown: 11, radius: 166, duration: 6, tickInterval: 0.62, damage: 0, mode: "tide", healPerTick: 0.022, shieldPerTick: 0.011, slow: 0.5, stun: 0 },
           vortex: { cooldown: 10, offset: 270, radius: 225, pull: 170, damage: 40, slow: 2.2, stun: 0 }
         };
         const spec = { ...(defaults[type] || {}), ...props, name, type, icon, color, code: type.toUpperCase() };
@@ -4051,6 +4779,7 @@
             : "在身边展开持续领域，周期伤害、牵引、减速或麻痹范围内的鱼群。",
           tether: "向范围内目标射出多条牵引束，将它们拖到身边并造成伤害与减速。",
           charge: "按住技能蓄力，松开后向瞄准方向突进；蓄力越久，距离、宽度与伤害越高。",
+          hunt: "标记范围内最近的猎物：被标记目标受到的所有后续伤害提高 25%，命中它时还会回复生命。",
           multiBite: "锁定附近多条鱼并快速连续撕咬，可将部分伤害转化为生命。",
           executeBite: "把目标强行拉到面前重咬；目标生命较低时触发高倍率处决。",
           trap: "在瞄准位置布置延时诱饵，触发时牵引、伤害并控制范围内鱼群。",
@@ -4061,6 +4790,7 @@
           parry: "进入格挡姿态：下一次受到的撕咬或 BOSS 技能会被抵消并触发强力反击。",
           orbital: "召唤多个环绕自身的飞刃或能量球，持续切割贴近环轨的鱼群。",
           hypnosis: "释放催眠波，使范围内鱼群眩晕、镇静并暂时无法继续追猎。",
+          sanctuary: "在身边展开持续潮池，周期回复生命、生成护盾并减速靠近的鱼群。",
           vortex: "生成持续吸附的漩涡，将鱼群拖向中心并造成范围伤害与减速。"
         };
         spec.description = `${descByType[type] || "释放专属主动技能。"} 冷却 ${Number(spec.cooldown).toFixed(spec.cooldown % 1 ? 1 : 0)} 秒。`;
@@ -4092,7 +4822,7 @@
             ]
           },
           shark: {
-            q: ["猎杀连噬", "multiBite", "噬", "#8fc7df", { cooldown: 8, range: 188, targets: 3, hits: 3, damage: 28, healPct: 0.14, slow: 0.7 }],
+            q: ["深渊猎杀标记", "hunt", "猎", "#8fc7df", { cooldown: 10, range: 315, damage: 36, markTime: 6, markBonus: 0.25, huntHeal: 0.09 }],
             e: [
               ["血怒", "buff", "血", "#ff667b", { cooldown: 12, radius: 185, healPct: 0.08, buffs: [{ type: "attack", value: 0.36, timer: 7 }, { type: "speed", value: 0.14, timer: 7 }] }],
               ["血海巡游", "aura", "血", "#ff6f83", { mode: "bleed", radius: 160, duration: 5.5, tickInterval: 0.46, damage: 24, slow: 0.35, healPerTick: 0.006 }]
@@ -4114,7 +4844,7 @@
             ]
           },
           jellyfish: {
-            q: ["水母麻痹链", "chain", "链", "#c8a0ff", { cooldown: 8, range: 505, targets: 4, chainRange: 190, damage: 38, stun: 1.15 }],
+            q: ["水母神经催眠环", "hypnosis", "眠", "#c8a0ff", { cooldown: 10, radius: 222, calm: 2.6, stun: 1.25, damage: 20, slow: 0.6 }],
             e: [
               ["静电场", "aura", "电", "#d49cff", { mode: "electric", radius: 158, duration: 5.5, tickInterval: 0.5, damage: 26, stun: 0.28, slow: 0.35 }],
               ["游离电珠", "orbital", "珠", "#8feaff", { count: 3, radius: 80, duration: 6, damage: 23, stun: 0.22 }]
@@ -4246,7 +4976,7 @@
             ]
           },
           manta: {
-            q: ["巨翼回流", "tether", "引", "#78dfee", { cooldown: 9, range: 510, targets: 4, damage: 34, slow: 2.1, pullTo: 1.95 }],
+            q: ["巨翼回流涡", "vortex", "涡", "#78dfee", { cooldown: 9, offset: 245, radius: 248, pull: 192, damage: 36, slow: 2.1, stun: 0.25 }],
             e: [
               ["双翼涡流", "aura", "涡", "#78dfee", { mode: "whirlpool", radius: 174, duration: 5.5, tickInterval: 0.46, damage: 22, pullPerTick: 42, slow: 0.55 }],
               ["翼膜屏障", "shieldBurst", "盾", "#b8f4ff", { radius: 202, shieldPct: 0.27, damage: 24, knockback: 108, healPct: 0.06 }]
@@ -4312,7 +5042,7 @@
             ]
           },
           seahorse: {
-            q: ["海皇潮池", "aura", "潮", "#ffe071", { cooldown: 11, mode: "tide", color: "#ffe071", radius: 166, duration: 6, tickInterval: 0.62, damage: 0, healPerTick: 0.022, shieldPerTick: 0.011, slow: 0.5 }],
+            q: ["海皇潮池", "sanctuary", "潮", "#ffe071", { cooldown: 11, mode: "tide", color: "#ffe071", radius: 166, duration: 6, tickInterval: 0.62, damage: 0, healPerTick: 0.022, shieldPerTick: 0.011, slow: 0.5 }],
             e: [
               ["海皇祝福", "buff", "佑", "#ffe071", { cooldown: 12, radius: 195, healPct: 0.22, buffs: [{ type: "attack", value: 0.22, timer: 7 }, { type: "speed", value: 0.22, timer: 7 }, { type: "damageReduction", value: 0.25, timer: 7 }] }],
               ["圣泡泡弹", "homing", "泡", "#8ef2e1", { count: 3, damage: 28, healPct: 0.32, slow: 1.3, flightTime: 0.46, splash: 42 }]
@@ -4324,7 +5054,7 @@
               ["潮汐链接", "chain", "链", "#75e6dc", { range: 455, targets: 4, chainRange: 185, damage: 30, slow: 1.4, healPct: 0.12 }]
             ],
             f: [
-              ["海皇圣域", "aura", "潮", "#ffe071", { mode: "tide", color: "#ffe071", radius: 196, duration: 7.5, tickInterval: 0.58, damage: 12, healPerTick: 0.026, shieldPerTick: 0.014, slow: 0.7 }],
+              ["海皇圣域", "sanctuary", "潮", "#ffe071", { mode: "tide", color: "#ffe071", radius: 196, duration: 7.5, tickInterval: 0.58, damage: 12, healPerTick: 0.026, shieldPerTick: 0.014, slow: 0.7 }],
               ["太阳泡泡群", "homing", "泡", "#fff0a2", { count: 6, damage: 32, healPct: 0.36, slow: 1.6, flightTime: 0.43, splash: 58 }],
               ["永恒泡牢", "hypnosis", "泡", "#b9fff1", { radius: 238, calm: 3.7, stun: 1.75, damage: 24, slow: 1.1 }],
               ["碧海龙卷", "vortex", "涡", "#59e0cd", { offset: 305, radius: 270, pull: 220, damage: 48, slow: 2.8 }],
@@ -4859,9 +5589,10 @@
       }
 
       function pauseGame() {
-        if (state !== "playing" || (player && (player.evolutionOpen || player.shopOpen))) return;
+        if (state !== "playing" || (player && (player.evolutionOpen || player.shopOpen || player.pendingBossGear))) return;
         state = "paused";
         if (player) player.charging = null;
+        resetJoystick();
         pointer.active = false;
         document.body.classList.remove("is-playing");
         clearToast();
@@ -4871,7 +5602,7 @@
       }
 
       function resumeGame() {
-        if (state !== "paused" || (player && (player.evolutionOpen || player.shopOpen))) return;
+        if (state !== "paused" || (player && (player.evolutionOpen || player.shopOpen || player.pendingBossGear))) return;
         state = "playing";
         hideOverlay(dom.pauseOverlay);
         document.body.classList.add("is-playing");
@@ -4899,7 +5630,7 @@
       }
 
       function togglePause() {
-        if (player && (player.evolutionOpen || player.shopOpen)) return;
+        if (player && (player.evolutionOpen || player.shopOpen || player.pendingBossGear)) return;
         if (state === "playing") {
           pauseGame();
         } else if (state === "paused") {
@@ -5005,7 +5736,11 @@
         let desiredVy = 0;
         let hasInput = false;
 
-        if (lastInput === "keys") {
+        if (lastInput === "joystick" && joystickState.magnitude > 0.08) {
+          desiredVx = joystickState.x * moveSpeed;
+          desiredVy = joystickState.y * moveSpeed;
+          hasInput = true;
+        } else if (lastInput === "keys") {
           const vector = getKeyboardVector();
           const length = Math.hypot(vector.x, vector.y);
           if (length > 0) {
@@ -6146,6 +6881,12 @@
         const skills = player.skills || {};
         const forms = player.forms || [];
         const gear = player.gear || {};
+        const equippedItems = Array.isArray(player.equippedSlots)
+          ? player.equippedSlots.map((id) => SHOP_ITEMS.find((item) => item.id === id)).filter(Boolean)
+          : [];
+        const categoryCount = { physical: 0, magic: 0, tank: 0 };
+        for (const item of equippedItems) categoryCount[item.category] = (categoryCount[item.category] || 0) + 1;
+        const bossPassive = player.bossGear && player.bossGear.passive ? player.bossGear.passive : {};
         const formFx = { attackMul: 1, hpMul: 1, speedMul: 1, cooldownMul: 1, damageTakenMul: 1, xpBonus: 0, healBonus: 0 };
         for (const form of forms) {
           const fx = form.effects || {};
@@ -6157,31 +6898,47 @@
           formFx.xpBonus += fx.xpBonus || 0;
           formFx.healBonus += fx.healBonus || 0;
         }
-        const attackGear = (gear.leviathan_fang ? 1.08 : 1) * (gear.titan_carver ? 1.1 : 1) * (gear.whale_harpoon ? 1.12 : 1);
-        const hpGear = (gear.thorns_mail ? 1.1 : 1) * (gear.bloodcoral_crown ? 1.08 : 1) * (gear.starlight_fin ? 1.05 : 1);
+        const attackGear = (gear.titan_carver ? 1.1 : 1) * (gear.whale_harpoon ? 1.12 : 1) * (bossPassive.atkMul || 1);
+        const hpGear = (gear.thorns_mail ? 1.1 : 1) * (gear.bloodcoral_crown ? 1.08 : 1) * (gear.starlight_fin ? 1.05 : 1) * (bossPassive.hpMul || 1)
+          * (sp.role === "tank" ? 1 + 0.035 * categoryCount.tank : 1);
         const speedGear = gear.tidecomet_fins ? 1.1 : 1;
         const attackMul = sp.attackMul * formFx.attackMul * attackGear;
         const hpMul = sp.hpMul * formFx.hpMul * hpGear;
         const speedMul = sp.speedMul * formFx.speedMul * speedGear;
         const cooldownMul = formFx.cooldownMul;
         const levelCooldown = Math.max(0.72, 1 - (player.level - 1) * 0.012);
-        player.size = FISH_UNIT_SIZE;
+        player.size = getUnitFishSize();
+        player.role = sp.role || "physical";
+        player.damageType = sp.damageType || "physical";
         player.maxHp = Math.round((sp.baseHp * (1 + 0.18 * (player.level - 1)) + (player.level - 1) * 8) * hpMul);
         player.attack = sp.baseAttack * attackMul * (1 + 0.2 * (player.level - 1));
         player.moveSpeed = MAX_PLAYER_SPEED * speedMul;
-        player.attackCooldown = Math.max(0.15, sp.attackCooldown * cooldownMul * levelCooldown);
+        const frenzySpeed = 1 - 0.05 * (gear.piranha_frenzy_plate ? (player.frenzyStacks || 0) : 0);
+        player.attackCooldown = Math.max(0.12, sp.attackCooldown * cooldownMul * levelCooldown * frenzySpeed * (bossPassive.atkSpdMul || 1));
         player.damageTakenMul = (sp.damageTakenMul || 1) * formFx.damageTakenMul
           * (gear.frostscale_aegis ? 0.92 : 1)
-          * (gear.thorns_mail ? 0.94 : 1);
-        player.xpGainMul = sp.xpMul + formFx.xpBonus;
-        player.devourHealRatio = 0.2 + formFx.healBonus + (gear.glutton_maw ? 0.06 : 0) + (gear.bloodcoral_crown ? 0.08 : 0);
-        player.coinMul = gear.treasure_mirror ? 1.45 : 1;
-        player.pickupRadius = gear.treasure_mirror ? 1.65 : 1;
-        player.skillCooldownMul = Math.max(0, 1 - 0.12 * (skills.rapid_cast || 0));
+          * (gear.thorns_mail ? 0.94 : 1)
+          * (bossPassive.defMul || 1)
+          * (sp.role === "tank" ? Math.max(0.72, 1 - 0.025 * categoryCount.tank) : 1);
+        player.xpGainMul = sp.xpMul + formFx.xpBonus + (bossPassive.xpBonus || 0);
+        player.devourHealRatio = 0.2 + formFx.healBonus + (gear.glutton_maw ? 0.06 : 0) + (gear.bloodcoral_crown ? 0.08 : 0) + (bossPassive.healBonus || 0);
+        player.coinMul = 1;
+        player.pickupRadius = 1;
+        player.skillCooldownMul = Math.max(0, (1 - 0.12 * (skills.rapid_cast || 0)) * (bossPassive.cdMul || 1));
         player.skillRangeMul = (1 + 0.15 * (skills.wide_cast || 0)) * (1 + 0.1 * (skills.echo_shot || 0));
-        player.skillPowerMul = (1 + 0.15 * (skills.overcharge || 0)) * (gear.abyssal_crown ? 1.3 : 1);
-        player.skillDurationMul = 1 + 0.18 * (skills.lasting || 0);
-        player.devourCooldownRefund = 1.1 * (skills.devour_flow || 0);
+        player.skillPowerMul = (1 + 0.15 * (skills.overcharge || 0)) * (gear.abyssal_crown ? 1.3 : 1) * (bossPassive.skillMul || 1);
+        player.skillDurationMul = (1 + 0.18 * (skills.lasting || 0)) * (bossPassive.durationMul || 1);
+        player.devourCooldownRefund = 1.1 * (skills.devour_flow || 0) + (gear.mana_current_orb ? 0.9 : 0);
+        player.physicalPowerMul = 1 + (player.damageType === "physical" ? 0.05 * categoryCount.physical : 0);
+        player.magicPowerMul = 1 + (player.damageType === "magic" ? 0.05 * categoryCount.magic : 0);
+        player.auraDurationMul = (gear.mirror_lure ? 1.25 : 1) * (bossPassive.durationMul || 1);
+        player.orbitalDurationMul = (gear.mirror_lure ? 1.25 : 1) * (bossPassive.durationMul || 1);
+        player.poisonPowerMul = (gear.lion_venom_gland ? 1.5 : 1) * (bossPassive.poisonMul || 1);
+        player.chainBonusTargets = gear.jelly_crown ? 2 : 0;
+        player.tetherBonusTargets = gear.octopus_black_ink ? 1 : 0;
+        player.electricPassiveInterval = gear.eel_coil ? 1.5 : 2.2;
+        player.electricAuraRate = gear.eel_coil ? 0.75 : 1;
+        player.trapRadiusMul = gear.angler_lure_crystal ? 1.25 : 1;
         player.extraShots = skills.echo_shot || 0;
         player.xpNeeded = getXpNeededForLevel(player.level);
         player.breakReady = player.level < MAX_LEVEL && player.xp >= player.xpNeeded;
@@ -6620,7 +7377,7 @@
         const speciesId = pick(ENEMY_SPECIES_KEYS);
         const sp = SPECIES[speciesId];
         const palette = pick(ENEMY_SPECIES_PALETTES[speciesId]);
-        const size = FISH_UNIT_SIZE;
+        const size = getUnitFishSize();
         const dir = Math.random() < 0.5 ? 1 : -1;
         return {
           x: rand(20, Math.max(30, W - 20)),
@@ -6798,7 +7555,24 @@
           bloodcoral_crown: '<path d="m3.5 17 1.6-9 4.1 3.7L12 4l2.8 7.7L19 8l1.5 9H3.5Z"/><path d="M6 20h12M12 11.2c-3.2 2.2-3.2 5.1 0 6.2 3.2-1.1 3.2-4 0-6.2Z"/>',
           void_anchor: '<path d="M12 3v17M6 8h12M8 12h8"/><path d="M5 17c1.2 3 4 4 7 4s5.8-1 7-4M12 3c-2.2 0-4 1.5-4 3.3S9.8 9.5 12 9.5s4-1.5 4-3.2S14.2 3 12 3Z"/><path d="m8 4 8 8M16 4l-8 8"/>',
           starlight_fin: '<path d="M12 2.8 14.5 8l5.7.7-4 4 1 5.7-5.2-2.8-5.2 2.8 1-5.7-4-4L9.5 8 12 2.8Z"/><path d="M3 15.5c3.6 4.2 14.4 4.2 18 0M5.5 19.5c2.5 2 10.5 2 13 0"/>',
-          whale_harpoon: '<path d="m4 20 15-15M15.5 3.5 20.5 3l-.5 5M11 8l5 5M6 13l5 5M3.5 17.5 7 21"/>'
+          whale_harpoon: '<path d="m4 20 15-15M15.5 3.5 20.5 3l-.5 5M11 8l5 5M6 13l5 5M3.5 17.5 7 21"/>',
+          shark_tooth_quiver: '<path d="M7 4h10l2 14-7 3-7-3L7 4Z"/><path d="m9 8 3 4 3-4-3 8-3-4ZM12 5v14"/>',
+          blade_tide_gauntlet: '<path d="M5 18 16 4l3 2-8 14-6 1 2-4-4 1Z"/><path d="m9 15 5-7M4 8l4 2M16 17l4-1"/>',
+          comet_scale_belt: '<path d="M4 9c5-3 11-3 16 0v6c-5 3-11 3-16 0V9Z"/><path d="m7 9 3 6 3-6 3 6 2-5M18 12l3-1-2-2"/>',
+          echo_conch: '<path d="M20 6c-7 1-13 5-16 12 7 1 13-2 16-8-3 1-6 2-9 5 2-4 5-7 9-9Z"/><path d="M9 15c1.5 1.6 3.2 2.4 5 2.4"/>',
+          blood_fang_ring: '<circle cx="12" cy="14" r="6"/><path d="m9 8 1-4 2 3 2-3 1 4M10 14c1.2-2 2.8-2 4 0-1.2 2-2.8 2-4 0Z"/>',
+          piranha_frenzy_plate: '<path d="M12 3 19 6v6c0 4-2.5 7-7 9-4.5-2-7-5-7-9V6l7-3Z"/><path d="m8 9 3 2-3 2 3 2M15 9l-3 2 3 2-3 2"/>',
+          harpoon_chain: '<path d="M4 20 18 6M15 4l5-1-1 5"/><circle cx="7" cy="8" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="17" cy="16" r="2"/>',
+          ember_heart: '<path d="M12 21c-5-3-8-6-8-11 0-3 2-5 5-5 2 0 3 1 3 3 0-2 1-3 3-3 3 0 5 2 5 5 0 5-3 8-8 11Z"/><path d="M12 17c-2-1.4-3-2.8-3-4.5 0-1.5 1-2.5 2-2.5.5 0 1 .4 1 1.2 0-.8.5-1.2 1-1.2 1 0 2 1 2 2.5 0 1.7-1 3.1-3 4.5Z"/>',
+          mana_current_orb: '<circle cx="12" cy="12" r="7.5"/><path d="M8 12c2-4 6-4 8 0-2 4-6 4-8 0ZM12 4.5V2M12 22v-2.5M4.5 12H2M22 12h-2.5"/>',
+          mirror_lure: '<path d="m12 3 7 5-2 10-5 3-5-3-2-10 7-5Z"/><path d="m8 9 4 7 4-7M12 7v9"/><path d="M4 5l2 2M20 5l-2 2"/>',
+          clown_scepter: '<path d="M5 19 16 5l3 2-9 14-5 1 1-3Z"/><circle cx="16.5" cy="4.5" r="2.5"/><path d="m9 12 5 2M4 7l3 1M17 15l3-1"/>',
+          jelly_crown: '<path d="m4 17 1.5-8 4 3L12 5l2.5 7 4-3L20 17H4Z"/><path d="M7 20c-1 2-2 2-3 2M12 20c0 2 0 3 1 3M17 20c1 2 2 2 3 2M8 14h8"/>',
+          eel_coil: '<path d="M5 18c5 0 4-12 9-12 5 0 6 7 5 10"/><path d="M7 9c-2 0-3 2-3 4s1 4 3 4M16 6l3-3M14 10l4-1M15 15l4 2"/>',
+          octopus_black_ink: '<path d="M8 10c1-5 7-7 11-4 3 2 3 6 0 8-4 2-9 2-12 0 0 2-2 4-4 5M10 15c-1 2-3 4-5 5M15 16c0 2 0 4 1 5M20 15c1 2 2 3 4 3"/><circle cx="12" cy="9" r="1.2" fill="currentColor" stroke="none"/><circle cx="17" cy="9" r="1.2" fill="currentColor" stroke="none"/>',
+          lion_venom_gland: '<path d="M12 3c3 3 5 6 5 10 0 4-2 7-5 8-3-1-5-4-5-8 0-4 2-7 5-10Z"/><path d="m12 7-2 5 2 2 2-2-2-5ZM7 6 4 3M17 6l3-3M8 17l-3 3M16 17l3 3"/>',
+          angler_lure_crystal: '<path d="M7 17c2-4 7-6 12-4l3 3-3 3c-5 2-10 0-12-2Z"/><path d="M7 17 3 12c1 4 1 8 0 12l4-5ZM11 11c1-7 5-9 9-9M20 2l2 2-2 2-2-2 2-2Z"/>',
+          seahorse_pearl: '<path d="M17 4c-4-2-8 0-8 5 0 3 3 4 1 8-2 4-7 2-8 5 1 3 5 3 8 1 2-2 1-5 3-7 3 1 6-1 7-5l2-1-2-4 1-3-4 1Z"/><circle cx="20" cy="18" r="2.5"/><path d="M9 8c-1 2-1 4 0 6"/>'
         };
         return `<svg viewBox="0 0 24 24" aria-hidden="true">${icons[itemId] || '<circle cx="12" cy="12" r="7"/>'}</svg>`;
       }
@@ -6806,12 +7580,36 @@
       function renderShop() {
         if (!player) return;
         dom.shopCoins.textContent = String(player.coins || 0);
-        dom.shopGrid.innerHTML = SHOP_ITEMS.map((item) => {
-          const owned = Boolean(player.gear[item.id]);
+        const categories = [
+          ["physical", "物理型", "#ffad72"],
+          ["magic", "法术型", "#cea1ff"],
+          ["tank", "坦克型", "#8ef2d1"]
+        ];
+        if (dom.shopTabs) {
+          dom.shopTabs.innerHTML = categories.map(([id, label]) => {
+            const count = SHOP_ITEMS.filter((item) => item.category === id).length;
+            return `<button class="shop-tab ${shopCategory === id ? "active" : ""}" type="button" data-category="${id}">${label} · ${count}</button>`;
+          }).join("");
+        }
+        if (dom.shopSlots) {
+          const slots = player.equippedSlots || [];
+          const chips = [];
+          for (let index = 0; index < 6; index += 1) {
+            const item = SHOP_ITEMS.find((entry) => entry.id === slots[index]);
+            chips.push(item ? `<span class="slot-chip" style="color:${item.color}">${index + 1} · ${item.name}</span>` : `<span class="slot-chip empty">空装备格 ${index + 1}</span>`);
+          }
+          chips.push(player.bossGear ? `<span class="slot-chip boss">G · ${player.bossGear.name}</span>` : `<span class="slot-chip boss empty">G · BOSS装备空</span>`);
+          dom.shopSlots.innerHTML = chips.join("");
+        }
+        const visibleItems = SHOP_ITEMS.filter((item) => item.category === shopCategory);
+        dom.shopGrid.innerHTML = visibleItems.map((item) => {
+          const owned = Boolean(player.ownedGear && player.ownedGear[item.id]);
+          const equipped = Boolean(player.gear[item.id]);
           const affordable = player.coins >= item.price;
           const reviveSpent = item.id === "tideheart_pearl" && player.gearReviveUsed;
+          const actionLabel = equipped ? "已装备 · 点击卸下" : owned ? "已拥有 · 点击装备" : `${item.price} 金币${affordable ? "" : " · 金币不足"}`;
           return `
-            <button class="shop-card ${owned ? "owned" : ""}" type="button" data-gear-id="${item.id}" style="--gear-color:${item.color}" ${owned || !affordable ? "disabled" : ""}>
+            <button class="shop-card ${owned ? "owned" : ""} ${equipped ? "equipped" : ""}" type="button" data-gear-id="${item.id}" style="--gear-color:${item.color}" ${!owned && !affordable ? "disabled" : ""}>
               <span class="shop-card-head">
                 <small>${item.code}</small>
                 <span class="shop-gear-icon">${getGearIconSvg(item.id)}</span>
@@ -6819,7 +7617,7 @@
               <h3>${item.name}</h3>
               <p>${item.desc}</p>
               ${item.id === "tideheart_pearl" ? `<span class="gear-unique">${reviveSpent ? "唯一复活已消耗" : "唯一被动 · 本局一次复活"}</span>` : ""}
-              <span class="shop-price">${owned ? "已装备" : `${item.price} 金币${affordable ? "" : " · 金币不足"}`}</span>
+              <span class="shop-price">${actionLabel}</span>
             </button>
           `;
         }).join("");
@@ -6854,19 +7652,41 @@
       function buyGear(itemId) {
         if (!player) return;
         const item = SHOP_ITEMS.find((entry) => entry.id === itemId);
-        if (!item || player.gear[item.id]) return;
-        if (player.coins < item.price) {
-          showToast("金币不足，继续探索沉船遗迹或吞噬鱼类", "error");
-          return;
+        if (!item) return;
+        if (!player.ownedGear) player.ownedGear = {};
+        if (!Array.isArray(player.equippedSlots)) player.equippedSlots = [];
+        const owned = Boolean(player.ownedGear[item.id]);
+        const equipped = Boolean(player.gear[item.id]);
+        if (!owned) {
+          if (player.coins < item.price) {
+            showToast("金币不足，继续探索海域、鱼潮或 BOSS 战", "error");
+            return;
+          }
+          if (player.equippedSlots.length >= 6) {
+            showToast("六个装备格已满，请先卸下一件装备", "error", 2200);
+            return;
+          }
+          player.coins -= item.price;
+          player.ownedGear[item.id] = true;
+          player.equippedSlots.push(item.id);
+          player.gear[item.id] = true;
+        } else if (equipped) {
+          player.equippedSlots = player.equippedSlots.filter((id) => id !== item.id);
+          delete player.gear[item.id];
+        } else {
+          if (player.equippedSlots.length >= 6) {
+            showToast("六个装备格已满，请先卸下一件装备", "error", 2200);
+            return;
+          }
+          player.equippedSlots.push(item.id);
+          player.gear[item.id] = true;
         }
-        player.coins -= item.price;
-        player.gear[item.id] = true;
         recalculatePlayerStats();
-        player.hp = Math.min(player.maxHp, player.hp + player.maxHp * 0.12);
+        player.hp = Math.min(player.maxHp, player.hp + player.maxHp * 0.06);
         renderShop();
         updateEnhancedHud(true);
-        audio.levelUp();
-        showToast(`购入并装备：${item.name}（${item.code}）`, "level", 2200);
+        audio.ui();
+        showToast(equipped ? `已卸下：${item.name}` : owned ? `已装备：${item.name}` : `购入并装备：${item.name}`, "level", 2000);
       }
 
       function hideBossTideBanners() {
@@ -6885,8 +7705,8 @@
       }
 
       function syncAlertBannerPositions() {
-        const base = W < 720 ? 62 : 78;
-        const bossOffset = W < 720 ? 60 : 67;
+        const base = W < 720 ? 58 : 78;
+        const bossOffset = W < 720 ? 42 : 67;
         if (dom.bossBanner) dom.bossBanner.style.top = `${base}px`;
         if (dom.tideBanner) dom.tideBanner.style.top = `${bossState.active || bossState.warning ? base + bossOffset : base}px`;
       }
@@ -7049,7 +7869,7 @@
           const fish = createEnhancedEnemy({
             speciesId,
             level,
-            size: FISH_UNIT_SIZE,
+            size: getUnitFishSize(),
             type: tier === "low" ? "prey" : tier === "same" ? "same" : "predator",
             x: spawn.x,
             y: spawn.y,
@@ -7267,31 +8087,81 @@
         updateBossBanner();
       }
 
+      function createBossDrop(boss) {
+        const template = BOSS_EQUIPMENT[boss.species] || BOSS_EQUIPMENT.clownfish;
+        const ultimate = BOSS_ULTIMATE_ABILITIES[boss.species] || BOSS_ULTIMATE_ABILITIES.clownfish;
+        const ability = cloneAbility(ultimate);
+        ability.slot = "G";
+        ability.code = "BOSS";
+        ability.icon = "终";
+        ability.color = boss.isFinal ? "#ffd36a" : "#c78bff";
+        if (boss.isFinal) {
+          ability.name = `终焉·${ultimate.name.replace(/^终幕·/, "")}`;
+          ability.damage = Math.round((ability.damage || 80) * 1.32);
+          ability.cooldown = (ability.cooldown || 8) * 0.9;
+        }
+        ability.description = `${ability.description || "BOSS 专属主动技能"} 独占 G 槽，不占六个普通装备格。`;
+        return {
+          name: boss.isFinal ? `终焉·${template.name}` : template.name,
+          bossName: boss.bossName,
+          species: boss.species,
+          ability,
+          desc: template.desc,
+          passive: { ...template.passive },
+          passiveDesc: template.passiveDesc,
+          final: Boolean(boss.isFinal)
+        };
+      }
+
+      function showBossDropChoice(drop) {
+        if (!drop || !dom.bossDropOverlay) return;
+        dom.bossDropBoss.textContent = `${drop.final ? "最终" : "BOSS"} · ${drop.bossName}`;
+        dom.bossDropName.textContent = drop.name;
+        dom.bossDropDesc.textContent = drop.desc;
+        dom.bossDropSkillName.textContent = `G 技能 · ${drop.ability.name}`;
+        dom.bossDropSkillDesc.textContent = `${drop.ability.description} 冷却 ${Number(drop.ability.cooldown).toFixed(1)} 秒。`;
+        dom.bossDropPassive.textContent = `专属被动：${drop.passiveDesc}`;
+        dom.bossDropCurrent.textContent = player.bossGear
+          ? `当前 G 装备：${player.bossGear.name}（${player.bossGear.ability.name}）。替换后旧装备会消失。`
+          : "当前尚未装备任何 BOSS 装备，你可以直接装备新掉落。";
+        state = "paused";
+        pointer.active = false;
+        keys.clear();
+        document.body.classList.remove("is-playing");
+        showOverlay(dom.bossDropOverlay);
+        audio.breakReady();
+      }
+
+      function resolveBossDropChoice(equip) {
+        if (!player || !player.pendingBossGear || state !== "paused") return;
+        const drop = player.pendingBossGear;
+        if (equip) {
+          player.bossGear = drop;
+          player.cooldowns.G = 0;
+          player.skillLevels.G = 1;
+          player.skillBranches.G = null;
+          recalculatePlayerStats();
+        }
+        player.pendingBossGear = null;
+        hideOverlay(dom.bossDropOverlay);
+        state = "playing";
+        document.body.classList.add("is-playing");
+        pointer.active = false;
+        lastFrame = performance.now();
+        renderAbilityBar();
+        updateEnhancedHud(true);
+        audio.levelUp();
+        showToast(equip ? `G 槽已装备：${drop.name}` : `保留当前 G 装备，放弃 ${drop.name}`, "level", 2600);
+      }
+
       function defeatBoss(boss) {
         if (!boss || boss.defeated) return;
         boss.defeated = true;
         boss.state = "eaten";
         boss.dead = true;
         boss.hp = 0;
-        const availableSkills = boss.skillSet && boss.skillSet.length ? boss.skillSet : [getBaseAbility(boss.species)];
-        const dropTemplate = pick(availableSkills);
-        const dropAbility = cloneAbility(dropTemplate);
-        dropAbility.slot = "G";
-        dropAbility.name = dropTemplate.name;
-        dropAbility.color = dropTemplate.color || "#ffbf5d";
-        dropAbility.icon = dropTemplate.icon || "王";
-        dropAbility.code = dropTemplate.code || "BOSS";
-        dropAbility.cooldown = dropTemplate.cooldown || 8;
-        const gearName = `${boss.bossName} · ${dropAbility.name}核心`;
-        player.bossGear = {
-          name: gearName,
-          bossName: boss.bossName,
-          species: boss.species,
-          ability: dropAbility
-        };
-        player.cooldowns.G = 0;
-        player.skillLevels.G = 1;
-        player.skillBranches.G = null;
+        const drop = createBossDrop(boss);
+        player.pendingBossGear = drop;
         const rewardCoins = Math.round((boss.isFinal ? 900 : 180) * (player.coinMul || 1));
         player.coins += rewardCoins;
         score += boss.isFinal ? 6500 : 1600;
@@ -7312,10 +8182,11 @@
         shake = Math.max(shake, 12);
         devourFlash = Math.max(devourFlash, 0.65);
         audio.bossEnter();
-        showToast(`${boss.isFinal ? "最终决战胜利" : "击败"} ${boss.bossName}！获得 [G] ${gearName} · +${rewardCoins} 金币`, "level", 4600);
+        showToast(`${boss.isFinal ? "最终决战胜利" : "击败"} ${boss.bossName}！掉落：${drop.name} · +${rewardCoins} 金币`, "level", 4600);
         pushWorldEventFloat(boss.isFinal ? "最终BOSS 讨伐完成" : "BOSS 击杀 · 获得 G 技能装备", player.x, player.y - player.size * VIEW_SCALE * 2, boss.isFinal ? "#fff0ac" : "#ffe27a");
         fishes = fishes.filter((fish) => !fish.dead);
         syncAlertBannerPositions();
+        showBossDropChoice(drop);
       }
 
       function hideBossTideBannersForBoss() {
@@ -7376,11 +8247,11 @@
         const fallbackDistance = clamp(Math.min(W, H) * 0.36, 250, 410);
         const x = !finalBoss && Number.isFinite(bossState.pendingX) ? bossState.pendingX : clamp(player.x + Math.cos(angle) * fallbackDistance, 150, WORLD_W - 150);
         const y = !finalBoss && Number.isFinite(bossState.pendingY) ? bossState.pendingY : clamp(player.y + Math.sin(angle) * fallbackDistance, 165, WORLD_H - 150);
-        const boss = createEnhancedEnemy({ speciesId, level, size: BOSS_FISH_SIZE, type: "huge", x, y, dir: x < player.x ? 1 : -1 });
+        const boss = createEnhancedEnemy({ speciesId, level, size: getBossFishSize(), type: "huge", x, y, dir: x < player.x ? 1 : -1 });
         const form = getEnemyFormForLevel(speciesId, level);
         boss.isBoss = true;
         boss.isFinal = finalBoss;
-        boss.size = finalBoss ? BOSS_FISH_SIZE * 1.18 : BOSS_FISH_SIZE;
+        boss.size = finalBoss ? getBossFishSize() * 1.18 : getBossFishSize();
         boss.maxHp = Math.round(boss.maxHp * (finalBoss ? 22 : 10));
         boss.hp = boss.maxHp;
         boss.attack *= finalBoss ? 1.52 : 1.25;
@@ -7504,6 +8375,11 @@
         if (state === "playing" || state === "paused" || state === "dying") {
           buildEnhancedScenery();
           if (player) {
+            player.size = getUnitFishSize();
+            for (const fish of fishes) {
+              if (fish.isBoss) fish.size = fish.isFinal ? getBossFishSize() * 1.18 : getBossFishSize();
+              else if (fish.state === "alive") fish.size = getUnitFishSize();
+            }
             player.x = clamp(player.x, 45, WORLD_W - 45);
             player.y = clamp(player.y, 80, WORLD_H - 78);
             clampCameraToWorld(true);
@@ -7515,6 +8391,8 @@
           populateEnhancedAmbientFish();
         }
         buildMinimapLayout();
+        applyControlLayout();
+        resetJoystick();
       }
 
       function getFishLimitEnhanced() {
@@ -7690,7 +8568,7 @@
 
       function createEnhancedEnemy({ speciesId, level, size, type, x, y, dir }) {
         const sp = getSpecies(speciesId);
-        size = FISH_UNIT_SIZE;
+        size = getUnitFishSize();
         const form = getEnemyFormForLevel(sp.id, level);
         const palette = form ? { ...form.palette } : pick(ENEMY_SPECIES_PALETTES[sp.id]);
         let speed = clamp(104 - size * 0.24 + level * 1.4, 36, 102) * sp.speedMul * rand(0.86, 1.08);
@@ -7800,7 +8678,7 @@
           enemyLevel = Math.min(MAX_LEVEL, level + 2);
           ratio = rand(1.42, 1.62);
         }
-        return { speciesId, level: enemyLevel, size: FISH_UNIT_SIZE, type };
+        return { speciesId, level: enemyLevel, size: getUnitFishSize(), type };
       }
 
       function spawnEnhancedFish(forceType = null) {
@@ -7900,6 +8778,9 @@
           shopOpen: false,
           coins: 0,
           gear: {},
+          ownedGear: {},
+          equippedSlots: [],
+          pendingBossGear: null,
           gearReviveUsed: false,
           gearCooldowns: { frostscale_aegis: 0 },
           coinMul: 1,
@@ -7912,6 +8793,9 @@
           finalBossUnlocked: false,
           finalBossDefeated: false,
           biteCounter: 0,
+          basicAttackCounter: 0,
+          nextBasicEmpowered: false,
+          frenzyStacks: 0,
           bloodShield: 0,
           globalCooldown: 0,
           buffs: [],
@@ -7996,6 +8880,107 @@
         }).join("");
       }
 
+      function applyControlLayout() {
+        const mobile = W < 720;
+        document.body.classList.toggle("mobile-controls", mobile);
+        const joystick = $("#mobileJoystick");
+        if (joystick) {
+          joystick.hidden = !mobile;
+          joystick.style.setProperty("--joy-x", `${controlLayout.joystick.x}%`);
+          joystick.style.setProperty("--joy-y", `${controlLayout.joystick.y}%`);
+        }
+        $$(".ability-slot").forEach((button) => {
+          const pos = controlLayout.abilities[button.dataset.abilitySlot];
+          if (!pos) return;
+          button.style.setProperty("--control-x", `${pos.x}%`);
+          button.style.setProperty("--control-y", `${pos.y}%`);
+        });
+      }
+
+      function renderControlEditor() {
+        const preview = $("#controlsPreview");
+        if (!preview) return;
+        const joystick = preview.querySelector('[data-layout-key="joystick"]');
+        if (joystick) {
+          joystick.style.setProperty("--layout-x", `${layoutDraft.joystick.x}%`);
+          joystick.style.setProperty("--layout-y", `${layoutDraft.joystick.y}%`);
+        }
+        preview.querySelectorAll("[data-layout-slot]").forEach((button) => {
+          const pos = layoutDraft.abilities[button.dataset.layoutSlot];
+          if (!pos) return;
+          button.style.setProperty("--layout-x", `${pos.x}%`);
+          button.style.setProperty("--layout-y", `${pos.y}%`);
+        });
+      }
+
+      function openControlsSettings() {
+        if (!player) return;
+        layoutDraft = cloneControlLayout(controlLayout);
+        hideOverlay(dom.pauseOverlay);
+        showOverlay($("#controlsOverlay"));
+        renderControlEditor();
+        audio.ui();
+      }
+
+      function closeControlsSettings(save = true) {
+        if (save) {
+          controlLayout = cloneControlLayout(layoutDraft);
+          try {
+            localStorage.setItem("bigFishControlLayoutV2", JSON.stringify(controlLayout));
+          } catch (error) {
+            // Storage can be unavailable in privacy modes; layout still applies for this session.
+          }
+          applyControlLayout();
+        }
+        hideOverlay($("#controlsOverlay"));
+        if (player && state === "paused") showOverlay(dom.pauseOverlay);
+        audio.ui();
+      }
+
+      function resetJoystick() {
+        joystickState.pointerId = null;
+        joystickState.x = 0;
+        joystickState.y = 0;
+        joystickState.magnitude = 0;
+        const knob = $("#joystickKnob");
+        if (knob) knob.style.transform = "translate(0, 0)";
+        const base = $("#mobileJoystick");
+        if (base) base.classList.remove("active");
+      }
+
+      function updateJoystickFromPointer(event) {
+        const base = $("#mobileJoystick");
+        const knob = $("#joystickKnob");
+        if (!base || !knob) return;
+        const rect = base.getBoundingClientRect();
+        const centerX = rect.left + rect.width * 0.5;
+        const centerY = rect.top + rect.height * 0.5;
+        const maxTravel = rect.width * 0.31;
+        let dx = event.clientX - centerX;
+        let dy = event.clientY - centerY;
+        const length = Math.hypot(dx, dy);
+        if (length > maxTravel) {
+          dx = (dx / length) * maxTravel;
+          dy = (dy / length) * maxTravel;
+        }
+        joystickState.x = dx / maxTravel;
+        joystickState.y = dy / maxTravel;
+        joystickState.magnitude = clamp(length / maxTravel, 0, 1);
+        knob.style.transform = `translate(${dx}px, ${dy}px)`;
+        base.classList.add("active");
+      }
+
+      function createTouchRipple(x, y) {
+        const layer = $("#touchFeedbackLayer");
+        if (!layer) return;
+        const ripple = document.createElement("span");
+        ripple.className = "touch-ripple";
+        ripple.style.left = `${x}px`;
+        ripple.style.top = `${y}px`;
+        layer.appendChild(ripple);
+        window.setTimeout(() => ripple.remove(), 520);
+      }
+
       function showMainMenu() {
         state = "menu";
         document.body.classList.remove("in-game", "is-playing", "modal-open");
@@ -8010,7 +8995,7 @@
         dom.abilityBar.innerHTML = "";
         clearToast();
         resetSpeciesSelectionUi();
-        [dom.startOverlay, dom.pauseOverlay, dom.resultOverlay, $("#evolutionOverlay"), $("#shopOverlay"), $("#matchLayer")].forEach((overlay) => {
+        [dom.startOverlay, dom.pauseOverlay, dom.resultOverlay, $("#evolutionOverlay"), $("#shopOverlay"), dom.bossDropOverlay, $("#matchLayer")].forEach((overlay) => {
           if (overlay) hideOverlay(overlay);
         });
         showOverlay($("#mainMenuOverlay"));
@@ -8029,7 +9014,7 @@
         abilityEffects = [];
         dom.abilityBar.innerHTML = "";
         clearToast();
-        [dom.pauseOverlay, dom.resultOverlay, $("#mainMenuOverlay"), $("#evolutionOverlay"), $("#shopOverlay"), $("#matchLayer")].forEach((overlay) => {
+        [dom.pauseOverlay, dom.resultOverlay, $("#mainMenuOverlay"), $("#evolutionOverlay"), $("#shopOverlay"), dom.bossDropOverlay, $("#matchLayer")].forEach((overlay) => {
           if (overlay) hideOverlay(overlay);
         });
         resetSpeciesSelectionUi();
@@ -8053,6 +9038,7 @@
         hideOverlay(dom.resultOverlay);
         hideOverlay($("#evolutionOverlay"));
         hideOverlay($("#shopOverlay"));
+        hideOverlay(dom.bossDropOverlay);
         clearToast();
 
         score = 0;
@@ -8085,6 +9071,8 @@
         fillEnhancedInitialSchool();
 
         state = "playing";
+        resetJoystick();
+        applyControlLayout();
         document.body.classList.add("in-game", "is-playing");
         dom.pauseBtn.disabled = false;
         setPauseIcon(false);
@@ -8141,7 +9129,7 @@
         const triggeredEffects = [];
         for (const effect of abilityEffects) {
           effect.time += dt;
-          if (!effect.triggered && effect.time >= effect.duration && (effect.type === "echoTrigger" || effect.type === "bossTelegraph" || effect.type === "delayedBurst" || effect.type === "homingBolt")) {
+          if (!effect.triggered && effect.time >= effect.duration && (effect.type === "echoTrigger" || effect.type === "bossTelegraph" || effect.type === "delayedBurst" || effect.type === "homingBolt" || effect.type === "basicProjectile")) {
             effect.triggered = true;
             triggeredEffects.push(effect);
           }
@@ -8152,6 +9140,7 @@
           else if (effect.type === "bossTelegraph") resolveBossSkill(effect);
           else if (effect.type === "delayedBurst") resolveDelayedArea(effect);
           else if (effect.type === "homingBolt") resolveHomingBolt(effect);
+          else if (effect.type === "basicProjectile") resolveBasicProjectile(effect);
         }
         player.invulnerable = Math.max(0, player.invulnerable - dt);
         player.puffTimer = Math.max(0, player.puffTimer - dt);
@@ -8386,6 +9375,7 @@
         const targetSpecies = getSpecies(target.species);
         const targetReduction = typeof target.damageTakenMul === "number" ? target.damageTakenMul : (targetSpecies.damageTakenMul || 1);
         damage *= targetReduction;
+        if (target === player && attacker !== player) damage *= 0.86;
         if (target === player) damage *= Math.max(0.15, 1 - getBuffValue("damageReduction"));
         if (getCurrentZoneIndex(targetY) === 2 && target.species === "pufferfish") damage *= 0.85;
         if (target.puffTimer > 0) damage *= 0.68;
@@ -8974,6 +9964,7 @@
           fish.calmTimer = Math.max(0, (fish.calmTimer || 0) - dt);
           fish.stunTimer = Math.max(0, (fish.stunTimer || 0) - dt);
           fish.evadeTimer = Math.max(0, (fish.evadeTimer || 0) - dt);
+          fish.huntMarkTimer = Math.max(0, (fish.huntMarkTimer || 0) - dt);
           if ((fish.venomTimer || 0) > 0) {
             fish.venomTimer = Math.max(0, fish.venomTimer - dt);
             fish.venomTick = (fish.venomTick || 0) - dt;
@@ -9130,6 +10121,8 @@
       function resolveEnhancedCombat() {
         if (player.devour || state !== "playing") return;
         const playerRadius = player.size * VIEW_SCALE;
+        const basicConfig = getBasicAttackConfig();
+        const attackRange = basicConfig.range || 105;
         let nearest = null;
         let nearestDistance = Infinity;
 
@@ -9148,16 +10141,15 @@
               if (state !== "playing") return;
             }
           }
-          const playerTouch = playerRadius * 0.96 + fishRadius * 0.72;
-          if (distance < playerTouch && distance < nearestDistance) {
+          if (distance - fishRadius <= attackRange && distance < nearestDistance) {
             nearest = fish;
             nearestDistance = distance;
           }
         }
 
         if (nearest && player.attackTimer <= 0) {
-          performPlayerBite(nearest);
-          player.attackTimer = player.attackCooldown * getZoneCooldownMul(player.y, player.species);
+          performBasicAttack(nearest);
+          player.attackTimer = player.attackCooldown * (basicConfig.cooldownMul || 1) * getZoneCooldownMul(player.y, player.species);
         }
       }
 
@@ -9462,10 +10454,272 @@
         });
       }
 
+      function getBasicAttackConfig() {
+        return BASIC_ATTACKS[player.species] || BASIC_ATTACKS.piranha;
+      }
+
+      function getBasicAttackDamage(config, multiplier = 1) {
+        let damage = player.attack * (config.damageMul || 1) * multiplier;
+        if (player.nextBasicEmpowered) damage *= 1.8;
+        if (player.gear && player.gear.comet_scale_belt && (player.momentum || 0) >= 0.6) damage *= 1.2;
+        return Math.max(1, Math.round(damage));
+      }
+
+      function triggerBasicGearOnHit(target, amount, config, wasPoisoned = false) {
+        if (!player || !target) return;
+        const isBite = config.mode === "bite";
+        player.basicAttackCounter = (player.basicAttackCounter || 0) + 1;
+        if (player.gear && player.gear.shark_tooth_quiver && player.basicAttackCounter % 3 === 0) {
+          const second = fishes.find((fish) => fish !== target && fish.state === "alive" && !fish.dead && Math.hypot(fish.x - target.x, fish.y - target.y) <= 205);
+          if (second) {
+            const toothAbility = { name: "鲨齿追射", color: "#a9e7f6", icon: "齿", isBasic: true, damageType: "physical" };
+            damageEnemyByAbility(second, Math.max(1, Math.round(amount * 0.35)), toothAbility, { isBasic: true });
+            abilityEffects.push({ type: "chainArc", x1: target.x, y1: target.y, x2: second.x, y2: second.y, color: "#a9e7f6", width: 4, salt: rand(0, 1000), time: 0, duration: 0.3, gearFx: true });
+          }
+        }
+        if (!isBite) {
+          triggerStormLantern(target, amount);
+          triggerFangCleave(target, amount);
+          applyWhaleHarpoonExecute(target);
+        }
+        if (player.gear && player.gear.blood_fang_ring && target.state === "alive") {
+          target.venomTimer = Math.max(target.venomTimer || 0, 3.2);
+          target.venomDps = Math.max(target.venomDps || 0, player.attack * 0.42);
+          target.venomTick = Math.min(target.venomTick > 0 ? target.venomTick : 0.72, 0.72);
+        }
+        if (player.gear && player.gear.harpoon_chain && target.state === "alive") {
+          const dx = player.x - target.x;
+          const dy = player.y - target.y;
+          const dist = Math.hypot(dx, dy) || 1;
+          const pull = target.isBoss ? 10 : 28;
+          target.x = clamp(target.x + (dx / dist) * pull, 40, WORLD_W - 40);
+          target.y = clamp(target.y + (dy / dist) * pull, 80, WORLD_H - 70);
+        }
+        if (target.hp <= 0) {
+          grantBloodCoralShield();
+          if (player.gear && player.gear.piranha_frenzy_plate) {
+            player.frenzyStacks = Math.min(6, (player.frenzyStacks || 0) + 1);
+            recalculatePlayerStats();
+            floatTexts.push({ x: player.x, y: player.y - player.size * VIEW_SCALE * 2.1, vy: -24, text: `群噬狂潮 ×${player.frenzyStacks}`, color: "#ff9b82", life: 0.9, maxLife: 0.9, size: 14 });
+          }
+          if (player.gear && player.gear.lion_venom_gland && wasPoisoned) {
+            const poisonRadius = 138;
+            const poisonAbility = { name: "毒腺爆散", color: "#ff9a66", icon: "毒" };
+            for (const other of getSignatureTargets(poisonRadius, 5)) {
+              if (other === target) continue;
+              damageEnemyByAbility(other, Math.max(1, Math.round(player.attack * 0.46)), poisonAbility, { slow: 1.1 });
+              other.venomTimer = Math.max(other.venomTimer || 0, 3.2);
+              other.venomDps = Math.max(other.venomDps || 0, player.attack * 0.45);
+            }
+            abilityEffects.push({ type: "nova", x: target.x, y: target.y, radius: poisonRadius, color: "#ff9a66", time: 0, duration: 0.48, gearFx: true });
+          }
+        }
+        if (player.gear && player.gear.echo_conch && target.hp <= 0) {
+          const bounce = fishes.find((fish) => fish !== target && fish.state === "alive" && !fish.dead && Math.hypot(fish.x - target.x, fish.y - target.y) < 190);
+          if (bounce) {
+            const ability = { name: "海螺回音", color: "#8de7ff", icon: "螺", isBasic: true, damageType: "physical" };
+            damageEnemyByAbility(bounce, Math.max(1, Math.round(amount * 0.35)), ability, { isBasic: true });
+            abilityEffects.push({ type: "chainArc", x1: target.x, y1: target.y, x2: bounce.x, y2: bounce.y, color: "#8de7ff", width: 3.8, salt: rand(0, 1000), time: 0, duration: 0.32, gearFx: true });
+          }
+        }
+      }
+
+      function landPlayerBasicHit(target, amount, config, options = {}) {
+        if (!target || target.state !== "alive" || target.dead) return 0;
+        const wasPoisoned = (target.venomTimer || 0) > 0;
+        const ability = {
+          name: config.name,
+          color: config.color || "#8feaff",
+          icon: "普",
+          isBasic: true,
+          damageType: config.damageType || (player.damageType || "physical")
+        };
+        const dealt = damageEnemyByAbility(target, amount, ability, {
+          isBasic: true,
+          slow: options.slow ?? config.slow ?? 0,
+          stun: options.stun ?? config.stun ?? 0,
+          knockback: options.knockback || 0,
+          fromX: player.x,
+          fromY: player.y
+        });
+        if (config.bleedMul && target.state === "alive") {
+          target.venomTimer = Math.max(target.venomTimer || 0, config.bleedTime || 3);
+          target.venomDps = Math.max(target.venomDps || 0, player.attack * config.bleedMul);
+          target.venomTick = Math.min(target.venomTick > 0 ? target.venomTick : 0.72, 0.72);
+        }
+        if (config.venomMul && target.state === "alive") {
+          target.venomTimer = Math.max(target.venomTimer || 0, 3.4);
+          target.venomDps = Math.max(target.venomDps || 0, player.attack * config.venomMul * (player.poisonPowerMul || 1));
+          target.venomTick = Math.min(target.venomTick > 0 ? target.venomTick : 0.72, 0.72);
+        }
+        if (config.healPct && dealt > 0) {
+          restorePlayerVital(dealt * config.healPct, 0);
+        }
+        if (config.splash) {
+          const splashAbility = { ...ability, name: `${config.name}·溅射` };
+          for (const other of fishes) {
+            if (!other || other === target || other.state !== "alive" || other.dead) continue;
+            if (Math.hypot(other.x - target.x, other.y - target.y) <= config.splash + other.size * VIEW_SCALE) {
+              damageEnemyByAbility(other, Math.max(1, Math.round(amount * 0.55)), splashAbility, { isBasic: true, slow: config.slow || 0 });
+            }
+          }
+        }
+        if (player.nextBasicEmpowered) {
+          abilityEffects.push({ type: "biteSlash", x: target.x, y: target.y, count: 5, color: "#8de7ff", time: 0, duration: 0.42, gearFx: true });
+          player.nextBasicEmpowered = false;
+        }
+        triggerBasicGearOnHit(target, amount, config, wasPoisoned);
+        return dealt;
+      }
+
+      function resolveBasicProjectile(effect) {
+        const target = fishes.find((fish) => fish.id === effect.targetId && fish.state === "alive" && !fish.dead);
+        if (!target) return;
+        const config = effect.config;
+        const amount = Math.max(1, Math.round(effect.damage));
+        landPlayerBasicHit(target, amount, config, { slow: config.slow || 0, stun: config.stun || 0 });
+        abilityEffects.push({ type: "nova", x: target.x, y: target.y, radius: effect.style === "lureOrb" ? 46 : 30, color: config.color, time: 0, duration: 0.28, gearFx: true });
+        if (effect.bounces > 0) {
+          const hitIds = effect.hitIds || [target.id];
+          const next = fishes
+            .filter((fish) => fish && fish.state === "alive" && !fish.dead && !hitIds.includes(fish.id) && Math.hypot(fish.x - target.x, fish.y - target.y) <= 172 + fish.size * VIEW_SCALE)
+            .sort((a, b) => Math.hypot(a.x - target.x, a.y - target.y) - Math.hypot(b.x - target.x, b.y - target.y))[0];
+          if (next) {
+            const distance = Math.hypot(next.x - target.x, next.y - target.y);
+            abilityEffects.push({
+              type: "basicProjectile", style: effect.style, x1: target.x, y1: target.y, x2: next.x, y2: next.y,
+              targetId: next.id, damage: Math.round(amount * 0.84), bounces: effect.bounces - 1, hitIds: [...hitIds, next.id],
+              config, color: config.color, time: 0, duration: clamp(distance / (config.speed || 380), 0.12, 0.62), triggered: false
+            });
+          }
+        }
+      }
+
+      function performBasicAttack(target) {
+        const config = getBasicAttackConfig();
+        if (config.mode === "bite") {
+          performPlayerBite(target);
+          return;
+        }
+        const damage = getBasicAttackDamage(config);
+        if (config.mode === "projectile" || config.mode === "spines") {
+          const targets = config.mode === "spines"
+            ? getSignatureTargets((config.range || 270) + target.size * VIEW_SCALE, config.targets || 3, 1.1, Math.atan2(target.y - player.y, target.x - player.x))
+            : [target];
+          if (config.mode === "spines" && !targets.length) targets.push(target);
+          const shotTargets = config.mode === "spines" ? Array.from({ length: config.targets || 3 }, (_, index) => targets[index % targets.length]) : targets;
+          shotTargets.forEach((shotTarget, index) => {
+            const distance = Math.hypot(shotTarget.x - player.x, shotTarget.y - player.y);
+            abilityEffects.push({
+              type: "basicProjectile", style: config.style, x1: player.x, y1: player.y, x2: shotTarget.x, y2: shotTarget.y,
+              targetId: shotTarget.id, damage, bounces: config.bounces || 0, hitIds: [shotTarget.id], config,
+              color: config.color, curve: (index - (shotTargets.length - 1) / 2) * (config.mode === "spines" ? 22 : 0),
+              time: 0, duration: clamp(distance / (config.speed || 390), 0.12, 0.95), triggered: false
+            });
+          });
+          return;
+        }
+        if (config.mode === "chain") {
+          const visited = new Set();
+          let currentX = player.x;
+          let currentY = player.y;
+          for (let jump = 0; jump < (config.targets || 2); jump += 1) {
+            let best = null;
+            let bestDist = Infinity;
+            const range = jump === 0 ? config.range : config.chainRange;
+            for (const fish of fishes) {
+              if (!fish || fish.state !== "alive" || fish.dead || visited.has(fish.id)) continue;
+              const dist = Math.hypot(fish.x - currentX, fish.y - currentY);
+              if (dist <= range + fish.size * VIEW_SCALE && dist < bestDist) {
+                best = fish;
+                bestDist = dist;
+              }
+            }
+            if (!best) break;
+            visited.add(best.id);
+            landPlayerBasicHit(best, Math.round(damage * Math.pow(0.82, jump)), config, { slow: config.slow || 0, stun: config.stun || 0 });
+            abilityEffects.push({ type: "chainArc", x1: currentX, y1: currentY, x2: best.x, y2: best.y, color: config.color, width: 4.2, salt: rand(0, 1000), time: 0, duration: 0.3 });
+            currentX = best.x;
+            currentY = best.y;
+          }
+          return;
+        }
+        if (config.style === "paralysisPulse") {
+          const targets = getSignatureTargets(config.radius || 146, 99);
+          for (const fish of targets) landPlayerBasicHit(fish, damage, config, { slow: config.slow || 1.25 });
+          abilityEffects.push({ type: "hypnosisWave", x: player.x, y: player.y, radius: config.radius || 146, color: config.color, time: 0, duration: 0.46 });
+          return;
+        }
+        if (config.style === "bleedBite") {
+          landPlayerBasicHit(target, damage, config);
+          abilityEffects.push({ type: "biteSlash", x: target.x, y: target.y, count: 3, color: config.color, time: 0, duration: 0.34 });
+          return;
+        }
+        if (config.style === "pierce") {
+          const angle = Math.atan2(target.y - player.y, target.x - player.x);
+          const dx = Math.cos(angle);
+          const dy = Math.sin(angle);
+          const pierceTargets = fishes
+            .filter((fish) => {
+              if (!fish || fish.state !== "alive" || fish.dead) return false;
+              const rx = fish.x - player.x;
+              const ry = fish.y - player.y;
+              const projection = rx * dx + ry * dy;
+              return projection >= 0 && projection <= config.range + fish.size * VIEW_SCALE && Math.abs(rx * dy - ry * dx) <= config.width * 0.5 + fish.size * VIEW_SCALE * 0.55;
+            })
+            .sort((a, b) => Math.hypot(a.x - player.x, a.y - player.y) - Math.hypot(b.x - player.x, b.y - player.y))
+            .slice(0, config.maxTargets || 3);
+          for (const fish of pierceTargets) landPlayerBasicHit(fish, damage, config);
+          abilityEffects.push({ type: "biteSlash", x: target.x, y: target.y, count: 2, color: config.color, time: 0, duration: 0.34 });
+          return;
+        }
+        if (config.style === "grab") {
+          const oldX = target.x;
+          const oldY = target.y;
+          const dx = player.x - target.x;
+          const dy = player.y - target.y;
+          const distance = Math.hypot(dx, dy) || 1;
+          const stop = player.size * VIEW_SCALE * (config.pullTo || 1.35) + target.size * VIEW_SCALE * 0.6;
+          if (distance > stop) {
+            target.x = clamp(target.x + (dx / distance) * (distance - stop), 40, WORLD_W - 40);
+            target.y = clamp(target.y + (dy / distance) * (distance - stop), 80, WORLD_H - 70);
+          }
+          abilityEffects.push({ type: "tetherLine", x1: player.x, y1: player.y, x2: oldX, y2: oldY, color: config.color, width: 7, salt: rand(0, 1000), time: 0, duration: 0.36 });
+          landPlayerBasicHit(target, damage, config, { slow: config.slow || 0 });
+          return;
+        }
+        const radius = config.radius || config.range || 110;
+        const hitTargets = getSignatureTargets(radius, config.style === "spikeBash" || config.style === "wingSweep" ? 99 : 1);
+        for (const fish of hitTargets) {
+          landPlayerBasicHit(fish, damage, config, {
+            knockback: config.knockback || 0,
+            fromX: player.x,
+            fromY: player.y
+          });
+        }
+        if (config.style === "spikeBash") {
+          restorePlayerVital(0, player.maxHp * (config.shieldPct || 0));
+          abilityEffects.push({ type: "shieldWave", x: player.x, y: player.y, radius, color: config.color, time: 0, duration: 0.36, gearFx: true });
+        } else if (config.style === "wingSweep") {
+          abilityEffects.push({ type: "nova", x: player.x, y: player.y, radius, color: config.color, time: 0, duration: 0.38, gearFx: true });
+        } else {
+          abilityEffects.push({ type: "biteSlash", x: target.x, y: target.y, count: 3, color: config.color, time: 0, duration: 0.34 });
+        }
+      }
+
       function performPlayerBite(fish) {
         if (fish.state !== "alive") return;
         const info = computeBiteDamage(player, fish);
-        fish.hp = Math.max(0, fish.hp - info.amount);
+        const wasPoisoned = (fish.venomTimer || 0) > 0;
+        let biteAmount = info.amount;
+        const rolePower = player.damageType === "magic" ? (player.magicPowerMul || 1) : (player.physicalPowerMul || 1);
+        biteAmount = Math.round(biteAmount * rolePower);
+        if (player.nextBasicEmpowered) {
+          biteAmount = Math.round(biteAmount * 1.8);
+          player.nextBasicEmpowered = false;
+          abilityEffects.push({ type: "biteSlash", x: fish.x, y: fish.y, count: 5, color: "#b6fff0", time: 0, duration: 0.42, gearFx: true });
+        }
+        fish.hp = Math.max(0, fish.hp - biteAmount);
         fish.hitFlash = 0.24;
         fish.attackAnim = 0.24;
         fish.aggro = true;
@@ -9487,7 +10741,7 @@
           });
         }
         if (playerSp.lifesteal) {
-          const healed = Math.min(player.maxHp - player.hp, info.amount * playerSp.lifesteal);
+          const healed = Math.min(player.maxHp - player.hp, biteAmount * playerSp.lifesteal);
           if (healed > 0) {
             player.hp += healed;
             floatTexts.push({
@@ -9504,7 +10758,7 @@
         }
         if (playerSp.venom && fish.state === "alive") {
           fish.venomTimer = Math.max(fish.venomTimer || 0, 5.2);
-          fish.venomDps = Math.max(fish.venomDps || 0, player.attack * 0.78);
+          fish.venomDps = Math.max(fish.venomDps || 0, player.attack * 0.78 * (player.poisonPowerMul || 1));
           fish.venomTick = Math.min(fish.venomTick > 0 ? fish.venomTick : 0.72, 0.72);
         }
         if (fish.species === "pufferfish") fish.puffTimer = Math.max(fish.puffTimer, 1.25);
@@ -9519,7 +10773,7 @@
           x: fish.x,
           y: fish.y - fish.size * VIEW_SCALE * 1.35,
           vy: -34,
-          text: `-${info.amount} ${info.relation.label}${info.countered ? " · 克制" : ""}`,
+          text: `-${biteAmount} ${info.relation.label}${info.countered ? " · 克制" : ""}`,
           color: info.countered ? "#ffd36a" : colors[info.relation.code],
           life: 0.72,
           maxLife: 0.72,
@@ -9527,11 +10781,11 @@
         });
         spawnBiteSparks(fish.x, fish.y, fish.palette, info.relation.code === "amp" ? 8 : 5);
         shake = Math.max(shake, info.relation.code === "amp" ? 3.3 : 1.8);
-        triggerStormLantern(fish, info.amount);
-        triggerFangCleave(fish, info.amount);
+        triggerStormLantern(fish, biteAmount);
+        triggerFangCleave(fish, biteAmount);
         applyWhaleHarpoonExecute(fish);
+        triggerBasicGearOnHit(fish, biteAmount, { ...getBasicAttackConfig(), mode: "bite" }, wasPoisoned);
         if (fish.hp <= 0) {
-          grantBloodCoralShield();
           if (fish.isBoss) defeatBoss(fish);
           else startDevour(fish);
         } else {
@@ -9866,9 +11120,10 @@
           const code = unlocked && ability ? `Lv.${ability.skillLevel || 1}${ability.branch ? " ★" : ""}` : "LOCKED";
           const tip = unlocked && ability
             ? `${slot} · ${ability.name} Lv.${ability.skillLevel || 1}：${ability.description}（当前冷却 ${ability.cooldown.toFixed(1)} 秒）`
-            : slot === "G" ? "击败每两分钟从漩涡现身的四技能 BOSS，随机获得一件带主动技能的 BOSS 装备" : `达到 Lv.${ABILITY_UNLOCK_LEVEL[slot]} 并选择形态后解锁 ${slot} 技能`;
+            : slot === "G" ? "击败 12 种 BOSS 鱼可获得各自专属的 G 装备；新掉落可选择替换，不占用六个普通装备格" : `达到 Lv.${ABILITY_UNLOCK_LEVEL[slot]} 并选择形态后解锁 ${slot} 技能`;
+          const controlPos = controlLayout.abilities[slot] || DEFAULT_CONTROL_LAYOUT.abilities[slot];
           return `
-            <button class="ability-slot ${unlocked ? "" : "locked"} ${unlocked && ability && ability.branch ? "branched" : ""}" type="button" data-ability-slot="${slot}" style="--ability-color:${color}" aria-label="${tip}" title="${tip}">
+            <button class="ability-slot ${unlocked ? "" : "locked"} ${unlocked && ability && ability.branch ? "branched" : ""}" type="button" data-ability-slot="${slot}" style="--ability-color:${color};--control-x:${controlPos.x}%;--control-y:${controlPos.y}%" aria-label="${tip}" title="${tip}">
               <span class="ability-key">${slot}</span>
               <span class="ability-icon">${icon}</span>
               <span class="ability-slot-name">${name}</span>
@@ -9877,6 +11132,7 @@
             </button>
           `;
         }).join("");
+        applyControlLayout();
         updateAbilityCooldowns();
       }
 
@@ -9958,9 +11214,26 @@
           finalAmount = Math.round(finalAmount * 1.25);
           marks.push("处决");
         }
+        if (player && !options.fromGear) {
+          const damageType = ability.damageType || player.damageType || "physical";
+          const power = damageType === "magic" ? (player.magicPowerMul || 1) : (player.physicalPowerMul || 1);
+          if (power !== 1) finalAmount = Math.max(1, Math.round(finalAmount * power));
+        }
+        const hunted = player && !options.fromGear && (fish.huntMarkTimer || 0) > 0;
+        if (hunted) {
+          finalAmount = Math.max(1, Math.round(finalAmount * (1 + (fish.huntMarkBonus || 0.25))));
+          marks.push("猎物");
+        }
         const targetReduction = typeof fish.damageTakenMul === "number" ? fish.damageTakenMul : (getSpecies(fish.species).damageTakenMul || 1);
         finalAmount = Math.max(1, Math.round(finalAmount * targetReduction));
         fish.hp = Math.max(0, fish.hp - finalAmount);
+        if (hunted) restorePlayerVital(finalAmount * (fish.huntMarkHeal || 0.08), 0);
+        if (player && player.gear && player.gear.ember_heart && !options.fromGear && !options.isBasic && ability.type !== "basic" && fish.state === "alive") {
+          fish.venomTimer = Math.max(fish.venomTimer || 0, 3.8 * player.skillDurationMul);
+          fish.venomDps = Math.max(fish.venomDps || 0, player.attack * 0.42 * player.skillPowerMul);
+          fish.venomTick = Math.min(fish.venomTick > 0 ? fish.venomTick : 0.72, 0.72);
+          marks.push("灼烧");
+        }
         fish.hitFlash = 0.3;
         fish.attackAnim = 0.3;
         fish.aggro = true;
@@ -10083,7 +11356,7 @@
         const rangeMul = player.skillRangeMul || 1;
         const firstRange = (ability.range || 480) * rangeMul;
         const chainRange = (ability.chainRange || 180) * rangeMul;
-        const maxTargets = Math.max(1, ability.targets || 4);
+        const maxTargets = Math.max(1, (ability.targets || 4) + (player.chainBonusTargets || 0));
         const visited = new Set();
         let currentX = originX;
         let currentY = originY;
@@ -10135,11 +11408,17 @@
         if (shieldAmount > 0) player.bloodShield = Math.min(player.maxHp * 0.65, (player.bloodShield || 0) + shieldAmount);
       }
 
+      function getSignatureAuraInterval(spec) {
+        let interval = Math.max(0.2, spec.tickInterval || 0.55);
+        if ((spec.mode || "electric") === "electric") interval *= (player.electricAuraRate || 1);
+        return Math.max(0.15, interval);
+      }
+
       function tickSignatureAura(aura) {
         const spec = aura.spec;
         const mode = spec.mode || "electric";
         const radius = aura.radius;
-        const interval = Math.max(0.2, spec.tickInterval || 0.55);
+        const interval = getSignatureAuraInterval(spec);
         let totalDamage = 0;
         for (const fish of fishes) {
           if (!fish || fish.state !== "alive" || fish.dead) continue;
@@ -10154,7 +11433,7 @@
           }
           if (mode === "poison" && spec.venomScale) {
             fish.venomTimer = Math.max(fish.venomTimer || 0, 3.8);
-            fish.venomDps = Math.max(fish.venomDps || 0, player.attack * spec.venomScale);
+            fish.venomDps = Math.max(fish.venomDps || 0, player.attack * spec.venomScale * (player.poisonPowerMul || 1));
             fish.venomTick = Math.min(fish.venomTick > 0 ? fish.venomTick : interval, interval);
           }
           const baseTickDamage = Math.max(0, spec.damage || 0) * (mode === "poison" ? 0.62 : 1);
@@ -10169,7 +11448,13 @@
           }
         }
         if (mode === "heal" || mode === "tide" || mode === "sanctuary") {
-          restorePlayerVital(player.maxHp * (spec.healPerTick || 0) * player.skillPowerMul, player.maxHp * (spec.shieldPerTick || 0) * player.skillPowerMul);
+          let shieldTick = (spec.shieldPerTick || 0) * player.skillPowerMul;
+          if (player.species === "seahorse" && player.gear.seahorse_pearl) {
+            player.slowTimer = 0;
+            player.inkTimer = 0;
+            shieldTick += 0.01;
+          }
+          restorePlayerVital(player.maxHp * (spec.healPerTick || 0) * player.skillPowerMul, player.maxHp * shieldTick);
         } else {
           if (spec.healPerTick) restorePlayerVital(player.maxHp * spec.healPerTick * player.skillPowerMul, 0);
           if (mode === "reflect" || spec.shieldPerTick) restorePlayerVital(0, player.maxHp * (spec.shieldPerTick || 0.01) * player.skillPowerMul);
@@ -10183,7 +11468,7 @@
           aura.time += dt;
           aura.tickTimer -= dt;
           while (aura.tickTimer <= 0) {
-            aura.tickTimer += Math.max(0.2, aura.spec.tickInterval || 0.55);
+            aura.tickTimer += getSignatureAuraInterval(aura.spec);
             tickSignatureAura(aura);
           }
         }
@@ -10257,6 +11542,19 @@
         abilityEffects.push({ type: "nova", x: effect.x, y: effect.y, radius, color: effect.color, time: 0, duration: 0.52, gearFx: true });
         spawnBiteSparks(effect.x, effect.y, { light: "#ffffff", base: effect.color, fin: effect.color }, 14);
         audio.cast("nova");
+        if (player.gear && player.gear.angler_lure_crystal && (effect.subtype === "decoy" || effect.subtype === "trap" || effect.ability.type === "trap" || effect.ability.type === "decoy")) {
+          const extras = fishes
+            .filter((fish) => fish && fish.state === "alive" && !fish.dead && Math.hypot(fish.x - effect.x, fish.y - effect.y) <= 390)
+            .sort((a, b) => Math.hypot(a.x - effect.x, a.y - effect.y) - Math.hypot(b.x - effect.x, b.y - effect.y))
+            .slice(0, 2);
+          extras.forEach((fish, index) => {
+            abilityEffects.push({
+              type: "homingBolt", x1: effect.x, y1: effect.y, x2: fish.x, y2: fish.y, targetId: fish.id,
+              color: "#7ff3d4", curve: (index === 0 ? 1 : -1) * 52, time: 0, duration: 0.38 + index * 0.05, triggered: false,
+              spec: { name: "诱光晶追猎", damage: 42, healPct: 0, slow: 1.2, stun: 0, splash: 0, color: "#7ff3d4" }
+            });
+          });
+        }
       }
 
       function resolveHomingBolt(effect) {
@@ -10304,12 +11602,14 @@
       }
 
       function triggerHypnosisEffect(ability) {
-        const radius = (ability.radius || 205) * (player.skillRangeMul || 1);
+        const jellyBoost = player.gear && player.gear.jelly_crown;
+        const radius = (ability.radius || 205) * (player.skillRangeMul || 1) * (jellyBoost ? 1.2 : 1);
+        const extraControl = jellyBoost ? 0.3 : 0;
         let total = 0;
         for (const fish of getSignatureTargets(radius, 99)) {
           fish.aggro = false;
-          fish.calmTimer = Math.max(fish.calmTimer || 0, (ability.calm || 2.8) * player.skillDurationMul);
-          fish.stunTimer = Math.max(fish.stunTimer || 0, (ability.stun || 1.1) * player.skillDurationMul);
+          fish.calmTimer = Math.max(fish.calmTimer || 0, ((ability.calm || 2.8) + extraControl) * player.skillDurationMul);
+          fish.stunTimer = Math.max(fish.stunTimer || 0, ((ability.stun || 1.1) + extraControl) * player.skillDurationMul);
           fish.attackTimer = Math.max(fish.attackTimer || 0, 1.4);
           if (ability.damage) {
             total += damageEnemyByAbility(fish, Math.max(1, Math.round(ability.damage * player.skillPowerMul * (1 + 0.035 * (player.level - 1)))), ability, { slow: ability.slow || 0 });
@@ -10412,7 +11712,7 @@
 
       function triggerTetherAbility(ability) {
         const rangeMul = player.skillRangeMul || 1;
-        const targets = getSignatureTargets((ability.range || 480) * rangeMul, ability.targets || 4, ability.arc || 0, getAbilityAimAngle());
+        const targets = getSignatureTargets((ability.range || 480) * rangeMul, (ability.targets || 4) + (player.tetherBonusTargets || 0), ability.arc || 0, getAbilityAimAngle());
         let totalDamage = 0;
         for (const target of targets) {
           const oldX = target.x;
@@ -10425,6 +11725,7 @@
             const pull = distance - stopDistance;
             target.x = clamp(target.x + (dx / distance) * pull, 40, WORLD_W - 40);
             target.y = clamp(target.y + (dy / distance) * pull, 80, WORLD_H - 70);
+            if (player.gear && player.gear.octopus_black_ink) target.slowTimer = Math.max(target.slowTimer || 0, (ability.slow || 1.8) * player.skillDurationMul + 1.2);
           }
           abilityEffects.push({ type: "tetherLine", x1: player.x, y1: player.y, x2: oldX, y2: oldY, color: ability.color || "#f090bc", width: 9, salt: rand(0, 1000), time: 0, duration: 0.42 });
           if (ability.damage) {
@@ -10503,6 +11804,41 @@
         audio.breakReady();
       }
 
+      function triggerHuntMark(ability) {
+        const range = (ability.range || 310) * (player.skillRangeMul || 1);
+        const targets = getSignatureTargets(range, 1, 0, 0);
+        if (!targets.length) return 0;
+        const target = targets[0];
+        const dealt = damageEnemyByAbility(target, Math.max(1, Math.round(getAbilityDamage(ability.damage || 34))), ability, { slow: 0.7 });
+        target.huntMarkTimer = Math.max(target.huntMarkTimer || 0, (ability.markTime || 6) * player.skillDurationMul);
+        target.huntMarkBonus = ability.markBonus || 0.25;
+        target.huntMarkHeal = ability.huntHeal || 0.08;
+        abilityEffects.push({ type: "hypnosisWave", x: target.x, y: target.y, radius: 74, color: ability.color || "#8fc7df", time: 0, duration: 0.58, gearFx: true });
+        abilityEffects.push({ type: "biteSlash", x: target.x, y: target.y, count: 3, color: ability.color || "#8fc7df", time: 0, duration: 0.42, gearFx: true });
+        floatTexts.push({ x: target.x, y: target.y - target.size * VIEW_SCALE * 1.75, vy: -30, text: "深渊猎杀标记 · 后续伤害 +25%", color: "#b9ecff", life: 1.2, maxLife: 1.2, size: 16 });
+        audio.breakReady();
+        return dealt;
+      }
+
+      function triggerFishSkillEquipmentMutation(ability, slot, echoPass = false) {
+        if (!player || !player.gear) return;
+        if (echoPass) return;
+        if (player.gear.clown_scepter && player.species === "clownfish" && slot === "Q") {
+          scheduleSignatureHoming({
+            name: "共生权杖泡群",
+            count: 4,
+            range: 470,
+            damage: 31,
+            healPct: 0.24,
+            slow: 0.75,
+            flightTime: 0.42,
+            color: "#ffd36b"
+          });
+          abilityEffects.push({ type: "orbitalOpen", x: player.x, y: player.y, radius: 106, color: "#ffd36b", time: 0, duration: 0.5, gearFx: true });
+          floatTexts.push({ x: player.x, y: player.y - player.size * VIEW_SCALE * 2.2, vy: -28, text: "共生权杖 · 四枚追踪泡群", color: "#ffe38c", life: 1.05, maxLife: 1.05, size: 16 });
+        }
+      }
+
       function scheduleSignatureHoming(ability) {
         const range = (ability.range || 430) * (player.skillRangeMul || 1);
         const candidates = getSignatureTargets(range, 12);
@@ -10564,7 +11900,7 @@
         } else if (sp.passive === "electric_aura") {
           player.speciesPassiveTimer = (player.speciesPassiveTimer || 0) - dt;
           if (player.speciesPassiveTimer <= 0) {
-            player.speciesPassiveTimer = 2.2;
+            player.speciesPassiveTimer = player.electricPassiveInterval || 2.2;
             const radius = 158;
             const hit = getSignatureTargets(radius, 6);
             const passiveAbility = { name: "导电皮肤", color: "#ffe45c", icon: "电" };
@@ -10595,6 +11931,7 @@
         player.globalCooldown = Math.max(0.05, 0.24 * player.skillCooldownMul);
         player.chargeClickGuard = performance.now() + 140;
         executeAbility(ability, charging.slot);
+        if (player.gear && player.gear.blade_tide_gauntlet) player.nextBasicEmpowered = true;
         audio.cast("dash");
         floatTexts.push({ x: player.x, y: player.y - player.size * VIEW_SCALE * 2.05, vy: -26, text: `${charging.slot} · ${ability.name} ${Math.round(charging.ratio * 100)}%`, color: ability.color, life: 0.84, maxLife: 0.84, size: 16 });
         updateAbilityCooldowns();
@@ -10637,10 +11974,17 @@
 
         const finishSignatureCast = () => {
           if (ability.type !== "charge" && ability.type !== "parry") applyAbilityBuffs(ability);
+          triggerFishSkillEquipmentMutation(ability, slot, echoPass);
           scheduleAbilityEcho(ability, slot);
           updateEnhancedHud();
           return totalDamage;
         };
+
+        if (ability.type === "hunt") {
+          totalDamage = triggerHuntMark(ability);
+          finishSignatureCast();
+          return;
+        }
 
         if (ability.type === "chain") {
           totalDamage = triggerSignatureChain(ability);
@@ -10648,9 +11992,10 @@
           return;
         }
 
-        if (ability.type === "aura") {
-          const duration = (ability.duration || 5) * player.skillDurationMul;
-          const radius = (ability.radius || 155) * rangeMul;
+        if (ability.type === "aura" || ability.type === "sanctuary") {
+          const duration = (ability.duration || 5) * player.skillDurationMul * (player.auraDurationMul || 1);
+          let radius = (ability.radius || 155) * rangeMul;
+          if (player.species === "clownfish" && player.gear.clown_scepter) radius *= 1.2;
           player.auras = (player.auras || []).filter((aura) => aura.sourceSlot !== slot);
           player.auras.push({
             sourceSlot: slot,
@@ -10671,7 +12016,7 @@
           player.orbitals.push({
             sourceSlot: slot,
             spec: cloneAbility(ability),
-            duration: (ability.duration || 6) * player.skillDurationMul,
+            duration: (ability.duration || 6) * player.skillDurationMul * (player.orbitalDurationMul || 1),
             radius,
             angle: rand(0, TAU),
             time: 0,
@@ -10729,7 +12074,7 @@
           const offset = (ability.offset || 195) * rangeMul;
           const targetX = clamp(player.x + dirX * offset, 70, WORLD_W - 70);
           const targetY = clamp(player.y + dirY * offset, 92, WORLD_H - 82);
-          const radius = (ability.radius || 170) * rangeMul;
+          const radius = (ability.radius || 170) * rangeMul * (player.trapRadiusMul || 1);
           abilityEffects.push({
             type: "delayedBurst",
             subtype: ability.type,
@@ -10832,6 +12177,7 @@
           } else {
             abilityEffects.push({ type: "buff", x: player.x, y: player.y, radius: 45, color, time: 0, duration: 0.72, ...effectMeta });
           }
+          triggerFishSkillEquipmentMutation(ability, slot, echoPass);
           scheduleAbilityEcho(ability, slot);
           return;
         }
@@ -11001,6 +12347,7 @@
         player.globalCooldown = Math.max(0.07, 0.28 * player.skillCooldownMul);
         player.mouth = 1;
         executeAbility(ability, slot);
+        if (player.gear && player.gear.blade_tide_gauntlet) player.nextBasicEmpowered = true;
         audio.cast(ability.type);
         floatTexts.push({
           x: player.x,
@@ -11225,7 +12572,77 @@
           ctx.fillStyle = effect.color;
           ctx.lineCap = "round";
           ctx.lineJoin = "round";
-          if (effect.type === "chainArc") {
+          if (effect.type === "basicProjectile") {
+            const target = fishes.find((fish) => fish.id === effect.targetId && fish.state === "alive" && !fish.dead);
+            const tx = target ? target.x : effect.x2;
+            const ty = target ? target.y : effect.y2;
+            const dx = tx - effect.x1;
+            const dy = ty - effect.y1;
+            const length = Math.hypot(dx, dy) || 1;
+            const nx = -dy / length;
+            const ny = dx / length;
+            const curve = effect.curve || 0;
+            const cx = (effect.x1 + tx) * 0.5 + nx * curve;
+            const cy = (effect.y1 + ty) * 0.5 + ny * curve;
+            const pointAt = (t) => ({
+              x: (1 - t) * (1 - t) * effect.x1 + 2 * (1 - t) * t * cx + t * t * tx,
+              y: (1 - t) * (1 - t) * effect.y1 + 2 * (1 - t) * t * cy + t * t * ty
+            });
+            const head = pointAt(progress);
+            const tangent = Math.atan2(ty - cy, tx - cx);
+            ctx.shadowColor = effect.color;
+            ctx.shadowBlur = 16;
+            ctx.strokeStyle = effect.color;
+            ctx.lineCap = "round";
+            for (let trail = 1; trail <= 4; trail += 1) {
+              const t = Math.max(0, progress - trail * 0.035);
+              const pt = pointAt(t);
+              ctx.globalAlpha = alpha * (0.34 - trail * 0.065);
+              ctx.lineWidth = Math.max(2, (effect.style === "spine" ? 5 : 10) - trail);
+              ctx.beginPath();
+              ctx.moveTo(pt.x, pt.y);
+              ctx.lineTo(head.x, head.y);
+              ctx.stroke();
+            }
+            ctx.globalAlpha = 0.96;
+            ctx.save();
+            ctx.translate(head.x, head.y);
+            if (effect.style === "spine") {
+              ctx.rotate(tangent);
+              ctx.fillStyle = effect.color;
+              ctx.beginPath();
+              ctx.moveTo(15, 0); ctx.lineTo(-5, -5); ctx.lineTo(-12, 0); ctx.lineTo(-5, 5); ctx.closePath();
+              ctx.fill();
+              ctx.strokeStyle = "#fff4ca";
+              ctx.lineWidth = 2;
+              ctx.stroke();
+            } else if (effect.style === "lureOrb") {
+              const glow = ctx.createRadialGradient(0, 0, 1, 0, 0, 19);
+              glow.addColorStop(0, "#fffdf0");
+              glow.addColorStop(0.3, effect.color);
+              glow.addColorStop(1, "rgba(0,0,0,0)");
+              ctx.fillStyle = glow;
+              ctx.beginPath(); ctx.arc(0, 0, 19, 0, TAU); ctx.fill();
+              ctx.fillStyle = effect.color;
+              ctx.beginPath(); ctx.arc(0, 0, 8.5, 0, TAU); ctx.fill();
+              ctx.strokeStyle = "rgba(255,255,255,0.85)";
+              ctx.lineWidth = 2;
+              ctx.beginPath(); ctx.arc(0, 0, 13 + Math.sin(time * 12) * 2, 0, TAU); ctx.stroke();
+            } else {
+              ctx.fillStyle = effect.style === "holyBubble" ? "rgba(255, 249, 195, 0.28)" : "rgba(255, 184, 128, 0.24)";
+              ctx.strokeStyle = effect.color;
+              ctx.lineWidth = 3.4;
+              ctx.beginPath(); ctx.arc(0, 0, 11.5, 0, TAU); ctx.fill(); ctx.stroke();
+              ctx.fillStyle = "rgba(255,255,255,0.86)";
+              ctx.beginPath(); ctx.arc(-3, -3.5, 2.8, 0, TAU); ctx.fill();
+              if (effect.style === "holyBubble") {
+                ctx.strokeStyle = "#fff4a8";
+                ctx.lineWidth = 2;
+                ctx.beginPath(); ctx.moveTo(0, -6); ctx.lineTo(0, 6); ctx.moveTo(-5, 0); ctx.lineTo(5, 0); ctx.stroke();
+              }
+            }
+            ctx.restore();
+          } else if (effect.type === "chainArc") {
             const segments = 9;
             const dx = effect.x2 - effect.x1;
             const dy = effect.y2 - effect.y1;
@@ -12308,7 +13725,7 @@
         if (fish.isBoss) return fish.size * VIEW_SCALE * (fish.renderScale ?? 1);
         const visual = fish.form && fish.form.visual;
         const normalization = Math.max(1, visual && visual.lengthScale ? visual.lengthScale : 1, visual && visual.heightScale ? visual.heightScale : 1);
-        return FISH_UNIT_SIZE * VIEW_SCALE * (fish.renderScale ?? 1) / normalization;
+        return getUnitFishSize() * VIEW_SCALE * (fish.renderScale ?? 1) / normalization;
       }
 
       function drawEnhancedHealthBar(fish, isPlayer) {
@@ -14610,6 +16027,7 @@
 
       canvas.addEventListener("pointermove", (event) => {
         if (event.pointerType === "touch" && pointer.id !== null && event.pointerId !== pointer.id) return;
+        if (event.pointerType === "touch" && joystickState.pointerId !== null) return;
         updatePointerFromEvent(event);
         if (state === "playing") {
           pointer.active = true;
@@ -14619,6 +16037,10 @@
 
       canvas.addEventListener("pointerdown", (event) => {
         if (state !== "playing") return;
+        if (event.pointerType === "touch" && (joystickState.pointerId !== null || (pointer.id !== null && pointer.id !== event.pointerId))) {
+          event.preventDefault();
+          return;
+        }
         updatePointerFromEvent(event);
         pointer.active = true;
         pointer.id = event.pointerId;
@@ -14639,8 +16061,10 @@
       });
 
       canvas.addEventListener("pointercancel", (event) => {
-        if (event.pointerId === pointer.id) pointer.id = null;
-        pointer.active = false;
+        if (event.pointerId === pointer.id) {
+          pointer.id = null;
+          pointer.active = false;
+        }
       });
 
       canvas.addEventListener("pointerleave", (event) => {
@@ -14648,8 +16072,14 @@
       });
 
       window.addEventListener("keydown", (event) => {
+        const controlEditor = $("#controlsOverlay");
+        if (controlEditor && !controlEditor.classList.contains("hidden")) {
+          event.preventDefault();
+          if (event.code === "Escape" && !event.repeat) closeControlsSettings(false);
+          return;
+        }
         const moveCodes = ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "KeyA", "KeyD", "KeyW", "KeyS"];
-        if (player && (player.evolutionOpen || player.shopOpen)) {
+        if (player && (player.evolutionOpen || player.shopOpen || player.pendingBossGear)) {
           if (moveCodes.includes(event.code) || ["Space", "Enter", "Escape", "KeyP"].includes(event.code)) {
             event.preventDefault();
           }
@@ -14738,6 +16168,13 @@
 
       $("#shopBtn").addEventListener("click", openShop);
       $("#shopCloseBtn").addEventListener("click", closeShop);
+      dom.shopTabs.addEventListener("click", (event) => {
+        const tab = event.target.closest("[data-category]");
+        if (!tab) return;
+        shopCategory = tab.dataset.category;
+        renderShop();
+        audio.ui();
+      });
       $("#shopGrid").addEventListener("click", (event) => {
         const card = event.target.closest("[data-gear-id]");
         if (card && !card.disabled) buyGear(card.dataset.gearId);
@@ -14746,28 +16183,114 @@
         const button = event.target.closest("[data-ability-slot]");
         if (!button || !player) return;
         if (performance.now() < (player.chargeClickGuard || 0)) return;
-        const entry = getPlayerAbilities().find((item) => item.slot === button.dataset.abilitySlot);
-        if (entry && entry.unlocked && entry.ability && entry.ability.type === "charge") {
-          castAbility(button.dataset.abilitySlot);
-          window.setTimeout(() => {
-            if (player && player.charging && player.charging.slot === button.dataset.abilitySlot) releaseChargedAbility();
-          }, 520);
-          return;
-        }
         castAbility(button.dataset.abilitySlot);
       });
       dom.abilityBar.addEventListener("pointerdown", (event) => {
         const button = event.target.closest("[data-ability-slot]");
         if (!button || !player || state !== "playing") return;
-        const entry = getPlayerAbilities().find((item) => item.slot === button.dataset.abilitySlot);
+        event.preventDefault();
+        event.stopPropagation();
+        const slot = button.dataset.abilitySlot;
+        const entry = getPlayerAbilities().find((item) => item.slot === slot);
+        player.chargeClickGuard = performance.now() + 220;
+        button.classList.add("pressed");
+        abilityPointerSlots.set(event.pointerId, { slot, button });
         if (entry && entry.unlocked && entry.ability && entry.ability.type === "charge" && !player.charging) {
-          event.preventDefault();
-          castAbility(button.dataset.abilitySlot);
+          castAbility(slot);
+          if (player.charging) player.charging.pointerId = event.pointerId;
+        } else if (!player.charging) {
+          castAbility(slot);
+        }
+        if (button.setPointerCapture) {
+          try { button.setPointerCapture(event.pointerId); } catch (error) { /* optional */ }
         }
       });
-      window.addEventListener("pointerup", () => {
-        if (player && player.charging) releaseChargedAbility();
+      const finishAbilityPointer = (event) => {
+        const active = abilityPointerSlots.get(event.pointerId);
+        if (active) {
+          active.button.classList.remove("pressed");
+          abilityPointerSlots.delete(event.pointerId);
+        }
+        if (player && player.charging && (player.charging.pointerId === event.pointerId || !active)) {
+          releaseChargedAbility();
+        }
+      };
+      window.addEventListener("pointerup", finishAbilityPointer, true);
+      window.addEventListener("pointercancel", finishAbilityPointer, true);
+
+      window.addEventListener("pointerdown", (event) => {
+        if (event.pointerType === "touch") createTouchRipple(event.clientX, event.clientY);
+      }, { capture: true, passive: true });
+
+      const joystickEl = $("#mobileJoystick");
+      if (joystickEl) {
+        joystickEl.addEventListener("pointerdown", (event) => {
+          if (state !== "playing" || joystickState.pointerId !== null) return;
+          event.preventDefault();
+          joystickState.pointerId = event.pointerId;
+          lastInput = "joystick";
+          updateJoystickFromPointer(event);
+          if (joystickEl.setPointerCapture) {
+            try { joystickEl.setPointerCapture(event.pointerId); } catch (error) { /* optional */ }
+          }
+        });
+        joystickEl.addEventListener("pointermove", (event) => {
+          if (joystickState.pointerId !== event.pointerId) return;
+          event.preventDefault();
+          lastInput = "joystick";
+          updateJoystickFromPointer(event);
+        });
+        const endJoystick = (event) => {
+          if (joystickState.pointerId === event.pointerId) {
+            resetJoystick();
+            pointer.active = false;
+          }
+        };
+        joystickEl.addEventListener("pointerup", endJoystick);
+        joystickEl.addEventListener("pointercancel", endJoystick);
+      }
+
+      const controlsPreview = $("#controlsPreview");
+      if (controlsPreview) {
+        controlsPreview.addEventListener("pointerdown", (event) => {
+          const target = event.target.closest(".layout-draggable");
+          if (!target) return;
+          event.preventDefault();
+          layoutDrag = {
+            pointerId: event.pointerId,
+            target,
+            key: target.dataset.layoutKey || null,
+            slot: target.dataset.layoutSlot || null
+          };
+          target.classList.add("dragging");
+          if (target.setPointerCapture) {
+            try { target.setPointerCapture(event.pointerId); } catch (error) { /* optional */ }
+          }
+        });
+        controlsPreview.addEventListener("pointermove", (event) => {
+          if (!layoutDrag || layoutDrag.pointerId !== event.pointerId) return;
+          event.preventDefault();
+          const x = clamp((event.clientX / Math.max(1, W)) * 100, 5, 95);
+          const y = clamp((event.clientY / Math.max(1, H)) * 100, 10, 94);
+          if (layoutDrag.key === "joystick") layoutDraft.joystick = { x, y };
+          else if (layoutDrag.slot) layoutDraft.abilities[layoutDrag.slot] = { x, y };
+          renderControlEditor();
+        });
+        const endLayoutDrag = (event) => {
+          if (!layoutDrag || layoutDrag.pointerId !== event.pointerId) return;
+          layoutDrag.target.classList.remove("dragging");
+          layoutDrag = null;
+        };
+        controlsPreview.addEventListener("pointerup", endLayoutDrag);
+        controlsPreview.addEventListener("pointercancel", endLayoutDrag);
+      }
+      $("#controlsSettingsBtn").addEventListener("click", openControlsSettings);
+      $("#resetControlsBtn").addEventListener("click", () => {
+        layoutDraft = cloneControlLayout();
+        renderControlEditor();
+        audio.ui();
       });
+      $("#saveControlsBtn").addEventListener("click", () => closeControlsSettings(true));
 
       dom.startBtn.addEventListener("click", () => {
         if (!selectedSpecies) {
@@ -14785,13 +16308,15 @@
 
       $("#menuGuideBtn").addEventListener("click", () => {
         audio.ui();
-        showToast("玩法：12 种鱼均可选为主角，普通鱼统一尺寸，只有 BOSS 巨大化。每 2 分钟提前 5 秒预警：鱼潮从远海合围，四技能 BOSS 从漩涡现身；Lv.100 直接解锁最终决战。", "info", 5600);
+        showToast("玩法：12 种主角各有独立普攻与特色技能；30 件装备分物理/法术/坦克，只能选 6 格。BOSS 掉落 12 种专属 G 装备且不占六格。手机可在暂停菜单自定义摇杆与按钮位置。", "info", 6200);
       });
 
       $("#speciesBackBtn").addEventListener("click", showMainMenu);
       $("#returnMenuFromPauseBtn").addEventListener("click", showMainMenu);
       $("#returnMenuFromResultBtn").addEventListener("click", showMainMenu);
       $("#homeBtn").addEventListener("click", showMainMenu);
+      $("#equipBossDropBtn").addEventListener("click", () => resolveBossDropChoice(true));
+      $("#keepBossGearBtn").addEventListener("click", () => resolveBossDropChoice(false));
 
       dom.playAgainBtn.addEventListener("click", () => {
         audio.ui();
