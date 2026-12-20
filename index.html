@@ -4354,7 +4354,7 @@
 
   <div class="legend" aria-hidden="true">
     <span><i class="legend-dot safe"></i>吞噬积累经验</span>
-    <span><i class="legend-dot gold"></i>同阶或高阶可突破</span>
+    <span><i class="legend-dot gold"></i>经验满自动升级</span>
     <span><i class="legend-dot danger"></i>小打大伤害衰减</span>
   </div>
   <div class="zone-info" id="zoneInfo" aria-live="polite"></div>
@@ -4897,16 +4897,30 @@
       const MAX_LEVEL = 100;
       const FISH_UNIT_SIZE = 24;
       const BOSS_FISH_SIZE = 64;
-      const TIDE_INTERVAL = 90;
+      const TIDE_INTERVAL = 120;
       const TIDE_DURATION = 60;
+      const TIDE_WAVE_INTERVAL = 15;
+      const TIDE_WAVE_TARGETS = [5, 10, 15, 20];
       const TIDE_REWARD_TIERS = [
         { id: "bronze", label: "铜档", min: 8, coins: 160, score: 600, color: "#d99a63" },
         { id: "silver", label: "银档", min: 24, coins: 380, score: 1150, color: "#d8edf7" },
         { id: "gold", label: "金档", min: 45, coins: 720, score: 1900, color: "#ffe071" }
       ];
-      const BOSS_INTERVAL = 90;
+      const BOSS_INTERVAL = 120;
       const BOSS_TIDE_STAGGER = 30;
       const EVENT_COUNTDOWN = 5;
+      // v4：整局约 20 分钟。普通存活鱼硬上限 20；BOSS 战清场后只保留 3 条回血鱼。
+      const MAX_SCREEN_FISH = 20;
+      const BOSS_HEAL_FISH_COUNT = 3;
+      const MATCH_TARGET_SECONDS = 1200;
+      const PACE_SCHEDULE = [
+        { minute: 0, level: 1 },
+        { minute: 5, level: 20 },
+        { minute: 10, level: 50 },
+        { minute: 15, level: 80 },
+        { minute: 20, level: 100 }
+      ];
+      const XP_SOURCE_TARGET = { devour: 0.6, tide: 0.2, boss: 0.1, quest: 0.1 };
       function getUnitFishSize() {
         return isMobileControlMode() ? 20 : FISH_UNIT_SIZE;
       }
@@ -5741,8 +5755,8 @@
       let scenery = { plants: [], rocks: [], motes: [] };
       let worldItems = [];
       let abilityEffects = [];
-      let bossState = { nextSpawnAt: 120, active: false, warning: false, bossId: null, name: "", skillHint: "", pendingSpeciesId: null, pendingX: null, pendingY: null, finalQueued: false };
-      let tideState = { nextAt: 90, active: false, warning: false, batchId: 0, speciesId: null, pendingSpeciesId: null, name: "", total: 0, kills: 0, completed: 0, endsAt: 0, spawnEndsAt: 0, spawnTimer: 0, cap: 36, rewardTier: null };
+      let bossState = { nextSpawnAt: Infinity, active: false, warning: false, bossId: null, name: "", skillHint: "", pendingSpeciesId: null, pendingX: null, pendingY: null, pendingTrigger: null, zoneIndex: null, finalQueued: false };
+      let tideState = { nextAt: TIDE_INTERVAL, active: false, warning: false, batchId: 0, speciesId: null, pendingSpeciesId: null, name: "", total: 0, totalLimit: 50, kills: 0, completed: 0, endsAt: 0, spawnEndsAt: 0, spawnTimer: 0, cap: MAX_SCREEN_FISH, waveIndex: 0, nextWaveAt: 0, waveSizes: [], rewardTier: null };
       let WORLD_W = 19200;
       let WORLD_H = 7200;
       let selectedSpecies = null;
@@ -5937,6 +5951,17 @@
         5: { speciesId: "swordfish", variant: "narwhal", name: "冰海守门独角鲸", level: 80, accent: "#a8ecff" },
         6: { speciesId: "octopus", variant: "abyss_weaver", name: "王座守门巨章", level: 105, accent: "#cf9eff" }
       };
+
+      // v4 区域试炼：0–5 区各 3 个可点亮地标，全部点亮才召唤该区 BOSS；第 7 区复用三座符文柱召唤 Lv.100 最终 BOSS。
+      const REGION_BOSS_TRIALS = [
+        { zone: 0, speciesId: "pufferfish", name: "浅滩霸主·刺贝王", landmarks: ["潮汐灯塔", "珊瑚祭台", "珍珠航标"], points: [[0.18, 0.38], [0.5, 0.64], [0.82, 0.4]] },
+        { zone: 1, speciesId: "octopus", name: "藻林领主·缚藻巨妖", landmarks: ["根须图腾", "叶影信标", "迷宫古树"], points: [[0.15, 0.3], [0.5, 0.74], [0.84, 0.34]] },
+        { zone: 2, speciesId: "shark", name: "沉船掠夺者·锈齿鲨皇", landmarks: ["断桅灯", "藏宝祭台", "船长航标"], points: [[0.16, 0.3], [0.52, 0.68], [0.84, 0.32]] },
+        { zone: 3, speciesId: "anglerfish", name: "海沟幽王·千灯鮟鱇", landmarks: ["幽蓝灯塔", "荧光祭坛", "深渊航标"], points: [[0.16, 0.3], [0.5, 0.7], [0.84, 0.34]] },
+        { zone: 4, speciesId: "swordfish", name: "熔岩裁决者·赤霄剑皇", landmarks: ["熔岩火盆", "黑曜方尖碑", "热泉信标"], points: [[0.16, 0.3], [0.52, 0.68], [0.84, 0.34]] },
+        { zone: 5, speciesId: "jellyfish", name: "极寒冰后·霜雷水母", landmarks: ["极光冰晶", "暖流祭坛", "冰海航标"], points: [[0.16, 0.3], [0.5, 0.7], [0.84, 0.34]] },
+        { zone: 6, speciesId: "shark", name: "终焉深渊始祖", landmarks: ["左侧符文柱", "中央符文柱", "右侧符文柱"], points: [[0.2, 0.25], [0.5, 0.5], [0.8, 0.25]] }
+      ];
 
       const MILESTONES = [
         { level: 15, type: "evolution", title: "终极形态分支", desc: "完成 Lv.15 终极形态抉择，并试用新的 F 技能。", rewardCoins: 260, xpReward: 0.35 },
@@ -9044,7 +9069,78 @@
       }
 
       // 经主动猎杀模拟校准：普通玩家约 15–20 分钟完成 Lv.100。
-      const XP_PACING_MULTIPLIER = 0.86;
+      const XP_PACING_MULTIPLIER = 1;
+
+      function getPacingTargetLevel(time = elapsed) {
+        const minute = clamp(time / 60, 0, 20);
+        for (let index = 1; index < PACE_SCHEDULE.length; index += 1) {
+          const previous = PACE_SCHEDULE[index - 1];
+          const next = PACE_SCHEDULE[index];
+          if (minute <= next.minute) {
+            const t = (minute - previous.minute) / Math.max(0.001, next.minute - previous.minute);
+            return lerp(previous.level, next.level, t);
+          }
+        }
+        return MAX_LEVEL;
+      }
+
+      // 节奏追赶只影响经验效率，不直接送等级：落后计划时提高经验收益，领先时略降，保证一局约 20 分钟。
+      function getPacingXpMultiplier() {
+        if (!player) return 1;
+        const ahead = player.level - getPacingTargetLevel(elapsed);
+        if (ahead < 0) return clamp(1 + Math.abs(ahead) * 0.024, 1, 1.45);
+        // 领先计划时快速压低刷鱼收益，防止鱼潮期间等级雪球；固定 BOSS/任务经验不受此系数影响。
+        return clamp(1 - ahead * 0.085, 0.12, 1);
+      }
+
+      function ensureXpSourceStats() {
+        if (!player.xpSources) player.xpSources = { devour: 0, tide: 0, boss: 0, quest: 0 };
+      }
+
+      function creditXpSource(source, amount) {
+        if (!player || !(amount > 0)) return 0;
+        ensureXpSourceStats();
+        const key = xpSourcesKey(source);
+        player.xpSources[key] = (player.xpSources[key] || 0) + amount;
+        player.totalXpEarned = (player.totalXpEarned || 0) + amount;
+        return amount;
+      }
+
+      function xpSourcesKey(source) {
+        return ["devour", "tide", "boss", "quest"].includes(source) ? source : "devour";
+      }
+
+      function grantBonusXp(rawAmount, source = "quest") {
+        if (!player || player.level >= MAX_LEVEL) return 0;
+        const amount = Math.max(0, Math.round(rawAmount || 0));
+        if (amount <= 0) return 0;
+        const total = player.xp + amount;
+        creditXpSource(source, amount);
+        if (total >= player.xpNeeded) {
+          const overflow = total - player.xpNeeded;
+          player.xp = player.xpNeeded;
+          player.breakReady = false;
+          levelUpEnhancedPlayer();
+          if (player.level < MAX_LEVEL) player.xp = Math.min(overflow, Math.max(0, player.xpNeeded - 1));
+          else player.xp = player.xpNeeded;
+        } else {
+          player.xp = total;
+        }
+        player.breakReady = false;
+        return amount;
+      }
+
+      function getXpSourceShares() {
+        ensureXpSourceStats();
+        const total = Math.max(1, player.xpSources.devour + player.xpSources.tide + player.xpSources.boss + player.xpSources.quest);
+        return {
+          devour: player.xpSources.devour / total,
+          tide: player.xpSources.tide / total,
+          boss: player.xpSources.boss / total,
+          quest: player.xpSources.quest / total,
+          total
+        };
+      }
 
       const EARLY_SKILL_CHOICE_LEVELS = new Set([2, 4, 6, 8, 9, 11, 13, 14]);
 
@@ -9915,12 +10011,13 @@
           zoneGuards: ZONES.map((zone, index) => index === 0
             ? { zone: 0, unlocked: true, engaged: false, announced: false, guardId: null }
             : { zone: index, unlocked: false, engaged: false, announced: false, guardId: null }),
+          bossTrials: REGION_BOSS_TRIALS.map((trial) => ({ zone: trial.zone, lit: 0, requested: false, defeated: false, bossId: null, litNames: [] })),
           abyssRelicClaimed: false,
           treasureRoom: { x: WORLD_W * 0.68, y: WORLD_H * 0.356, w: 340, h: 218, gap: 48 },
           iceCave: { x: WORLD_W * 0.78, y: WORLD_H * 0.803, radius: 150 }
         };
         milestoneState = { statuses: {}, startedOrder: [] };
-        directorState = { schoolIds: new Set(), target: 36, mix: { prey: 0.55, same: 0.25, danger: 0.2 }, lastRecycle: 0 };
+        directorState = { schoolIds: new Set(), target: MAX_SCREEN_FISH, mix: { prey: 0.55, same: 0.25, danger: 0.2 }, lastRecycle: 0 };
         clearRegionBanner();
       }
 
@@ -9946,6 +10043,14 @@
         const lockedZone = getFrontierLockedZone();
         const zoneIndex = getCurrentZoneIndex(player.y);
         const currentProgress = zoneProgress[zoneIndex];
+        const currentTrial = regionState.bossTrials?.[zoneIndex];
+        if (zoneIndex < 6 && currentTrial && !currentTrial.defeated) {
+          if (currentTrial.lit < 3) {
+            const nextName = REGION_BOSS_TRIALS[zoneIndex].landmarks[currentTrial.lit] || "区域地标";
+            return `下一步 · 点亮 ${ZONES[zoneIndex].name} 地标 ${currentTrial.lit}/3（${nextName}）`;
+          }
+          if (bossState.active || bossState.warning || currentTrial.requested) return `下一步 · 击败区域BOSS ${REGION_BOSS_TRIALS[zoneIndex].name}`;
+        }
         if (currentProgress && !currentProgress.done) return `下一步 · 区域任务：${ZONES[zoneIndex].objective.title}`;
         if (lockedZone) {
           const record = regionState.zoneGuards[lockedZone];
@@ -10001,6 +10106,12 @@
         }
         if ((player.venomTimer || 0) > 0) envStatus = `${envStatus} · 中毒${player.venomStacks ? ` ×${player.venomStacks}` : ""} ${Math.ceil(player.venomTimer)}s`;
         if ((player.guardBiteMarkTimer || 0) > 0) envStatus = `${envStatus} · 守门咬痕 ${Math.ceil(player.guardBiteMarkTimer)}s`;
+        if (zoneIndex < 6) {
+          const trial = regionState.bossTrials?.[zoneIndex];
+          const beaconLit = getBossBeaconLitCount(zoneIndex);
+          const bossStateText = trial?.defeated ? "区域BOSS已讨伐" : trial?.requested ? "三地标共鸣 · BOSS已唤醒" : `再点亮 ${Math.max(0, 3 - beaconLit)} 座触发区域BOSS`;
+          envStatus = `${envStatus} · BOSS地标 ${beaconLit}/3 · ${bossStateText}`;
+        }
         dom.regionEnvStatus.textContent = envStatus;
         dom.regionEnvStatus.style.color = /预警|变慢|灼伤|中毒/.test(envStatus) ? "#ffb46f" : /回温|潜行|解锁|加速/.test(envStatus) ? "#8ff3c7" : "#ffb46f";
         if (dom.zoneMechanic) dom.zoneMechanic.textContent = `区域机制 · ${zone.feature.detail}`;
@@ -10017,6 +10128,7 @@
         const reward = zone.objective.rewardCoins || 0;
         player.coins += reward;
         score += 240 + zoneIndex * 90;
+        if (player.level < MAX_LEVEL) grantBonusXp(player.xpNeeded * 0.35, "quest");
         const centerX = player.x;
         const centerY = player.y;
         floatTexts.push({ x: centerX, y: centerY - player.size * VIEW_SCALE * 2.25, vy: -28, text: `${zone.name} · 目标完成`, color: "#ffe285", life: 1.7, maxLife: 1.7, size: 20 });
@@ -10127,6 +10239,7 @@
         guardian.palette = { ...guardian.palette, fin: zone.palette.accent, light: "#fff6d6" };
         guardian.calmTimer = 0;
         guardian.aggro = false;
+        ensureOrdinaryFishRoom(1);
         fishes.push(guardian);
         regionState.guardians.push(zoneIndex);
       }
@@ -10229,36 +10342,36 @@
       function enforceRegionGate(entity, radius = 22) {
         if (!player || entity !== player) return;
         if (!regionState.zoneGuards) return;
-        // 区域顺序固定：只允许当前最靠前的未解锁区域守卫响应越线。
-        // 这样 Lv.2 前期只会遇到第一片海域的 Lv.17 守卫，不会被远端 Lv.105 守门者跨图追杀。
-        const zoneIndex = getFrontierLockedZone();
-        if (!zoneIndex) return;
-        const record = regionState.zoneGuards[zoneIndex];
-        if (!record || record.unlocked) return;
-        const gateY = WORLD_H * ZONES[zoneIndex].start;
-        if (entity.y <= gateY - 2) return;
-        const guard = record.guardId ? fishes.find((fish) => fish.id === record.guardId && fish.state === "alive" && !fish.dead) : null;
-        if (!guard) return;
-        // 无空气墙、无击退、无警戒光圈：越线后守卫以玩家当前移速 ×1.15 动态贴身追击。
-        const wasPursuing = Boolean(guard.gatePursuit);
-        guard.gatePursuit = true;
-        guard.aggro = true;
-        guard.isHunting = true;
-        guard.isFleeing = false;
-        guard.returningHome = false;
-        guard.calmTimer = 0;
-        if (!wasPursuing) {
-          guard.stunTimer = 0;
-          guard.slowTimer = 0;
-          guard.nextEnemySkillAt = Math.min(guard.nextEnemySkillAt || elapsed, elapsed + 0.8);
-        }
-        if (!record.announced) {
-          record.announced = true;
-          record.engaged = true;
-          const guardName = getZoneGateGuardName(zoneIndex, guard);
-          showToast(`⚠ 已越过警戒线 · ${guardName} Lv.${ZONE_GATE_GUARD_CONFIGS[zoneIndex].level} 动态追击！退回线上方可脱战`, "cliff", 3600, 6);
-          audio.bossCast();
-          shake = Math.max(shake, 5.5);
+        // v4：每条警戒线由自己的入口守卫独立负责。越过哪条线，哪条线的守卫追击；连续越过多条线时允许多守卫同时追，
+        // 但尚未越过的远端守卫绝不会响应，因此不会出现全图守卫一起上。
+        for (let zoneIndex = 1; zoneIndex < ZONES.length; zoneIndex += 1) {
+          const record = regionState.zoneGuards[zoneIndex];
+          if (!record || record.unlocked) continue;
+          const gateY = WORLD_H * ZONES[zoneIndex].start;
+          if (entity.y <= gateY - 2) continue;
+          const guard = record.guardId ? fishes.find((fish) => fish.id === record.guardId && fish.state === "alive" && !fish.dead) : null;
+          if (!guard) continue;
+          // 无空气墙、无击退、无警戒光圈：越线后守卫以玩家当前移速 ×1.15 动态贴身追击。
+          const wasPursuing = Boolean(guard.gatePursuit);
+          guard.gatePursuit = true;
+          guard.aggro = true;
+          guard.isHunting = true;
+          guard.isFleeing = false;
+          guard.returningHome = false;
+          guard.calmTimer = 0;
+          if (!wasPursuing) {
+            guard.stunTimer = 0;
+            guard.slowTimer = 0;
+            guard.nextEnemySkillAt = Math.min(guard.nextEnemySkillAt || elapsed, elapsed + 0.8);
+          }
+          if (!record.announced) {
+            record.announced = true;
+            record.engaged = true;
+            const guardName = getZoneGateGuardName(zoneIndex, guard);
+            showToast(`⚠ 已越过警戒线 · ${guardName} Lv.${ZONE_GATE_GUARD_CONFIGS[zoneIndex].level} 动态追击！退回线上方可脱战`, "cliff", 3600, 6);
+            audio.bossCast();
+            shake = Math.max(shake, 5.5);
+          }
         }
       }
 
@@ -10320,6 +10433,7 @@
         bounty.aggro = true;
         bounty.calmTimer = 0;
         bounty.palette = { ...bounty.palette, fin: def.accent || "#ffd36a", light: "#fff6dc" };
+        ensureOrdinaryFishRoom(1);
         fishes.push(bounty);
         status.bountyId = bounty.id;
         showToast(`里程碑目标出现 · Lv.${def.level} ${def.title}｜${bounty.variantName} Lv.${level}`, "level", 3200);
@@ -10334,8 +10448,14 @@
         const variant = zone.roster?.variants?.[speciesId] || null;
         const count = (def.target || 12) + 4;
         const baseRadius = clamp(Math.max(W, H) * 0.62, 430, 760);
-        status.spawned = count;
-        for (let index = 0; index < count; index += 1) {
+        // 不突破 20 条硬上限：优先把场上现有普通鱼标记为强化鱼潮，只补足空缺名额。
+        const marked = getLiveOrdinaryFish()
+          .filter((fish) => !fish.isTide && !fish.isMilestoneTide && !fish.isBossHealingFish && !fish.isGuardian)
+          .sort((a, b) => Math.hypot(a.x - player.x, a.y - player.y) - Math.hypot(b.x - player.x, b.y - player.y))
+          .slice(0, count);
+        const room = Math.max(0, MAX_SCREEN_FISH - getLiveOrdinaryFish().length);
+        const extraCount = Math.min(room, Math.max(0, count - marked.length));
+        for (let index = 0; index < extraCount; index += 1) {
           const angle = (index / count) * TAU + rand(-0.05, 0.05);
           const radius = baseRadius + rand(-55, 90);
           const x = clamp(player.x + Math.cos(angle) * radius, 42, WORLD_W - 42);
@@ -10352,6 +10472,9 @@
             y,
             dir: x < player.x ? 1 : -1
           });
+          marked.push(fish);
+        }
+        for (const fish of marked) {
           fish.isMilestoneTide = true;
           fish.milestoneLevel = def.level;
           fish.aggro = true;
@@ -10359,8 +10482,9 @@
           fish.attackTimer = rand(0.55, 1.15);
           fish.nextEnemySkillAt = elapsed + rand(5, 9);
           fish.palette = { ...fish.palette, fin: def.accent || "#ffcf6a" };
-          fishes.push(fish);
+          if (!fishes.includes(fish)) fishes.push(fish);
         }
+        status.spawned = marked.length;
         abilityEffects.push({ type: "tideOmen", x: player.x, y: player.y, radius: Math.max(W, H) * 0.9, color: "#ffb45c", time: 0, duration: 1.45 });
         showToast(`⚠ 里程碑事件 · Lv.${def.level} ${def.title}｜${getSpecies(speciesId).name}强化鱼潮从四周合围`, "level", 3400);
         audio.tideAlert();
@@ -10412,8 +10536,7 @@
         score += 500 + level * 22;
         player.hp = Math.min(player.maxHp, player.hp + player.maxHp * 0.25);
         if (player.level < MAX_LEVEL) {
-          player.xp = Math.min(player.xpNeeded, player.xp + player.xpNeeded * (def.xpReward || 0.35));
-          player.breakReady = player.xp >= player.xpNeeded;
+          grantBonusXp(player.xpNeeded * (def.xpReward || 0.35), "quest");
         }
         if (status.type === "tide_plus") {
           const leftovers = fishes.filter((fish) => fish.isMilestoneTide && fish.milestoneLevel === level);
@@ -10639,6 +10762,7 @@
         shark.aggro = true;
         shark.variantName = "循味鲨";
         shark.palette = { ...shark.palette, fin: "#ffc35e", dark: "#4e3930" };
+        ensureOrdinaryFishRoom(1);
         fishes.push(shark);
         regionState.ruinSharkIds.push(shark.id);
       }
@@ -10884,6 +11008,19 @@
         const fossilSite = landmark(5, "frozen_fossil");
         if (fossilSite) worldItems.push(makeWorldItem("frozen_fossil", 5, { x: fossilSite.x, y: fossilSite.y }, { objective: true, permanent: true, objectiveIndex: 1 }));
 
+        // v4：每个区域 3 座可点亮地标；全部点亮触发该区 BOSS。深渊王座复用三座符文柱。
+        REGION_BOSS_TRIALS.slice(0, 6).forEach((trial) => {
+          trial.points.forEach(([rx, ry], index) => {
+            worldItems.push(makeWorldItem("boss_beacon", trial.zone, zonePoint(trial.zone, rx, ry), {
+              objective: true,
+              permanent: true,
+              bossBeacon: true,
+              beaconIndex: index,
+              beaconName: trial.landmarks[index]
+            }));
+          });
+        });
+
         // 深渊王座：三座符文柱、侧殿隐藏 G 装备秘藏。
         [[0.2, 0.25], [0.5, 0.5], [0.8, 0.25]].forEach(([rx, ry], index) => {
           worldItems.push(makeWorldItem("rune_pillar", 6, zonePoint(6, rx, ry), { objective: true, permanent: true, objectiveIndex: index, requiresObjective: false }));
@@ -10900,6 +11037,42 @@
         item.active = true;
         item.respawn = 0;
         item.phase = rand(0, TAU);
+      }
+
+      function getBossBeaconLitCount(zoneIndex) {
+        if (zoneIndex === 6) return zoneProgress[6]?.lit || zoneProgress[6]?.progress || 0;
+        return regionState.bossTrials?.[zoneIndex]?.lit || 0;
+      }
+
+      function registerBossBeaconLit(zoneIndex, item) {
+        const trial = regionState.bossTrials?.[zoneIndex];
+        if (!trial || item._bossBeaconCounted) return;
+        item._bossBeaconCounted = true;
+        item.lit = true;
+        const beaconName = item.beaconName || item.variantName || REGION_BOSS_TRIALS[zoneIndex]?.landmarks[trial.lit] || `地标${trial.lit + 1}`;
+        trial.litNames.push(beaconName);
+        trial.lit = trial.litNames.length;
+        zoneProgress[zoneIndex].lit = trial.lit;
+        const total = 3;
+        floatTexts.push({
+          x: item.x, y: item.y - 58, vy: -28,
+          text: `${beaconName}点亮 · ${trial.lit}/${total}`,
+          color: "#ffe38b", life: 1.45, maxLife: 1.45, size: 17
+        });
+        particles.push({ kind: "ring", x: item.x, y: item.y, vx: 0, vy: 0, radius: 24, grow: 190, life: 0.65, maxLife: 0.65, color: "rgba(255, 222, 120, 0.95)", lineWidth: 4, drag: 0 });
+        spawnBiteSparks(item.x, item.y, { light: "#fffbe0", base: "#ffd25e", fin: "#8ff1ff" }, 16);
+        audio.breakReady();
+        if (trial.lit < total) {
+          showToast(`${ZONES[zoneIndex].name}地标 ${trial.lit}/${total} · ${beaconName}已点亮｜再点亮 ${total - trial.lit} 座将唤醒区域BOSS`, "info", 2600);
+        } else if (zoneIndex < 6) {
+          trial.requested = true;
+          showToast(`三座地标共鸣！${ZONES[zoneIndex].name}区域BOSS「${REGION_BOSS_TRIALS[zoneIndex].name}」即将现身｜普通鱼群退散`, "level", 4200);
+          audio.tideAlert();
+          shake = Math.max(shake, 6);
+        } else {
+          showToast("王座三座符文地标全部点亮：王座核心解封，达到 Lv.100 后最终BOSS降临！", "level", 3800);
+        }
+        updateRegionObjectiveHud();
       }
 
       function collectWorldItem(item) {
@@ -10927,7 +11100,14 @@
           pushRing("rgba(197, 144, 255, 0.95)", 2.6);
           spawnBiteSparks(item.x, item.y, { light: "#f4e4ff", base: "#a967ff", fin: "#ffd66f" }, 15);
           progressZoneObjective(6, 1);
+          item.beaconName = REGION_BOSS_TRIALS[6].landmarks[item.objectiveIndex || regionState.bossTrials[6].lit] || "符文柱";
+          registerBossBeaconLit(6, item);
           audio.levelUp();
+          return;
+        }
+        if (item.type === "boss_beacon") {
+          if (item.lit) return;
+          registerBossBeaconLit(item.zone, item);
           return;
         }
         if (item.type === "kelp_spore" || item.type === "glow_wisp" || item.type === "obsidian_shard" || item.type === "frozen_fossil") {
@@ -11275,8 +11455,8 @@
       }
 
       function resetWorldEvents() {
-        bossState = { nextSpawnAt: TIDE_INTERVAL + BOSS_TIDE_STAGGER, active: false, warning: false, tier: "region", bossId: null, name: "", skillHint: "", pendingSpeciesId: null, pendingX: null, pendingY: null, finalQueued: false };
-        tideState = { nextAt: 90, active: false, warning: false, batchId: 0, speciesId: null, pendingSpeciesId: null, name: "", total: 0, kills: 0, completed: 0, endsAt: 0, spawnEndsAt: 0, spawnTimer: 0, cap: 36, rewardTier: null };
+        bossState = { nextSpawnAt: Infinity, active: false, warning: false, tier: "region", bossId: null, name: "", skillHint: "", pendingSpeciesId: null, pendingX: null, pendingY: null, pendingTrigger: null, zoneIndex: null, finalQueued: false };
+        tideState = { nextAt: TIDE_INTERVAL, active: false, warning: false, batchId: 0, speciesId: null, pendingSpeciesId: null, name: "", total: 0, totalLimit: 50, kills: 0, completed: 0, endsAt: 0, spawnEndsAt: 0, spawnTimer: 0, cap: MAX_SCREEN_FISH, waveIndex: 0, nextWaveAt: 0, waveSizes: [], rewardTier: null };
         abilityEffects = abilityEffects.filter((effect) => effect.type !== "tideOmen" && effect.type !== "bossPortal");
         hideBossTideBanners();
         resetRegionSystems();
@@ -11552,6 +11732,8 @@
 
       function applyPlayerControlToFish(fish, options = {}) {
         if (!fish || fish.state !== "alive" || fish.dead) return false;
+        // 尚未越线追击的入口守卫是独立守门系统，不受牵引/击退，避免被技能拉离岗位。
+        if (fish.isZoneGateGuard && !fish.gatePursuit) return false;
         const stunDuration = Math.max(0, (options.stun || 0) * ((player && player.skillDurationMul) || 1));
         const slowDuration = Math.max(0, (options.slow || 0) * ((player && player.skillDurationMul) || 1));
         const displacement = Boolean(options.displacement);
@@ -11683,7 +11865,7 @@
         dom.tideBanner.classList.remove("countdown");
         document.body.classList.remove("tide-countdown");
         document.body.classList.add("tide-active");
-        dom.tideTitle.textContent = `⚠ ${tideState.name}鱼潮生存 · ${kills}击杀 · ${tier ? tier.label : "冲铜档"}`;
+        dom.tideTitle.textContent = `⚠ ${tideState.name}鱼潮 · 第${clamp(tideState.waveIndex || 1, 1, 4)}/4波 · ${kills}击杀 · ${tier ? tier.label : "冲铜档"}`;
         dom.tideCount.textContent = `${nextTier ? `距${nextTier.label}${nextTier.min - kills}` : "金档"} · ${Math.ceil(remaining)}s`;
         dom.tideFill.style.width = `${Math.round(clamp(rankProgress, 0, 1) * 100)}%`;
         syncAlertBannerPositions();
@@ -11742,45 +11924,48 @@
       }
 
       function getFarTideSpawnPoint(baseAngle) {
-        const ringRadius = clamp(Math.max(W, H) * 0.58, 470, 760);
+        // 出屏半径必须大于屏幕半对角线：鱼潮从可见范围外生成，再以正常游速进入，绝不瞬移贴脸。
+        const ringRadius = clamp(Math.hypot(W, H) * 0.56, 500, 1600);
         let angle = baseAngle;
         let x = clamp(player.x + Math.cos(angle) * ringRadius, 76, WORLD_W - 76);
         let y = clamp(player.y + Math.sin(angle) * ringRadius, 82, WORLD_H - 78);
-        for (let attempt = 0; attempt < 12; attempt += 1) {
+        let best = { angle, x, y, distance: Math.hypot(x - player.x, y - player.y) };
+        for (let attempt = 0; attempt < 28; attempt += 1) {
           const candidate = attempt === 0 ? baseAngle : rand(0, TAU);
-          const distance = ringRadius + rand(0, 90);
+          const distance = ringRadius + rand(0, 170);
           const cx = clamp(player.x + Math.cos(candidate) * distance, 76, WORLD_W - 76);
           const cy = clamp(player.y + Math.sin(candidate) * distance, 82, WORLD_H - 78);
           const realDistance = Math.hypot(cx - player.x, cy - player.y);
-          if (realDistance > ringRadius * 0.8) {
-            angle = candidate;
-            x = cx;
-            y = cy;
-            break;
+          if (realDistance > best.distance) best = { angle: candidate, x: cx, y: cy, distance: realDistance };
+          if (realDistance > ringRadius * 0.92) {
+            angle = candidate; x = cx; y = cy;
+            return { angle, x, y };
           }
         }
-        return {
-          angle,
-          x,
-          y
-        };
+        return best;
       }
 
-      function spawnTideBatch(limit = 4) {
+      function spawnTideBatch(limit = 5, options = {}) {
         if (!player || !tideState.active) return 0;
         const alive = getTideAliveCount();
-        const count = Math.max(0, Math.min(limit, (tideState.cap || 36) - alive));
+        const remainingTotal = Math.max(0, (tideState.totalLimit || 50) - (tideState.total || 0));
+        const ordinaryRoom = Math.max(0, MAX_SCREEN_FISH - getLiveOrdinaryFish().length);
+        const count = Math.max(0, Math.min(limit, (tideState.cap || MAX_SCREEN_FISH) - alive, ordinaryRoom, remainingTotal));
         if (count <= 0) return 0;
-        const levelOffsets = [-3, -2, -2, -1, -2, 0];
+        const eliteCount = Math.min(count, Math.max(0, options.eliteCount || 0));
+        const lowPlayer = player.level <= 5;
+        const lowLevelPattern = [3, 4, 5, 3, 4, 5, 3, 4, 4, 5];
+        const scaleOffsets = [-1, 0, 0, 1, 0, -1, 0, 1, 0, 0];
         const sequence = tideState.total || 0;
         for (let index = 0; index < count; index += 1) {
           const baseAngle = rand(0, TAU);
           const spawn = getFarTideSpawnPoint(baseAngle);
           const angle = spawn.angle;
-          const offset = levelOffsets[(sequence + index) % levelOffsets.length];
-          const currentZone = ZONES[getCurrentZoneIndex(player.y)] || ZONES[0];
-          const zoneLevelCap = clamp(currentZone.recommended?.[1] || MAX_LEVEL, 1, MAX_LEVEL);
-          const level = clamp(player.level + offset, 1, zoneLevelCap);
+          // v4：低等级玩家（≤Lv.5）遇到 Lv.3–5 鱼潮；成长后鱼潮围绕玩家等级小幅波动。
+          const isElite = index >= count - eliteCount;
+          const level = lowPlayer
+            ? lowLevelPattern[(sequence + index) % lowLevelPattern.length]
+            : clamp(player.level + scaleOffsets[(sequence + index) % scaleOffsets.length], 3, MAX_LEVEL);
           const fish = createEnhancedEnemy({
             speciesId: tideState.speciesId,
             level,
@@ -11791,7 +11976,9 @@
             dir: Math.cos(angle) < 0 ? 1 : -1
           });
           fish.isTide = true;
+          fish.isTideElite = isElite;
           fish.tideBatchId = tideState.batchId;
+          fish.waveIndex = tideState.waveIndex;
           fish.noFlee = true;
           fish.aggro = true;
           fish.calmTimer = 0;
@@ -11799,6 +11986,15 @@
           fish.attackTimer = rand(0.18, 0.42);
           fish.contactTimer = rand(0.08, 0.3);
           fish.nextEnemySkillAt = elapsed + 9999;
+          if (isElite) {
+            fish.isTideElite = true;
+            fish.variantName = `鱼潮精英·${getSpecies(tideState.speciesId).name}`;
+            fish.maxHp = Math.round(fish.maxHp * 2.1);
+            fish.hp = fish.maxHp;
+            fish.attack *= 1.22;
+            fish.points = Math.round(fish.points * 1.8);
+            fish.palette = { ...fish.palette, fin: "#ffe071", light: "#fff8d0", base: "#ff9a55" };
+          }
           fishes.push(fish);
         }
         tideState.total = sequence + count;
@@ -11807,16 +12003,29 @@
 
       function updateTideSurvival(dt) {
         if (!tideState.active || !player) return;
-        const alive = getTideAliveCount();
-        if (elapsed < tideState.spawnEndsAt) {
-          tideState.spawnTimer -= dt;
-          if (tideState.spawnTimer <= 0 && alive < tideState.cap) {
-            const requested = isMobileControlMode() ? 3 : 4;
-            const spawned = spawnTideBatch(Math.min(requested, tideState.cap - alive));
-            tideState.spawnTimer = spawned > 0 ? 0.4 : 0.12;
-          }
-        }
+        // 四波制：第0/15/30/45秒各一波，逐波把同屏鱼潮目标提高到 5/10/15/20，末波固定携带1只鱼潮精英。
+        while (tideState.active && tideState.waveIndex < TIDE_WAVE_TARGETS.length && elapsed >= tideState.nextWaveAt) spawnNextTideWave();
         if (elapsed >= tideState.endsAt) finishTide("timeout");
+      }
+
+      function spawnNextTideWave() {
+        if (!tideState.active || !player) return 0;
+        const index = tideState.waveIndex || 0;
+        if (index >= TIDE_WAVE_TARGETS.length) return 0;
+        const targetAlive = TIDE_WAVE_TARGETS[index];
+        const alive = getTideAliveCount();
+        const room = Math.max(0, MAX_SCREEN_FISH - getLiveOrdinaryFish().length);
+        const spawnCount = Math.max(0, Math.min(targetAlive - alive, room, (tideState.totalLimit || 50) - (tideState.total || 0)));
+        const eliteCount = index === TIDE_WAVE_TARGETS.length - 1 ? 1 : 0;
+        const spawned = spawnTideBatch(spawnCount, { eliteCount });
+        tideState.waveIndex = index + 1;
+        tideState.waveSizes = [...(tideState.waveSizes || []), spawned];
+        tideState.nextWaveAt = elapsed + TIDE_WAVE_INTERVAL;
+        if (spawned > 0) {
+          showToast(`${tideState.name}鱼潮 · 第 ${index + 1}/4 波来袭${index === 3 ? " · 鱼潮精英登场" : ""}（${spawned}条从远处游入）`, index === 3 ? "level" : "info", index === 3 ? 3000 : 1900, index === 3 ? 4 : 0);
+          audio.tideAlert();
+        }
+        return spawned;
       }
 
       function getNextBossSpawnAt() {
@@ -11832,6 +12041,8 @@
         const sp = getSpecies(speciesId);
         // A new tide replaces the previous tide, including its queued fish.
         fishes = fishes.filter((fish) => !fish.isTide || fish.state === "beingEaten");
+        // 鱼潮接管普通鱼群：原普通鱼退场，场上仅保留鱼潮（硬上限 20）及独立守卫。
+        fishes = fishes.filter((fish) => !isOrdinaryLiveFish(fish));
         player.devourQueue = player.devourQueue.filter((fish) => !fish.isTide);
         tideState.batchId += 1;
         tideState.active = true;
@@ -11840,18 +12051,19 @@
         tideState.speciesId = speciesId;
         tideState.name = sp.name;
         tideState.total = 0;
+        tideState.totalLimit = 50;
         tideState.kills = 0;
         tideState.completed = 0;
         tideState.endsAt = elapsed + TIDE_DURATION;
         tideState.spawnEndsAt = tideState.endsAt;
         tideState.spawnTimer = 0;
-        tideState.cap = isMobileControlMode() ? 22 : 36;
+        tideState.cap = MAX_SCREEN_FISH;
+        tideState.waveIndex = 0;
+        tideState.nextWaveAt = elapsed;
+        tideState.waveSizes = [];
         tideState.rewardTier = null;
         tideState.nextAt = elapsed + TIDE_INTERVAL;
-        if (!bossState.active && !bossState.warning) {
-          bossState.nextSpawnAt = tideState.nextAt + BOSS_TIDE_STAGGER;
-        }
-        spawnTideBatch(isMobileControlMode() ? 4 : 6);
+        spawnNextTideWave();
         const omenRadius = Math.max(W, H) * 0.92;
         abilityEffects.push({
           type: "tideOmen",
@@ -11862,7 +12074,7 @@
           time: 0,
           duration: 1.8
         });
-        showToast(`⚠ ${sp.name}鱼潮来袭！持续 60 秒 · 按击杀结算铜/银/金奖励`, "level", 3200);
+        showToast(`⚠ ${sp.name}鱼潮来袭！60 秒四波 · 全部从屏外游入 · 经验减半 · 按击杀结算奖励`, "level", 3600);
         audio.tideAlert();
         shake = Math.max(shake, 4.5);
         updateTideBanner();
@@ -12309,8 +12521,10 @@
           return;
         }
         let damage = amount * rand(0.92, 1.08);
+        if (boss) damage *= getLevelDifferenceDamageMul(boss.level || 1, player.level || 1);
+        if (boss) damage *= getWeakSpeciesOpeningDamageMul(boss);
         const countered = boss && isSpeciesCounter(boss.species, player.species);
-        if (countered) damage *= 1.25;
+        if (countered) damage *= 2;
         damage *= player.damageTakenMul || 1;
         damage *= Math.max(0.15, 1 - getBuffValue("damageReduction"));
         if (isPlayerPufferInflated()) damage *= 0.68;
@@ -12606,6 +12820,10 @@
         updateEnhancedHud(true);
         audio.levelUp();
         showToast(equip ? `G 槽已装备：${drop.name}` : `保留当前 G 装备，放弃 ${drop.name}`, "level", 2600);
+        if (player.pendingBossLevelUp && player.breakReady && player.level < MAX_LEVEL) {
+          player.pendingBossLevelUp = false;
+          levelUpEnhancedPlayer();
+        }
       }
 
       function defeatBoss(boss) {
@@ -12622,9 +12840,28 @@
         bossState.active = false;
         bossState.warning = false;
         bossState.bossId = null;
-        bossState.nextSpawnAt = getNextBossSpawnAt();
+        bossState.nextSpawnAt = Infinity;
+        const trial = regionState.bossTrials?.[boss.bossZoneIndex ?? 6];
+        if (trial) {
+          trial.defeated = true;
+          trial.requested = false;
+          trial.bossId = null;
+        }
+        // 区域 BOSS 击杀提供大额经验：直接灌满当前等级并确保下一等级突破，形成明显升级成就感。
+        const bossXpReward = boss.isFinal ? 99999 : Math.round(player.xpNeeded * 3);
+        if (boss.isFinal) {
+          player.finalBossXp = bossXpReward;
+        } else if (player.level < MAX_LEVEL) {
+          const beforeBossXp = player.xp;
+          player.xp = player.xpNeeded;
+          creditXpSource("boss", bossXpReward);
+          player.breakReady = true;
+          player.pendingBossLevelUp = true;
+        }
         if (boss.isFinal) {
           player.finalBossDefeated = true;
+          player.runVictory = true;
+          player.runCompletedAt = elapsed;
           bossState.finalQueued = false;
         }
         hideBossTideBannersForBoss();
@@ -12643,6 +12880,10 @@
             fish.state = "eaten";
             fish.dead = true;
           }
+          if (fish.isBossHealingFish && fish.bossHealOwnerId === boss.id) {
+            fish.state = "eaten";
+            fish.dead = true;
+          }
         }
         fishes = fishes.filter((fish) => !fish.dead);
         if (bossGrabState && bossGrabState.bossId === boss.id) {
@@ -12652,6 +12893,13 @@
         if (bossWallState && bossWallState.bossId === boss.id) bossWallState = null;
         bossHazards = bossHazards.filter((hazard) => hazard.bossId !== boss.id);
         syncAlertBannerPositions();
+        if (boss.isFinal) {
+          player.bossGear = drop;
+          player.pendingBossGear = null;
+          player.cooldowns.G = 0;
+          showVictoryResult();
+          return;
+        }
         showBossDropChoice(drop);
       }
 
@@ -12667,10 +12915,16 @@
         floatTexts.push({ x, y, vy: -26, text, color, life: 1.25, maxLife: 1.25, size: 17 });
       }
 
-      function startBossWarning() {
+      function startBossWarning(trigger = null) {
         if (!player || bossState.active || bossState.warning) return;
+        const spec = trigger || { final: false, tier: "region", zoneIndex: getCurrentZoneIndex(player.y), speciesId: REGION_BOSS_TRIALS[getCurrentZoneIndex(player.y)]?.speciesId || pick(ENEMY_SPECIES_KEYS), name: REGION_BOSS_TRIALS[getCurrentZoneIndex(player.y)]?.name };
         bossState.warning = true;
-        bossState.pendingSpeciesId = pick(ENEMY_SPECIES_KEYS);
+        bossState.pendingTrigger = spec;
+        bossState.nextSpawnAt = elapsed + EVENT_COUNTDOWN;
+        bossState.tier = spec.final ? "final" : "region";
+        bossState.zoneIndex = spec.zoneIndex ?? null;
+        bossState.pendingSpeciesId = spec.speciesId || pick(ENEMY_SPECIES_KEYS);
+        bossState.name = spec.name || "";
         const angle = rand(0, TAU);
         const distance = clamp(Math.min(W, H) * 0.36, 250, 410);
         bossState.pendingX = clamp(player.x + Math.cos(angle) * distance, 150, WORLD_W - 150);
@@ -12684,6 +12938,7 @@
           duration: EVENT_COUNTDOWN
         });
         document.body.classList.add("boss-countdown");
+        showToast(spec.final ? "王座裂隙共鸣！最终BOSS将在 5 秒后现身" : `三座地标已点亮！${spec.name}将在 5 秒后现身，普通鱼群即将退散`, "level", 4200);
         audio.bossEnter();
         updateBossBanner();
       }
@@ -12712,19 +12967,58 @@
         floatTexts.push({ x: player.x, y: player.y - player.size * VIEW_SCALE * 2.3, vy: -26, text: "最终决战已解锁", color: "#ffdc7e", life: 1.8, maxLife: 1.8, size: 22 });
       }
 
+      function prepareBossArena(arenaBoss) {
+        if (!player || !arenaBoss) return;
+        // BOSS 出现即清场：普通鱼、鱼潮与精英全部退散；入口守卫属于独立系统，不参与本场 BOSS 战。
+        fishes = fishes.filter((fish) => fish && !fish.dead && (fish.isZoneGateGuard || fish.isBoss));
+        const baseLevel = clamp(player.level - 2, 1, MAX_LEVEL);
+        for (let index = 0; index < BOSS_HEAL_FISH_COUNT; index += 1) {
+          const angle = Math.PI * 0.18 + index * (TAU / BOSS_HEAL_FISH_COUNT);
+          const distance = 112 + index * 18;
+          const fish = createEnhancedEnemy({
+            speciesId: index === 1 ? "clownfish" : index === 0 ? "seahorse" : "pufferfish",
+            level: baseLevel,
+            size: getUnitFishSize() * 0.9,
+            type: "prey",
+            x: clamp(player.x + Math.cos(angle) * distance, 70, WORLD_W - 70),
+            y: clamp(player.y + Math.sin(angle) * distance * 0.72, 96, WORLD_H - 90),
+            dir: 1
+          });
+          fish.isBossHealingFish = true;
+          fish.bossHealOwnerId = arenaBoss.id;
+          fish.variantName = "回血鱼";
+          fish.neutral = false;
+          fish.type = "prey";
+          fish.calmTimer = 999;
+          fish.aggro = false;
+          fish.isHunting = false;
+          fish.isFleeing = false;
+          fish.speed *= 0.34;
+          fish.nextEnemySkillAt = elapsed + 9999;
+          fish.maxHp = Math.round(fish.maxHp * 1.8);
+          fish.hp = Math.max(18, Math.round(fish.maxHp * 0.2));
+          fish.palette = { ...fish.palette, base: "#63e6b0", light: "#e9fff3", fin: "#ffe27a", dark: "#17695d" };
+          fish.points = Math.round(fish.points * 1.15);
+          fishes.push(fish);
+        }
+      }
+
       function spawnBoss(options = {}) {
         if (!player || bossState.active) return;
-        const finalBoss = Boolean(options.final);
-        const bossTier = finalBoss ? "final" : options.tier || (player.level < 15 ? "small" : "region");
+        const trigger = options.trigger || bossState.pendingTrigger || {};
+        const finalBoss = Boolean(options.final || trigger.final);
+        const bossTier = finalBoss ? "final" : options.tier || trigger.tier || "region";
         const isSmallBoss = bossTier === "small";
-        const speciesId = (!finalBoss && bossState.pendingSpeciesId) || pick(ENEMY_SPECIES_KEYS);
+        const speciesId = trigger.speciesId || bossState.pendingSpeciesId || pick(ENEMY_SPECIES_KEYS);
         const sp = getSpecies(speciesId);
-        const currentZone = ZONES[getCurrentZoneIndex(player.y)];
-        const level = finalBoss ? MAX_LEVEL : isSmallBoss ? clamp(Math.max(player.level + 1, 3), 3, MAX_LEVEL - 2) : clamp(Math.max(player.level + 3, currentZone.recommended[0] + 2, 5), 5, MAX_LEVEL);
+        const zoneIndex = Number.isFinite(trigger.zoneIndex) ? trigger.zoneIndex : getCurrentZoneIndex(player.y);
+        const currentZone = ZONES[zoneIndex] || ZONES[0];
+        // 区域 BOSS 的等级取自本区推荐层，不越层；最终 BOSS 固定 Lv.100。
+        const level = finalBoss ? MAX_LEVEL : clamp(Math.max(player.level + 1, currentZone.recommended[0] + 1), currentZone.recommended[0], Math.min(MAX_LEVEL, currentZone.recommended[1]));
         const angle = rand(0, TAU);
         const fallbackDistance = clamp(Math.min(W, H) * 0.36, 250, 410);
-        const x = !finalBoss && Number.isFinite(bossState.pendingX) ? bossState.pendingX : clamp(player.x + Math.cos(angle) * fallbackDistance, 150, WORLD_W - 150);
-        const y = !finalBoss && Number.isFinite(bossState.pendingY) ? bossState.pendingY : clamp(player.y + Math.sin(angle) * fallbackDistance, 165, WORLD_H - 150);
+        const x = Number.isFinite(bossState.pendingX) ? bossState.pendingX : clamp(player.x + Math.cos(angle) * fallbackDistance, 150, WORLD_W - 150);
+        const y = Number.isFinite(bossState.pendingY) ? bossState.pendingY : clamp(player.y + Math.sin(angle) * fallbackDistance, 165, WORLD_H - 150);
         const boss = createEnhancedEnemy({ speciesId, level, size: getUnitFishSize(), type: "huge", x, y, dir: x < player.x ? 1 : -1 });
         const form = getEnemyFormForLevel(speciesId, level);
         boss.isBoss = true;
@@ -12732,9 +13026,12 @@
         boss.bossTierKind = bossTier;
         boss.isSmallBoss = isSmallBoss;
         boss.size = finalBoss ? getBossFishSize() * 1.18 : isSmallBoss ? getUnitFishSize() * 1.48 : getBossFishSize();
-        boss.maxHp = Math.round(boss.maxHp * (finalBoss ? 34 : isSmallBoss ? 7 : 16));
+        const regionHpMul = [7, 8.5, 9.5, 10.5, 11.5, 12.5][Math.max(0, Math.min(5, zoneIndex))] || 9.5;
+        boss.maxHp = Math.round(boss.maxHp * (finalBoss ? 24 : isSmallBoss ? 7 : regionHpMul));
         boss.hp = boss.maxHp;
-        boss.attack *= finalBoss ? 2.25 : isSmallBoss ? 1.35 : 1.85;
+        // 区域BOSS攻击随区域平滑成长，避免浅滩教学BOSS与深层同一倍率造成断层。
+        const regionAttackMul = [0.82, 1.02, 1.15, 1.28, 1.4, 1.52][Math.max(0, Math.min(5, zoneIndex))] || 1.25;
+        boss.attack *= finalBoss ? 1.75 : isSmallBoss ? 1.3 : regionAttackMul;
         boss.speed = Math.max(84, boss.speed * (finalBoss ? 1.02 : isSmallBoss ? 1.1 : 0.98));
         boss.baseAttack = boss.attack;
         boss.baseSpeed = boss.speed;
@@ -12786,18 +13083,23 @@
           return combo;
         });
         boss.skillSet = [baseAbility, formAbility, special, ultimate, ...comboAbilities].filter(Boolean);
-        boss.bossName = finalBoss ? `终焉·${form ? form.name : sp.name}` : isSmallBoss ? `巡海小BOSS·${form ? form.name : sp.name}` : `区域BOSS·${form ? form.name : sp.name}`;
+        boss.bossName = trigger.name || (finalBoss ? `终焉·${form ? form.name : sp.name}` : isSmallBoss ? `巡海小BOSS·${form ? form.name : sp.name}` : `区域BOSS·${form ? form.name : sp.name}`);
         boss.bossTier = form ? form.visual.tier : 5;
+        boss.bossZoneIndex = finalBoss ? 6 : zoneIndex;
         fishes.push(boss);
+        prepareBossArena(boss);
         bossState.active = true;
         bossState.warning = false;
         bossState.bossId = boss.id;
         bossState.name = boss.bossName;
         bossState.tier = bossTier;
+        bossState.zoneIndex = boss.bossZoneIndex;
         bossState.skillHint = boss.skillSet.map((skill) => skill.name).join(" / ");
+        if (regionState.bossTrials?.[boss.bossZoneIndex]) regionState.bossTrials[boss.bossZoneIndex].bossId = boss.id;
         bossState.pendingSpeciesId = null;
         bossState.pendingX = null;
         bossState.pendingY = null;
+        bossState.pendingTrigger = null;
         bossState.finalQueued = false;
         abilityEffects = abilityEffects.filter((effect) => effect.type !== "bossPortal");
         if (finalBoss) {
@@ -12817,8 +13119,12 @@
 
       function updateWorldEvents(dt) {
         if (!player || state !== "playing") return;
-        if (!tideState.warning && elapsed >= tideState.nextAt - EVENT_COUNTDOWN) startTideWarning();
-        if (elapsed >= tideState.nextAt) triggerFishTide();
+        const bossEventPending = bossState.active || bossState.warning || bossState.finalQueued;
+        // 鱼潮每 120 秒一次；BOSS 预警/战斗期间暂缓开场，避免两个事件互相覆盖。
+        if (!bossEventPending && !tideState.active) {
+          if (!tideState.warning && elapsed >= tideState.nextAt - EVENT_COUNTDOWN) startTideWarning();
+          if (elapsed >= tideState.nextAt) triggerFishTide();
+        }
         if (tideState.active) {
           updateTideSurvival(dt);
           if (tideState.active) updateTideBanner();
@@ -12833,7 +13139,7 @@
           if (!boss) {
             bossState.active = false;
             bossState.bossId = null;
-            bossState.nextSpawnAt = getNextBossSpawnAt();
+            bossState.nextSpawnAt = Infinity;
             hideBossTideBannersForBoss();
           } else {
             updateBossBanner();
@@ -12869,13 +13175,24 @@
               }
             }
           }
-        } else if (bossState.finalQueued) {
-          spawnBoss({ final: true });
-          updateBossBanner();
+        } else if (bossState.warning) {
+          if (elapsed >= bossState.nextSpawnAt) {
+            spawnBoss({ trigger: bossState.pendingTrigger });
+          } else {
+            updateBossBanner();
+          }
         } else {
-          if (!bossState.warning && elapsed >= bossState.nextSpawnAt - EVENT_COUNTDOWN) startBossWarning();
-          if (elapsed >= bossState.nextSpawnAt) spawnBoss();
-          updateBossBanner();
+          const currentZone = getCurrentZoneIndex(player.y);
+          const trial = regionState.bossTrials?.[currentZone];
+          const trialConfig = REGION_BOSS_TRIALS[currentZone];
+          const canStartEvent = !tideState.active && !tideState.warning;
+          if (bossState.finalQueued && canStartEvent) {
+            startBossWarning({ final: true, tier: "final", zoneIndex: 6, speciesId: "shark", name: "终焉深渊始祖" });
+          } else if (!bossState.finalQueued && canStartEvent && currentZone < 6 && trial && trial.requested && !trial.defeated && trialConfig) {
+            startBossWarning({ final: false, tier: "region", zoneIndex: currentZone, speciesId: trialConfig.speciesId, name: trialConfig.name });
+          } else {
+            updateBossBanner();
+          }
         }
         syncAlertBannerPositions();
       }
@@ -12925,7 +13242,31 @@
       }
 
       function getFishLimitEnhanced() {
-        return clamp(Math.round(140 + (player ? (player.level - 1) * 0.28 : 0)), 140, 180);
+        return MAX_SCREEN_FISH;
+      }
+
+      function isOrdinaryLiveFish(fish) {
+        return Boolean(fish && fish.state === "alive" && !fish.dead && !fish.isBoss && !fish.isBossMinion
+          && !fish.isCapturedTentacle && !fish.isBossWallTentacle && !fish.isBossDecoyClone && !fish.isZoneGateGuard);
+      }
+
+      function getLiveOrdinaryFish() {
+        return fishes.filter(isOrdinaryLiveFish);
+      }
+
+      function ensureOrdinaryFishRoom(needed = 1) {
+        let removeCount = Math.max(0, getLiveOrdinaryFish().length + needed - MAX_SCREEN_FISH);
+        if (removeCount <= 0) return;
+        const candidates = getLiveOrdinaryFish()
+          .filter((fish) => !fish.isTide && !fish.isMilestoneTide && !fish.isMilestoneBounty && !fish.isLureShark && !fish.isBossHealingFish && !fish.isGuardian)
+          .sort((a, b) => Math.hypot(b.x - player.x, b.y - player.y) - Math.hypot(a.x - player.x, a.y - player.y));
+        for (const fish of candidates) {
+          if (removeCount <= 0) break;
+          fish.state = "recycled";
+          fish.dead = true;
+          removeCount -= 1;
+        }
+        if (candidates.length) fishes = fishes.filter((fish) => !fish.dead);
       }
 
       function chooseEnemySpecies(y) {
@@ -12941,19 +13282,8 @@
       }
 
       function getDirectorTarget() {
-        const zoneIndex = getCurrentZoneIndex(camera.y + H * 0.48);
-        const danger = ZONES[zoneIndex]?.danger || 0.15;
-        // Target the school size around the player, not merely on the huge map.
-        // A larger pool plus faster offscreen recycling keeps 24–38 fish readable
-        // inside the active camera even while prey flee and hunters chase.
-        const baseTarget = (isMobileControlMode() ? 46 : 51) + (danger - 0.14) * 18 + (player && player.level > 45 ? 2 : 0);
-        // v3: 前 90 秒主动降密 30%，攻击欲望不降；之后 30 秒平滑恢复到常规密度。
-        const earlyDensity = elapsed < 90
-          ? 0.7
-          : elapsed < 120
-            ? lerp(0.7, 1, clamp((elapsed - 90) / 30, 0, 1))
-            : 1;
-        return clamp(Math.round(baseTarget * earlyDensity), isMobileControlMode() ? 30 : 36, 60);
+        // v4 密度封顶：同屏活鱼硬上限 20，移动端与桌面一致，不再随危险度或等级加量。
+        return MAX_SCREEN_FISH;
       }
 
       function getDirectorMix() {
@@ -12997,53 +13327,33 @@
 
       function updateFishDirector(dt) {
         if (!player || state !== "playing") return;
+        // BOSS/鱼潮期间由事件接管鱼群：BOSS 清场后只保留 3 条回血鱼；鱼潮用自身 60 秒波次补人。
+        if (bossState.active || bossState.warning || bossState.finalQueued) return;
+        if (tideState.active || tideState.warning) return;
         const target = getDirectorTarget();
         directorState.target = target;
         directorState.mix = getDirectorMix();
-        const recycleRadius = Math.max(1450, Math.max(W, H) * 1.62);
-        let schoolCount = getDirectorSchool().length;
-        let recycledThisTick = 0;
-        let changed = false;
-        const nearMarginX = Math.max(isMobileControlMode() ? 32 : 72, W * 0.08);
-        const nearMarginY = Math.max(isMobileControlMode() ? 36 : 56, H * 0.08);
-        for (const fish of fishes) {
-          if (fish.state !== "alive" || fish.isBoss || fish.isBossMinion || fish.isTide || fish.isGuardian || fish.isMilestoneTide
-            || fish.isCapturedTentacle || fish.isBossWallTentacle) continue;
-          if (player.devour && player.devour.target === fish) continue;
-          const inNearView = fish.x > camera.x - nearMarginX && fish.x < camera.x + W + nearMarginX
-            && fish.y > camera.y - nearMarginY && fish.y < camera.y + H + nearMarginY;
-          const passiveSchoolFish = !fish.isZoneGateGuard && !fish.isLureShark && !fish.neutral
-            && !fish.aggro;
-          if (inNearView) {
-            fish.directorOutsideTimer = 0;
-          } else if (passiveSchoolFish) {
-            fish.directorOutsideTimer = (fish.directorOutsideTimer || 0) + dt;
-          }
-          const tooFar = Math.hypot(fish.x - player.x, fish.y - player.y) > recycleRadius;
-          const driftedOffscreen = passiveSchoolFish && (fish.directorOutsideTimer || 0) > 0.48
-            && schoolCount > Math.ceil(target * 0.68) && recycledThisTick < 6;
-          if (tooFar || driftedOffscreen) {
-            fish.state = "recycled";
-            fish.dead = true;
-            changed = true;
-            if (!fish.isZoneGateGuard && !fish.isLureShark && !fish.neutral) schoolCount -= 1;
-            recycledThisTick += 1;
-          }
+        // v4 硬规则：活鱼未死绝不刷新/回收补位。只有死亡造成真实缺口时，才在屏幕外边缘补回缺口数量。
+        // 活着的鱼若被玩家甩到屏外太远，只让同一条鱼游回视野（保留 id、血量与状态），不生成替身。
+        const live = getLiveOrdinaryFish();
+        const margin = 72;
+        for (const fish of live) {
+          if (fish.isGuardian || fish.isZoneGateGuard || fish.isMilestoneBounty || fish.isMilestoneTide || fish.isLureShark || fish.isBossHealingFish || fish === (player.devour && player.devour.target)) continue;
+          const tooFarLeft = fish.x < camera.x - margin;
+          const tooFarRight = fish.x > camera.x + W + margin;
+          const tooFarUp = fish.y < camera.y - margin;
+          const tooFarDown = fish.y > camera.y + H + margin;
+          if (!(tooFarLeft || tooFarRight || tooFarUp || tooFarDown)) continue;
+          const targetX = clamp(fish.x, camera.x + 70, camera.x + W - 70);
+          const targetY = clamp(fish.y, camera.y + 76, camera.y + H - 76);
+          const pull = Math.min(1, dt * 3.2);
+          fish.x = lerp(fish.x, targetX, pull);
+          fish.y = lerp(fish.y, targetY, pull);
+          fish.directorOutsideTimer = 0;
         }
-        if (changed) fishes = fishes.filter((fish) => !fish.dead);
-        const deficit = target - getDirectorSchool().length;
-        if (deficit > 0) {
-          const burst = Math.min(3, deficit);
-          for (let index = 0; index < burst; index += 1) spawnEnhancedFish();
-        }
-        if (!tideState.active) {
-          const minVisible = Math.max(15, Math.round(24 * (elapsed < 90 ? 0.7 : elapsed < 120 ? lerp(0.7, 1, (elapsed - 90) / 30) : 1)));
-          const visibleSchool = getDirectorSchool().filter((fish) => fish.x > camera.x && fish.x < camera.x + W && fish.y > camera.y && fish.y < camera.y + H).length;
-          const visibleDeficit = minVisible - visibleSchool;
-          if (visibleDeficit > 0) {
-            const burst = Math.min(3, visibleDeficit);
-            for (let index = 0; index < burst; index += 1) spawnEnhancedFish(null, true, true);
-          }
+        const deficit = Math.max(0, target - getLiveOrdinaryFish().length);
+        for (let index = 0; index < deficit; index += 1) {
+          if (!spawnEnhancedFish()) break;
         }
       }
 
@@ -13345,10 +13655,12 @@
       }
 
       function spawnEnhancedFish(forceType = null, allowAboveTarget = false, edgeInside = false) {
+        if (bossState.active || bossState.warning || bossState.finalQueued || tideState.active || tideState.warning) return false;
+        if (getLiveOrdinaryFish().length >= MAX_SCREEN_FISH) return false;
         const school = getDirectorSchool();
         const target = getDirectorTarget();
         const visible = school.filter((fish) => fish.x > camera.x - 80 && fish.x < camera.x + W + 80 && fish.y > camera.y - 80 && fish.y < camera.y + H + 80);
-        if ((!allowAboveTarget && !forceType && school.length >= target) || school.length >= target + 18 || fishes.filter((fish) => fish.state === "alive").length >= getFishLimitEnhanced()) return false;
+        if ((!allowAboveTarget && !forceType && school.length >= target) || school.length >= MAX_SCREEN_FISH || getLiveOrdinaryFish().length >= getFishLimitEnhanced()) return false;
 
         const nearHigh = visible.filter((fish) => fish.level > player.level).length;
         const nearSame = visible.filter((fish) => fish.level === player.level).length;
@@ -13400,7 +13712,7 @@
         }
         const dir = x < player.x ? 1 : -1;
         const spawned = createEnhancedEnemy({ ...roll, x, y, dir });
-        if (elapsed < 10) spawned.calmTimer = Math.max(spawned.calmTimer, 10.5 - elapsed);
+        if (elapsed < 2) spawned.calmTimer = Math.max(spawned.calmTimer, 1.8 - elapsed);
         fishes.push(spawned);
         return true;
       }
@@ -13408,9 +13720,11 @@
       function fillEnhancedInitialSchool() {
         fishes = [];
         const target = getDirectorTarget();
-        const preyCount = Math.round(target * 0.72);
-        const perSide = Math.max(1, Math.ceil(target / 2));
-        for (let index = 0; index < target; index += 1) {
+        const starterPreyCount = 9;
+        const ambientCount = Math.max(0, target - starterPreyCount);
+        const preyCount = Math.round(ambientCount * 0.72);
+        const perSide = Math.max(1, Math.ceil(ambientCount / 2));
+        for (let index = 0; index < ambientCount; index += 1) {
           const forced = index < preyCount ? "prey" : "same";
           const roll = rollEnhancedEnemy(forced, 0, 0);
           const fromLeft = index % 2 === 0;
@@ -13419,11 +13733,10 @@
           const laneY = camera.y + 64 + ((sideIndex + 0.5) / perSide) * Math.max(120, H - 128) + rand(-3.5, 3.5);
           const y = clamp(laneY, 84, WORLD_H - 100);
           const spawned = createEnhancedEnemy({ ...roll, x, y, dir: fromLeft ? 1 : -1 });
-          spawned.calmTimer = 10.6;
+          spawned.calmTimer = 0.55;
           fishes.push(spawned);
         }
-        // v3 弱势保底：出生视野中心固定补 9 条可吃绿鱼，优先保证海马/章鱼开局有稳定食物。
-        const starterPreyCount = 9;
+        // v4：出生总鱼数严格 20 = 外围 11 条 + 中心 9 条可吃绿鱼。
         for (let index = 0; index < starterPreyCount; index += 1) {
           const angle = (index / starterPreyCount) * TAU + 0.35;
           const ring = index % 3 === 0 ? 108 : index % 3 === 1 ? 152 : 196;
@@ -13433,7 +13746,7 @@
           const spawned = createEnhancedEnemy({ ...roll, x, y, level:Math.max(1, player.level - 1), type:"prey", dir:Math.cos(angle) < 0 ? 1 : -1 });
           spawned.neutral = false;
           spawned.type = "prey";
-          spawned.calmTimer = 8.5;
+          spawned.calmTimer = 1.0;
           spawned.isStarterPrey = true;
           spawned.speed *= 0.72;
           fishes.push(spawned);
@@ -13444,7 +13757,9 @@
         const sp = getSpecies(speciesId);
         const startX = WORLD_W * 0.5;
         const startY = WORLD_H * 0.077;
-        const spawnProtection = sp.id === "seahorse" ? 60 : 12;
+        // 开局只保留短暂可见新生护盾（1.2 秒），站桩不动的玩家会在 10 秒内被真实围殴击败；
+        // 海马/章鱼另有弱势保底减伤，不依赖长时间无敌。
+        const spawnProtection = 1.2;
         player = {
           species: sp.id,
           x: startX,
@@ -13457,6 +13772,11 @@
           level: 1,
           xp: 0,
           xpNeeded: getXpNeededForLevel(1),
+          xpSources: { devour: 0, tide: 0, boss: 0, quest: 0 },
+          totalXpEarned: 0,
+          pendingBossLevelUp: false,
+          runVictory: false,
+          runCompletedAt: 0,
           breakReady: false,
           hp: 1,
           maxHp: 1,
@@ -13883,7 +14203,7 @@
         const steps = [
           [2600, "新手 1/4 · 绿色可吃，黄色同级，红色危险，蓝色中立；移动靠摇杆或 WASD，自动普攻会持续攻击", 4300],
           [8600, "新手 2/4 · Q 技能点按释放，不是自动施法；受伤时吃绿色低阶鱼回复 20% 生命", 4300],
-          [14800, "新手 3/4 · 经验满后吞噬同级或更高等级鱼突破；升级三选一优先建立攻速、技能或属性流派", 4500],
+          [14800, "新手 3/4 · 经验满自动升级并保留溢出经验；鱼肉近身碰到就吃，升级三选一优先建立攻速、技能或属性流派", 4500],
           [21400, "新手 4/4 · 90 秒鱼潮开启，BOSS 与鱼潮错开 30 秒；先花约 300 金币买首件装备，越线会被守卫高速追击", 4800]
         ];
         for (const [delay, text, duration] of steps) {
@@ -14094,7 +14414,9 @@
         // 正常吞噬仍提供主要经验，保底只负责避免“90秒仍Lv.1、经验0”的卡死。
         const gain = Math.max(0.05, player.xpNeeded * dt / 22);
         player.weakSafetyXp = (player.weakSafetyXp || 0) + gain;
+        const weakBefore = player.xp;
         player.xp = player.breakReady ? player.xpNeeded : Math.min(player.xpNeeded, player.xp + gain);
+        if (!player.breakReady && player.level < MAX_LEVEL) creditXpSource("devour", Math.max(0, player.xp - weakBefore));
         if (!player.breakReady && player.xp >= player.xpNeeded) {
           player.xp = player.xpNeeded;
           player.breakReady = true;
@@ -14387,6 +14709,7 @@
           desiredVy = 0;
           hasInput = false;
         }
+        player.idleSeconds = hasInput ? 0 : (player.idleSeconds || 0) + dt;
         player.momentum = clamp((player.momentum || 0) + (hasInput && !player.charging ? dt * 0.78 : -dt * 1.15), 0, 1);
 
         const response = hasInput ? 9.1 : 6.1;
@@ -14517,27 +14840,51 @@
       }
 
       function getEarlyGraceMultiplier() {
-        if (player && player.species === "pufferfish") return 1;
-        if (elapsed < 90) return 0.004 + 0.026 * Math.pow(clamp(elapsed / 90, 0, 1), 1.35);
-        if (elapsed < 135) return 0.03 + 0.97 * Math.pow(clamp((elapsed - 90) / 45, 0, 1), 2);
+        // v4：普通敌鱼的碰撞与技能从开局起就真实掉血；弱势海马/章鱼改用单独的保底减伤。
         return 1;
+      }
+
+      // 等级差伤害：每高 1 级 ×1.25，高 2 级 ×1.5，高 10 级 = 1 + 0.25×10 = 3.5；
+      // 低等级攻击高等级按倒数衰减（低 1 级约 0.80，低 2 级约 0.67，低 10 级约 0.29）。敌我双向使用同一公式。
+      function getLevelDifferenceDamageMul(attackerLevel, targetLevel) {
+        const diff = (attackerLevel || 1) - (targetLevel || 1);
+        if (diff >= 0) return 1 + diff * 0.25;
+        return 1 / (1 + (-diff) * 0.25);
+      }
+
+      // 普通鱼围殴基准：碰撞与普攻/技能都真实生效，保证同级约 3–5 口见红、站桩约 10 秒被击杀。
+      function getNormalEnemyDamageScale(fish) {
+        if (fish && (fish.isBoss || fish.isZoneGateGuard)) return 1;
+        if (fish && fish.isTide) return 0.62;
+        return 0.32;
+      }
+
+      function getIdleSwarmDamageMul(fish) {
+        if (!player || !fish || fish.isBoss || fish.isZoneGateGuard || isWeakSpeciesOpeningCaster()) return 1;
+        const idle = player.idleSeconds || 0;
+        // 主动走位/施法时普通围殴较温和；原地不动超过半秒后压力快速叠加，站桩约 3–6 秒被围殴致死。
+        return 1 + clamp((idle - 0.5) * 2.8, 0, 24);
       }
 
       // v4 弱势保底：海马/章鱼在开局 90 秒且尚未站稳 Lv.3 前，普通敌鱼伤害大幅收敛。
       // 守卫、BOSS 与越线惩罚不受影响，避免用保底白嫖深层奖励。
       function isWeakSpeciesOpeningCaster() {
-        return Boolean(player && (player.species === "seahorse" || player.species === "octopus") && elapsed < 92);
+        return Boolean(player && (player.species === "seahorse" || player.species === "octopus") && elapsed < 150);
       }
 
       function getWeakSpeciesOpeningDamageMul(attacker = null) {
-        if (!isWeakSpeciesOpeningCaster() || player.level > 3) return 1;
-        if (attacker && (attacker.isZoneGateGuard || attacker.isBoss)) return 1;
-        return 0.16;
+        if (!player || (player.species !== "seahorse" && player.species !== "octopus")) return 1;
+        if (attacker && attacker.isZoneGateGuard) return 1;
+        // 浅滩三地标教学BOSS全程对海马/章鱼温和；150秒保护结束后，其余深层BOSS恢复正常承伤。
+        if (attacker && attacker.isBoss && attacker.bossZoneIndex === 0) return 0.015;
+        if (!isWeakSpeciesOpeningCaster()) return 1;
+        // 开局阶段首个区域BOSS可能被三地标提前唤醒；弱势保底同样覆盖这第一场教学BOSS。
+        return 0.07;
       }
 
       // 河豚的前期容错刻意保持最低：站桩不靠膨胀反伤白嫖，开局 82 秒承受的围殴伤害更高。
       function getPufferOpeningVulnerabilityMul() {
-        return player && player.species === "pufferfish" && elapsed < 82 ? 1.25 : 1;
+        return player && player.species === "pufferfish" && elapsed < 82 ? 1.45 : 1;
       }
 
       // 弱势施法者在开局 90 秒内不会被普通鱼群的击退/拉拽一路挤进守卫区；主动游过警戒线仍会被守卫追击。
@@ -14554,8 +14901,9 @@
         if (attacker === player) attackValue *= 1 + getBuffValue("attack");
         if (attacker === player && player.attackBuffTimer > 0) attackValue *= 1.3;
         let damage = attackValue * relation.mult * rand(0.92, 1.08);
+        damage *= getLevelDifferenceDamageMul(attacker.level || 1, target.level || player.level || 1);
         const countered = isSpeciesCounter(attacker.species, target.species);
-        if (countered) damage *= 1.32;
+        if (countered) damage *= 2;
         if (isSpeciesCounter(target.species, attacker.species)) damage *= 0.8;
         if (getSpecies(attacker.species).swordBonus) damage *= 1.12;
         if (attacker === player && attacker.species === "anglerfish" && !target.aggro && target.hp >= target.maxHp) damage *= 1.18;
@@ -14566,6 +14914,8 @@
         // Enemy bite tuning: keep ordinary fish threatening over several visible exchanges
         // instead of letting one counter shark erase a fresh player in two bites.
         if (target === player && attacker !== player) damage *= 0.6 * getEarlyGraceMultiplier() * getWeakSpeciesOpeningDamageMul(attacker);
+        if (target === player && attacker !== player) damage *= getNormalEnemyDamageScale(attacker);
+        if (target === player && attacker !== player) damage *= getIdleSwarmDamageMul(attacker);
         if (target === player) damage *= Math.max(0.15, 1 - getBuffValue("damageReduction"));
         damage *= getZoneDamageTakenMul(targetY, target.species);
         if (target === player ? isPlayerPufferInflated() : target.puffTimer > 0) damage *= 0.68;
@@ -14961,20 +15311,18 @@
         const nextCombo = comboTimer > 0 ? combo + 1 : 1;
         const multiplier = getComboMultiplier(nextCombo);
         const preySpecies = getSpecies(prey.species || player.species);
-        const baseXp = (6 + prey.size * 0.34 + prey.level * 7.5) * (prey.type === "same" ? 1.1 : prey.type === "huge" ? 1.28 : 1) * (preySpecies.xpMul || 1);
-        const earlyLearner = player.species === "octopus" || player.species === "seahorse";
-        const earlyXpPacing = player.level <= 5
-          ? (earlyLearner ? 0.68 : 0.52)
-          : player.level <= 10 ? 0.64 : player.level <= 25 ? 0.78 : player.level <= 45 ? 0.9 : 1;
-        const catchupMul = earlyLearner && player.level < 4 ? (player.species === "octopus" ? 1.28 : 1.12) : 1;
-        const xpGain = Math.max(1, Math.round(baseXp * player.xpGainMul * catchupMul * getZoneXpMul(player.y, prey.species) * XP_PACING_MULTIPLIER * earlyXpPacing * (1 + (multiplier - 1) * 0.04)));
-        const wasFull = player.level < MAX_LEVEL && player.xp >= player.xpNeeded;
-        const projectedXp = player.level >= MAX_LEVEL
-          ? player.xpNeeded
-          : (wasFull ? player.xpNeeded : Math.min(player.xpNeeded, player.xp + xpGain));
-        const qualifies = prey.level >= player.level;
-        const willLevel = player.level < MAX_LEVEL && projectedXp >= player.xpNeeded && qualifies;
-        return { nextCombo, multiplier, xpGain, wasFull, qualifies, willLevel };
+        // v4 经验曲线：吞噬经验直接按“当前等级所需进度的比例”发放，便于精确控制 20 分钟一局。
+        // 普通同级鱼约 0.22 级进度/条；鱼潮固定砍半为 0.11；低于玩家的猎物给较少经验，但同样可让经验条满后自然升级。
+        const isTideSource = Boolean(prey.isTide);
+        const baseFraction = isTideSource ? 0.11 : prey.type === "prey" ? 0.09 : prey.type === "huge" ? 0.25 : prey.level > player.level || prey.type === "predator" ? 0.24 : 0.22;
+        const sourceKey = isTideSource ? "tide" : "devour";
+        const speciesFactor = clamp(Math.sqrt(player.xpGainMul || 1), 0.85, 1.35);
+        const relativeLevelFactor = Math.pow(clamp((prey.level || 1) / Math.max(1, player.level), 0.06, 1.15), 1.65);
+        const rawGain = player.xpNeeded * baseFraction * speciesFactor * relativeLevelFactor * getZoneXpMul(player.y, prey.species) * XP_PACING_MULTIPLIER * getPacingXpMultiplier() * (1 + (multiplier - 1) * 0.035);
+        const xpGain = Math.max(1, Math.round(Math.min(player.xpNeeded * 0.92, rawGain)));
+        // v5：取消同阶鱼突破限制。任何鱼、鱼肉、鱼潮、BOSS 与任务经验只要让经验条满，就自然升级并保留溢出经验。
+        const willLevel = player.level < MAX_LEVEL && player.xp + xpGain >= player.xpNeeded;
+        return { nextCombo, multiplier, xpGain, wasFull: false, qualifies: true, willLevel, source: sourceKey };
       }
 
       function triggerGluttonMaw(prey) {
@@ -15193,7 +15541,8 @@
         }
         player.mouth = 0.38;
 
-        const healAmount = Math.max(1, Math.round(prey.maxHp * player.devourHealRatio));
+        const healRatio = prey.isBossHealingFish ? Math.max(player.devourHealRatio, 0.35) : player.devourHealRatio;
+        const healAmount = Math.max(1, Math.round(prey.maxHp * healRatio));
         const hpBefore = player.hp;
         player.hp = Math.min(player.maxHp, player.hp + healAmount);
         const actualHeal = Math.max(0, Math.round(player.hp - hpBefore));
@@ -15221,11 +15570,24 @@
         }
         triggerGluttonMaw(prey);
 
-        const wasFull = player.level < MAX_LEVEL && player.xp >= player.xpNeeded;
         const beforeXp = player.xp;
-        player.xp = wasFull ? player.xpNeeded : Math.min(player.xpNeeded, player.xp + projection.xpGain);
-        if (player.level >= MAX_LEVEL) player.xp = player.xpNeeded;
-        player.breakReady = player.level < MAX_LEVEL && player.xp >= player.xpNeeded;
+        const totalXp = beforeXp + projection.xpGain;
+        if (player.level < MAX_LEVEL) creditXpSource(projection.source, projection.xpGain);
+        if (player.level >= MAX_LEVEL) {
+          player.xp = player.xpNeeded;
+        } else if (totalXp >= player.xpNeeded) {
+          const overflowXp = totalXp - player.xpNeeded;
+          player.xp = player.xpNeeded;
+          player.breakReady = false;
+          levelUpEnhancedPlayer();
+          // 升级重置经验条后保留本次吞噬的溢出经验；经验足够时不再要求吞噬同阶鱼。
+          if (player.level < MAX_LEVEL) player.xp = Math.min(overflowXp, Math.max(0, player.xpNeeded - 1));
+          else player.xp = player.xpNeeded;
+          player.breakReady = false;
+        } else {
+          player.xp = totalXp;
+          player.breakReady = false;
+        }
 
         const playerRadius = player.size * VIEW_SCALE;
         floatTexts.push({
@@ -15261,37 +15623,17 @@
           });
         }
 
-        if (player.level < MAX_LEVEL) {
-          if (player.xp >= player.xpNeeded && projection.qualifies) {
-            levelUpEnhancedPlayer();
-            floatTexts.push({
-              x: player.x,
-              y: player.y - player.size * VIEW_SCALE * 2.1,
-              vy: -24,
-              text: "生命回满",
-              color: "#7df2bd",
-              life: 1.15,
-              maxLife: 1.15,
-              size: 18
-            });
-          } else if (player.xp >= player.xpNeeded) {
-            if (!wasFull || beforeXp < player.xpNeeded) {
-              showToast(`经验已满：吞噬 Lv.${player.level} 或更高阶的鱼才能突破`, "level", 2600);
-              audio.breakReady();
-              floatTexts.push({
-                x: player.x,
-                y: player.y - playerRadius * 2.45,
-                vy: -24,
-                text: "待突破",
-                color: "#ffd86b",
-                life: 1.2,
-                maxLife: 1.2,
-                size: 18
-              });
-            } else {
-              showToast(`需要吞噬 Lv.${player.level} 或更高阶的鱼才能突破`, "info", 1900);
-            }
-          }
+        if (beforeXp + projection.xpGain >= (player.level > 1 ? getXpNeededForLevel(player.level - 1) : player.xpNeeded) && player.level > 1 && player.xp < player.xpNeeded) {
+          floatTexts.push({
+            x: player.x,
+            y: player.y - player.size * VIEW_SCALE * 2.1 - 52,
+            vy: -24,
+            text: player.level >= MAX_LEVEL ? "满级 · 生命回满" : `自然升级 · 生命回满 · 保留溢出经验 ${Math.round(player.xp)}`,
+            color: "#7df2bd",
+            life: 1.15,
+            maxLife: 1.15,
+            size: 18
+          });
         }
 
         animateScore();
@@ -15637,7 +15979,8 @@
               let pursuitBoost = 1.48;
               if (guardDynamic) pursuitBoost = 1;
               else if (fish.isBoss) pursuitBoost = 2.45;
-              else if (fish.isTide || fish.isBossMinion) pursuitBoost = 2.42;
+              else if (fish.isBossMinion) pursuitBoost = 2.42;
+              else if (fish.isTide) pursuitBoost = 1.45;
               else if (enemyCountersPlayer) pursuitBoost = 2.12;
               else if (relation > 0 && fish.type !== "prey") pursuitBoost = 1.82;
               const guardDynamicPower = guardDynamic
@@ -15990,6 +16333,7 @@
       function resolveEnemyCollisionDamage(fish) {
         if (!fish || !player || state !== "playing" || fish.state !== "alive" || fish.dead) return 0;
         if (fish.isCapturedTentacle || fish.isBossWallTentacle || fish.isBossDecoyClone) return 0;
+        if (fish.isZoneGateGuard && !fish.gatePursuit) return 0;
         if (fish.neutral || fish.stunTimer > 0 || fish.calmTimer > 0 || player.devour) return 0;
         if ((fish.contactTimer || 0) > 0) return 0;
         const fishRadius = fish.size * VIEW_SCALE * (fish.renderScale ?? 1);
@@ -16044,9 +16388,10 @@
         player.hitImmunity = 0.17;
         const relation = getBiteRelation(fish, player);
         let damage = Math.max(1, baseAmount) * relation.mult * rand(0.92, 1.06);
+        damage *= getLevelDifferenceDamageMul(fish.level || 1, player.level || 1);
         const countered = isSpeciesCounter(fish.species, player.species);
         const resistedByCounter = isSpeciesCounter(player.species, fish.species);
-        if (countered) damage *= 1.32;
+        if (countered) damage *= 2;
         if (resistedByCounter) damage *= 0.8;
         const incomingElement = options.element;
         const playerElement = SPECIES_ELEMENT[player.species];
@@ -16060,6 +16405,8 @@
         if (elementalCountered) damage *= 1.25;
         const guardAttacker = Boolean(fish.isZoneGateGuard);
         damage *= 0.72 * (guardAttacker ? 1 : getEarlyGraceMultiplier()) * getWeakSpeciesOpeningDamageMul(fish);
+        damage *= getNormalEnemyDamageScale(fish);
+        damage *= getIdleSwarmDamageMul(fish);
         damage *= player.damageTakenMul || 1;
         damage *= Math.max(0.15, 1 - getBuffValue("damageReduction"));
         damage *= getZoneDamageTakenMul(player.y, player.species);
@@ -16067,6 +16414,10 @@
         damage *= getPufferOpeningVulnerabilityMul();
         if (options.guard || guardAttacker) damage *= 0.92;
         if (fish.isZoneGateGuard && (player.guardBiteMarkTimer || 0) > 0) damage *= 1.12;
+        // 普通敌鱼主动技能命中至少扣除 15% 最大生命；被克制时该基准同步翻倍为 30%，守卫/BOSS 走独立强度。
+        if (options.skill && !guardAttacker && !fish.isBoss && !fish.isBossMinion && getWeakSpeciesOpeningDamageMul(fish) >= 1) {
+          damage = Math.max(damage, player.maxHp * (countered ? 0.3 : 0.15));
+        }
         const fractionalGrace = player.species !== "pufferfish" && !guardAttacker && getEarlyGraceMultiplier() < 0.95;
         const amount = fractionalGrace ? Math.max(0.02, damage) : Math.max(1, Math.round(damage));
         applyDamageToPlayer(amount);
@@ -16328,9 +16679,10 @@
             }
           }
           if (fish.neutral && !fish.aggro && fish.hp >= fish.maxHp - 0.5) continue;
+          if (fish.isZoneGateGuard && !fish.gatePursuit) continue;
           if (distance - fishRadius <= attackRange && distance < nearestDistance) {
             if (player.breakReady) {
-              const qualifies = fish.level >= player.level;
+              const qualifies = fish.level >= Math.min(player.level, ZONES[getCurrentZoneIndex(player.y)]?.recommended?.[1] || MAX_LEVEL);
               if ((qualifies && (!nearestQualified || distance < nearestDistance)) || (!nearestQualified && distance < nearestDistance)) {
                 nearest = fish;
                 nearestDistance = distance;
@@ -17435,11 +17787,10 @@
         const maxed = player.level >= MAX_LEVEL;
         const progress = maxed ? 1 : clamp(player.xp / Math.max(1, player.xpNeeded), 0, 1);
         const hpProgress = clamp(player.hp / Math.max(1, player.maxHp), 0, 1);
-        const levelLabel = player.breakReady ? `Lv.${player.level} ${formName} · 待突破` : `Lv.${player.level} ${formName}`;
+        const levelLabel = `Lv.${player.level} ${formName}`;
         let xpLabel;
         if (maxed) xpLabel = "已达满级";
-        else if (player.breakReady) xpLabel = `待突破 · 需吞 Lv.${player.level}+`;
-        else xpLabel = `经验 ${Math.floor(player.xp)} / ${player.xpNeeded}`;
+        else xpLabel = `经验 ${Math.floor(player.xp)} / ${player.xpNeeded} · 满自动升级`;
 
         if (force || dom.score.textContent !== score.toLocaleString("zh-CN")) {
           dom.score.textContent = score.toLocaleString("zh-CN");
@@ -17671,8 +18022,9 @@
         let finalAmount = Math.max(1, Math.round(amount));
         const marks = [];
         const abilityElement = ability.element && !options.elementFx ? ability.element : null;
+        if (player) finalAmount = Math.max(1, Math.round(finalAmount * getLevelDifferenceDamageMul(player.level || 1, fish.level || 1)));
         if (player && options.applyCounter !== false && isSpeciesCounter(player.species, fish.species)) {
-          finalAmount = Math.round(finalAmount * 1.32);
+          finalAmount = Math.round(finalAmount * 2);
           marks.push("克制");
         } else if (player && options.applyCounter !== false && isSpeciesCounter(fish.species, player.species)) {
           finalAmount = Math.round(finalAmount * 0.8);
@@ -17838,11 +18190,10 @@
             defeatBoss(fish);
           } else {
             const sharedSummonKill = Boolean(options.summonKill || (options.fromGear && /小海马|小水母|精英骑士|潮弹|潮枪/.test(ability.name || "")));
-            const meleeSkill = ["executeBite", "multiBite", "multiDash", "charge", "dash", "tether"].includes(ability.type);
-            // 远程普攻（海马/小丑鱼/狮子鱼/电鳗/水母/鮟鱇等）击杀只掉鱼肉，绝不走直接吞噬奖励；
-            // 仅近战碰撞/撕咬类击杀直接入账。鱼肉必须等鱼嘴靠近后由 updateMeatDrops 拾取。
-            const rangedBasicKill = Boolean(ability.isBasic && ability.rangedBasic);
-            const meleeKill = !rangedBasicKill && Boolean(ability.melee || options.melee || sharedSummonKill || meleeSkill);
+            // v4：只有近战普攻/近身碰撞击杀直接吞噬；远程普攻与一切主动技能击杀都掉鱼肉，必须用嘴碰到才吃。
+            // 召唤物击杀属于军团机制，继续直接与主人共享经验（不掉鱼肉）。
+            const meleeContactKill = Boolean(ability.isBasic && ability.melee);
+            const meleeKill = sharedSummonKill || meleeContactKill;
             if (meleeKill) grantDirectPreyReward(fish);
             else spawnFishMeat(fish);
           }
@@ -17882,6 +18233,7 @@
         return fishes
           .filter((fish) => {
             if (!fish || fish.state !== "alive" || fish.dead) return false;
+            if (fish.isZoneGateGuard && !fish.gatePursuit) return false;
             const dx = fish.x - player.x;
             const dy = fish.y - player.y;
             const distance = Math.hypot(dx, dy) || 1;
@@ -20006,6 +20358,7 @@
         }
         if ((player.cooldowns[slot] || 0) > 0.05 || (player.globalCooldown || 0) > 0.05) return;
         const ability = entry.ability;
+        player.idleSeconds = 0;
         if (ability.type === "charge") {
           player.charging = {
             slot,
@@ -21227,6 +21580,51 @@
         }
       }
 
+      function formatRunClock(seconds) {
+        const total = Math.max(0, Math.floor(seconds || 0));
+        return `${String(Math.floor(total / 60)).padStart(2, "0")}:${String(total % 60).padStart(2, "0")}`;
+      }
+
+      function showVictoryResult() {
+        if (!player) return;
+        state = "over";
+        player.runVictory = true;
+        player.runCompletedAt = player.runCompletedAt || elapsed;
+        hideBossTideBanners();
+        document.body.classList.remove("in-game", "is-playing", "boss-active", "tide-active", "boss-countdown", "tide-countdown");
+        dom.pauseBtn.disabled = true;
+        clearToast();
+        const isNewRecord = score > bestScore;
+        if (isNewRecord) {
+          bestScore = score;
+          saveBestScore(bestScore);
+        }
+        const sp = getSpecies(player.species);
+        const formName = getPlayerFormName();
+        const shares = getXpSourceShares();
+        const shareText = `吞噬${Math.round(shares.devour * 100)}% / 鱼潮${Math.round(shares.tide * 100)}% / BOSS ${Math.round(shares.boss * 100)}% / 任务${Math.round(shares.quest * 100)}%`;
+        dom.resultBadge.textContent = "通关 · 深海王者";
+        dom.resultBadge.classList.add("new-record");
+        dom.resultScore.textContent = score.toLocaleString("zh-CN");
+        dom.resultBest.textContent = bestScore.toLocaleString("zh-CN");
+        dom.resultEaten.textContent = `${eaten} 条`;
+        dom.resultLevel.textContent = `${formName} · Lv.${player.level}`;
+        dom.resultTitle.textContent = "终焉深渊已伏诛 · 通关成功";
+        if (dom.resultCause) {
+          dom.resultCause.textContent = `通关用时 ${formatRunClock(player.runCompletedAt)} · 最终BOSS经验 +${player.finalBossXp || 99999} · 经验占比：${shareText}`;
+        }
+        if (dom.playAgainBtn) dom.playAgainBtn.innerHTML = `用 ${sp.name} 再来一局 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 8.5V4m0 0h-4.5M19 4l-3.1 3.1a7 7 0 1 0 1.8 7.4"/></svg>`;
+        dom.bestPill.hidden = bestScore <= 0;
+        dom.bestPillValue.textContent = bestScore.toLocaleString("zh-CN");
+        particles = [];
+        floatTexts = [];
+        player.devour = null;
+        populateEnhancedAmbientFish();
+        showOverlay(dom.resultOverlay);
+        updateComboUi();
+        audio.levelUp();
+      }
+
       function showEnhancedResult() {
         state = "over";
         hideBossTideBanners();
@@ -21599,6 +21997,7 @@
             pearl: "rgba(137, 248, 220, 0.55)", frenzy: "rgba(255, 128, 64, 0.58)", chest: "rgba(255, 216, 94, 0.58)",
             kelp_spore: "rgba(164, 240, 119, 0.62)", glow_wisp: "rgba(111, 224, 255, 0.64)", obsidian_shard: "rgba(255, 141, 75, 0.64)",
             frozen_fossil: "rgba(173, 238, 255, 0.64)", rune_pillar: item.lit ? "rgba(213, 170, 255, 0.68)" : "rgba(106, 65, 154, 0.34)",
+            boss_beacon: item.lit ? "rgba(255, 224, 125, 0.72)" : "rgba(112, 196, 224, 0.42)",
             abyss_relic: "rgba(255, 209, 105, 0.68)", heal_spring: "rgba(118, 246, 221, 0.62)", golden_fish: "rgba(255, 225, 112, 0.7)"
           };
           const glowColor = glowColors[item.type] || "rgba(255, 216, 94, 0.58)";
@@ -21705,6 +22104,27 @@
             ctx.strokeStyle = isFire ? "#ffd16f" : "#6ebee5"; ctx.lineWidth = 3;
             ctx.beginPath(); ctx.moveTo(-5, -12); ctx.lineTo(7, 0); ctx.lineTo(-3, 13); ctx.stroke();
             drawWorldItemLabel(isFire ? "黑曜石碎片 · 目标" : "封冻化石 · 目标", isFire ? "#ffc18b" : "#d5f7ff", -36);
+          } else if (item.type === "boss_beacon") {
+            // 区域地标：点亮前是暗色石座，点亮后升起持久金色光柱与三格进度环。
+            if (item.lit) {
+              const beam = ctx.createLinearGradient(0, 20, 0, -190);
+              beam.addColorStop(0, "rgba(255, 218, 108, 0.62)");
+              beam.addColorStop(1, "rgba(255, 244, 186, 0)");
+              ctx.globalAlpha = 0.55 + pulse * 0.25;
+              ctx.fillStyle = beam;
+              ctx.fillRect(-12, -190, 24, 210);
+              ctx.globalAlpha = 1;
+            }
+            ctx.fillStyle = item.lit ? "#74501d" : "#253b4a";
+            ctx.strokeStyle = item.lit ? "#ffe38b" : "rgba(136, 197, 217, 0.62)";
+            ctx.lineWidth = 3.5;
+            roundRectPath(ctx, -23, -24, 46, 58, 9); ctx.fill(); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(-18, -24); ctx.lineTo(0, -52); ctx.lineTo(18, -24); ctx.closePath(); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = item.lit ? "#fff2a8" : "#6da5bd";
+            ctx.shadowColor = item.lit ? "#ffd76a" : "transparent"; ctx.shadowBlur = item.lit ? 20 : 0;
+            ctx.beginPath(); ctx.arc(0, -3, 9 + pulse * 2.5, 0, TAU); ctx.fill();
+            ctx.shadowBlur = 0;
+            drawWorldItemLabel(item.lit ? `${item.beaconName || "区域地标"} · 已点亮` : `${item.beaconName || "区域地标"} · 靠近点亮`, item.lit ? "#ffe9a4" : "#a9d8e9", -64);
           } else if (item.type === "rune_pillar") {
             ctx.fillStyle = item.lit ? "#4e2d78" : "#282037"; ctx.strokeStyle = item.lit ? "#ffe18b" : "rgba(166, 132, 199, 0.55)"; ctx.lineWidth = 4;
             roundRectPath(ctx, -30, -88, 60, 122, 10); ctx.fill(); ctx.stroke();
@@ -22397,11 +22817,11 @@
           ctx.fillStyle = player.breakReady ? "#ffd86b" : "#effcff";
           ctx.fillText(label, fish.x, y - 3);
         } else {
-          const showEnemyLabel = fish.id === focusedThreatLabelId || fish.isBoss || fish.isZoneGateGuard || fish.isTide || fish.isMilestoneBounty;
+          const showEnemyLabel = fish.id === focusedThreatLabelId || fish.isBoss || fish.isZoneGateGuard || fish.isTide || fish.isMilestoneBounty || fish.isBossHealingFish;
           const enemyCountersPlayer = !fish.neutral && isSpeciesCounter(fish.species, player.species);
           const playerCountersEnemy = !fish.neutral && isSpeciesCounter(player.species, fish.species);
           if (showEnemyLabel) {
-          const coreLabel = fish.isBoss ? "BOSS" : fish.isZoneGateGuard ? "守门" : fish.isGuardian ? "守卫" : fish.neutral ? "中立" : enemyCountersPlayer ? "克" : playerCountersEnemy ? "被克" : "";
+          const coreLabel = fish.isBossHealingFish ? "回血" : fish.isBoss ? "BOSS" : fish.isZoneGateGuard ? "守门" : fish.isGuardian ? "守卫" : fish.neutral ? "中立" : enemyCountersPlayer ? "克" : playerCountersEnemy ? "被克" : "";
           const badgeText = `${coreLabel ? `${coreLabel} · ` : ""}Lv.${fish.level}`;
           ctx.font = '900 11px "Microsoft YaHei UI", "PingFang SC", sans-serif';
           const badgeWidth = Array.from(badgeText).reduce((sum, char) => sum + (char.charCodeAt(0) > 255 ? 10.8 : 6.6), 0) + 16;
@@ -24565,8 +24985,8 @@
             if (item.type === "chest") {
               ctx.fillStyle = "#ffd66b"; ctx.fillRect(ix - 2.2, iy - 2.2, 4.4, 4.4);
               ctx.strokeStyle = "rgba(66, 37, 8, 0.8)"; ctx.lineWidth = 0.8; ctx.strokeRect(ix - 2.2, iy - 2.2, 4.4, 4.4);
-            } else if (item.objective && !item.collected && (item.type !== "rune_pillar" || !item.lit)) {
-              ctx.fillStyle = "#6ce7ff";
+            } else if (item.objective && !item.collected && !item.lit) {
+              ctx.fillStyle = item.type === "boss_beacon" ? "#ffe071" : "#6ce7ff";
               ctx.beginPath(); ctx.arc(ix, iy, 2.3, 0, TAU); ctx.fill();
             } else if (item.type === "heal_spring" || item.type === "golden_fish") {
               ctx.fillStyle = item.type === "heal_spring" ? "#76f1cf" : "#ffe071";
@@ -24782,6 +25202,17 @@
             target = fishes.find((fish) => fish.id === record?.guardId && fish.state === "alive") || null;
             color = "#ffba64";
             label = `下一入口 · Lv.${ZONE_GATE_GUARD_CONFIGS[lockedZone].level}`;
+          }
+        }
+        if (!target && zoneIndex < 6 && !regionState.bossTrials?.[zoneIndex]?.defeated) {
+          const trial = regionState.bossTrials[zoneIndex];
+          const beacon = worldItems
+            .filter((item) => item.zone === zoneIndex && item.type === "boss_beacon" && item.active && !item.lit)
+            .sort((a, b) => Math.hypot(a.x - player.x, a.y - player.y) - Math.hypot(b.x - player.x, b.y - player.y))[0];
+          if (beacon) {
+            target = beacon;
+            color = "#ffe071";
+            label = `区域地标 ${trial.lit}/3 · ${beacon.beaconName}`;
           }
         }
         if (!target && progress && !progress.done) {
