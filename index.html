@@ -1688,11 +1688,11 @@
 
     .ability-slot-name {
       display: block;
-      margin-top: 4px;
+      margin-top: 3px;
       padding: 0 3px;
       color: #d8edf7;
-      font-size: 8px;
-      line-height: 1.15;
+      font-size: 9.5px;
+      line-height: 1.12;
       font-weight: 800;
       white-space: nowrap;
       overflow: hidden;
@@ -1704,7 +1704,7 @@
       margin-top: 2px;
       color: #7eacc0;
       font-family: var(--mono);
-      font-size: 7px;
+      font-size: 8px;
       font-weight: 800;
     }
 
@@ -3710,11 +3710,15 @@
 
     body.mobile-controls .ability-bar {
       position: fixed;
-      inset: 0;
+      left: 0;
+      right: 0;
+      top: 0;
+      bottom: 0;
       z-index: 22;
       display: block;
-      width: auto;
-      height: auto;
+      width: 100vw;
+      max-width: none;
+      height: 100vh;
       padding: 0;
       border: 0;
       border-radius: 0;
@@ -3722,7 +3726,9 @@
       box-shadow: none;
       backdrop-filter: none;
       -webkit-backdrop-filter: none;
-      transform: none;
+      /* 覆盖桌面端 .ability-bar 的 translate(-50%)，否则竖屏右侧按钮会被整体偏移到左半屏。 */
+      transform: none !important;
+      transition: none;
       pointer-events: none;
       gap: 0;
     }
@@ -3991,6 +3997,19 @@
     body.mobile-controls.ability-column-collapsed .ability-slot {
       opacity: 0 !important;
       pointer-events: none !important;
+    }
+
+    body.mobile-controls.orientation-portrait .ability-slot-name {
+      font-size: 8px;
+      padding: 0 2px;
+    }
+
+    body.mobile-controls.orientation-portrait .ability-slot small {
+      font-size: 6.5px;
+    }
+
+    body.mobile-controls.orientation-portrait .mobile-joystick {
+      --joy-size: 86px;
     }
 
     .rotation-hint {
@@ -5213,7 +5232,7 @@
           }
         } else if (species === "eel") {
           if (branch === "A") {
-            if (slot === "Q") ability.targets = Math.max(ability.targets || 5, 6);
+            if (slot === "Q") ability.targets = 5;
           } else if (branch === "B") {
             if (slot !== "E") ability.element = "dark";
             if (slot === "E") {
@@ -5696,6 +5715,8 @@
       let toastTimer = 0;
       let toastPriority = 0;
       let toastExpiresAt = 0;
+      let toastQueue = [];
+      let toastActiveEntry = null;
 
       let score = 0;
       let bestScore = loadBestScore();
@@ -5710,6 +5731,7 @@
       let fishes = [];
       let particles = [];
       let floatTexts = [];
+      let focusedThreatLabelId = null;
       let meatDrops = [];
       let bossHazards = [];
       let bossGrabState = null;
@@ -5743,7 +5765,7 @@
       const camera = { x: 0, y: 0, zoom: 1, targetZoom: 1 };
       const ZONES = [
         {
-          id: "coral", name: "珊瑚浅滩", en: "CORAL SHOALS", start: 0, end: 0.15, recommended: [1, 10], danger: 0.07,
+          id: "coral", name: "珊瑚浅滩", en: "CORAL SHOALS", start: 0, end: 0.15, recommended: [1, 5], danger: 0.07,
           atmosphere: "阳光穿过珊瑚拱门，温和洋流托起新生鱼群。",
           palette: { top: "#0c88ad", mid: "#08688d", bottom: "#064468", glow: "#c5f8ff", accent: "#ffad78", fog: "#0b6687" },
           particle: { kind: "bubble", color: "#e5fdff", glow: "#7ce9ff" },
@@ -5761,7 +5783,7 @@
           ]
         },
         {
-          id: "kelp", name: "海藻森林", en: "KELP FOREST", start: 0.15, end: 0.29, recommended: [8, 20], danger: 0.11,
+          id: "kelp", name: "海藻森林", en: "KELP FOREST", start: 0.15, end: 0.29, recommended: [8, 12], danger: 0.11,
           atmosphere: "百米墨绿海藻遮蔽光线，叶影间传来伏击者的摆动。",
           palette: { top: "#0d6754", mid: "#084c42", bottom: "#052f32", glow: "#9be39a", accent: "#e5d96c", fog: "#07463d" },
           particle: { kind: "spore", color: "#d9ed91", glow: "#72e6a4" },
@@ -5779,7 +5801,7 @@
           ]
         },
         {
-          id: "ruins", name: "沉船遗迹", en: "SUNKEN RUINS", start: 0.29, end: 0.44, recommended: [18, 35], danger: 0.15,
+          id: "ruins", name: "沉船遗迹", en: "SUNKEN RUINS", start: 0.29, end: 0.44, recommended: [15, 22], danger: 0.15,
           atmosphere: "昏黄海尘落在断裂桅杆上，宝箱的金光也照醒了沉睡的鲨群。",
           palette: { top: "#7b7044", mid: "#4e4b32", bottom: "#222d38", glow: "#ffe198", accent: "#e6a355", fog: "#4c4936" },
           particle: { kind: "dust", color: "#e8d49d", glow: "#d7b571" },
@@ -5797,7 +5819,7 @@
           ]
         },
         {
-          id: "trench", name: "幽蓝海沟", en: "ABYSSAL TRENCH", start: 0.44, end: 0.6, recommended: [30, 50], danger: 0.18,
+          id: "trench", name: "幽蓝海沟", en: "ABYSSAL TRENCH", start: 0.44, end: 0.6, recommended: [25, 35], danger: 0.18,
           atmosphere: "光线沉入近黑的深蓝，只有发光水母和一双双靠近的眼睛。",
           palette: { top: "#072b53", mid: "#041b3b", bottom: "#010a20", glow: "#78cfff", accent: "#b48cff", fog: "#020e27" },
           particle: { kind: "plankton", color: "#79e7ff", glow: "#6b8dff" },
@@ -5815,7 +5837,7 @@
           ]
         },
         {
-          id: "volcano", name: "海底火山", en: "EMBER VOLCANO", start: 0.6, end: 0.74, recommended: [45, 65], danger: 0.2,
+          id: "volcano", name: "海底火山", en: "EMBER VOLCANO", start: 0.6, end: 0.74, recommended: [40, 55], danger: 0.2,
           atmosphere: "黑红岩壁裂开金橙岩浆，热泉喷发前海底先泛起一串红泡。",
           palette: { top: "#3b191f", mid: "#261820", bottom: "#100f19", glow: "#ff8f52", accent: "#ffd05b", fog: "#25141b" },
           particle: { kind: "ash", color: "#ffb06b", glow: "#ff573d" },
@@ -5833,7 +5855,7 @@
           ]
         },
         {
-          id: "ice", name: "极寒冰海", en: "FROZEN SEA", start: 0.74, end: 0.87, recommended: [60, 80], danger: 0.19,
+          id: "ice", name: "极寒冰海", en: "FROZEN SEA", start: 0.74, end: 0.87, recommended: [60, 75], danger: 0.19,
           atmosphere: "冰山水下倒影泛着蓝白光，冰晶缓缓下沉，暖流成为最珍贵的方向。",
           palette: { top: "#2675a2", mid: "#164e7d", bottom: "#0a2857", glow: "#e0f8ff", accent: "#83ddff", fog: "#1a6087" },
           particle: { kind: "ice", color: "#e6fbff", glow: "#85dcff" },
@@ -5907,12 +5929,13 @@
       };
 
       const ZONE_GATE_GUARD_CONFIGS = {
-        1: { speciesId: "swordfish", variant: "kelp_ambusher", name: "藻林守门梭鱼", level: 8, accent: "#b7ee88" },
-        2: { speciesId: "octopus", variant: "ruin_guardian", name: "遗迹守门章鱼", level: 18, accent: "#ffd18a" },
-        3: { speciesId: "octopus", variant: "giant_squid", name: "海沟守门巨鱿", level: 30, accent: "#7bd8ff" },
-        4: { speciesId: "shark", variant: "lava_shark", name: "火山守门熔鲨", level: 45, accent: "#ff955b" },
-        5: { speciesId: "swordfish", variant: "narwhal", name: "冰海守门独角鲸", level: 60, accent: "#a8ecff" },
-        6: { speciesId: "octopus", variant: "abyss_weaver", name: "王座守门巨章", level: 80, accent: "#cf9eff" }
+        // 守卫等级统一 = 该区域推荐等级上限 + 5，且按区域顺序只逐层开放。
+        1: { speciesId: "swordfish", variant: "kelp_ambusher", name: "藻林守门梭鱼", level: 17, accent: "#b7ee88" },
+        2: { speciesId: "octopus", variant: "ruin_guardian", name: "遗迹守门章鱼", level: 27, accent: "#ffd18a" },
+        3: { speciesId: "octopus", variant: "giant_squid", name: "海沟守门巨鱿", level: 40, accent: "#7bd8ff" },
+        4: { speciesId: "shark", variant: "lava_shark", name: "火山守门熔鲨", level: 60, accent: "#ff955b" },
+        5: { speciesId: "swordfish", variant: "narwhal", name: "冰海守门独角鲸", level: 80, accent: "#a8ecff" },
+        6: { speciesId: "octopus", variant: "abyss_weaver", name: "王座守门巨章", level: 105, accent: "#cf9eff" }
       };
 
       const MILESTONES = [
@@ -7095,7 +7118,7 @@
           F: { name:"全屏直线斩", type:"ray", icon:"斩", color:"#d8fbff", cooldown:50, range:1050, width:210, damage:152, slow:0, stun:0, element:"ice", description:"全屏直线剑斩，覆盖整个战场。" }
         },
         eel: {
-          Q: { name:"电弧跳跃", type:"chain", icon:"电", color:"#ffe45c", cooldown:7, range:505, targets:5, targetGrowth:0, chainRange:195, damage:40, stun:.45, element:"lightning", description:"雷：电弧最多跳跃5个目标并麻痹敌鱼。" },
+          Q: { name:"电弧跳跃", type:"chain", icon:"电", color:"#ffe45c", cooldown:7, range:505, targets:5, targetGrowth:0, earlyTargetCap:5, chainRange:195, damage:40, stun:.45, element:"lightning", description:"雷：电弧最多跳跃5个目标并麻痹敌鱼。" },
           E: [
             { name:"雷暴电场", type:"aura", icon:"雷", color:"#ffe45c", cooldown:11, radius:260, duration:4, tickInterval:.45, damage:28, mode:"electric", stun:.35, slow:.35, element:"lightning", description:"雷：展开半径260雷场4秒，持续电击麻痹。" },
             { name:"暗流潜袭", type:"blink", icon:"暗", color:"#7f7dff", cooldown:11, range:390, damage:84, stun:.6, slow:1.2, lifestealPct:.25, element:"dark", description:"暗：潜袭目标背后并吸血处决，造成暗影伤害。" }
@@ -7334,14 +7357,13 @@
         element.classList.add("hidden");
       }
 
-      function showToast(text, tone = "info", duration = 2200, priority = 0) {
-        const now = performance.now();
-        if (now < toastExpiresAt && priority < toastPriority) return;
-        toastPriority = priority;
-        toastExpiresAt = now + duration;
+      function presentToastEntry(entry) {
+        toastActiveEntry = entry;
+        toastPriority = entry.priority;
+        toastExpiresAt = performance.now() + entry.duration;
         window.clearTimeout(toastTimer);
-        dom.toast.textContent = text;
-        dom.toast.dataset.tone = tone;
+        dom.toast.textContent = entry.text;
+        dom.toast.dataset.tone = entry.tone;
         dom.toast.classList.remove("show");
         void dom.toast.offsetWidth;
         dom.toast.classList.add("show");
@@ -7349,7 +7371,29 @@
           dom.toast.classList.remove("show");
           toastPriority = 0;
           toastExpiresAt = 0;
-        }, duration);
+          toastActiveEntry = null;
+          const next = toastQueue.shift();
+          if (next && state !== "menu" && state !== "over") {
+            toastTimer = window.setTimeout(() => {
+              if (!toastActiveEntry) presentToastEntry(next);
+            }, 180);
+          }
+        }, entry.duration);
+      }
+
+      function showToast(text, tone = "info", duration = 2200, priority = 0) {
+        const entry = { text, tone, duration, priority };
+        if (!toastActiveEntry) {
+          presentToastEntry(entry);
+          return;
+        }
+        if (priority > toastActiveEntry.priority) {
+          presentToastEntry(entry);
+          return;
+        }
+        if (toastQueue.some((queued) => queued.text === text)) return;
+        toastQueue.push(entry);
+        if (toastQueue.length > 10) toastQueue.shift();
       }
 
       function clearToast() {
@@ -7357,6 +7401,8 @@
         dom.toast.classList.remove("show");
         toastPriority = 0;
         toastExpiresAt = 0;
+        toastActiveEntry = null;
+        toastQueue = [];
       }
 
       function getLevel(size) {
@@ -8478,9 +8524,9 @@
           } else if (edible) {
             haloColor = "rgba(86, 244, 185, 0.34)";
             glowColor = "rgba(80, 240, 180, 0.75)";
-          } else if (item.type === "chest") {
-            haloColor = "rgba(255, 92, 110, 0.4)";
-            glowColor = "rgba(255, 82, 103, 0.82)";
+          } else {
+            haloColor = "rgba(255, 92, 110, 0.34)";
+            glowColor = "rgba(255, 82, 103, 0.76)";
           }
 
           ctx.save();
@@ -8858,20 +8904,33 @@
           })
           .slice()
           .sort((a, b) => (b.size || 16) - (a.size || 16) || a.y - b.y)
-          .slice(0, 64);
+          .slice(0, 48);
         const merged = [];
         for (const item of rawOrdered) {
-          const twin = merged.find((entry) => entry.text === item.text && Math.hypot(entry.x - item.x, entry.y - item.y) < 132 && Math.abs(entry.life - item.life) < 0.52);
+          const text = String(item.text || "");
+          const damageMatch = text.match(/^[-−](\d+)(.*)$/);
+          const damageValue = damageMatch ? Number(damageMatch[1]) : 0;
+          // 非伤害飘字不带伤害后缀，避免被附近的伤害飘字误合并。
+          const damageSuffix = damageMatch ? damageMatch[2] : null;
+          const twin = merged.find((entry) => {
+            if (Math.hypot(entry.x - item.x, entry.y - item.y) >= 132 || Math.abs(entry.life - item.life) >= 0.52) return false;
+            if (entry.text === text) return true;
+            return damageMatch && entry._damageSuffix === damageSuffix;
+          });
           if (twin) {
             twin.count += 1;
             twin.life = Math.max(twin.life, item.life);
             twin.maxLife = Math.max(twin.maxLife, item.maxLife);
             twin.y = Math.min(twin.y, item.y);
+            if (damageMatch && twin._damageSuffix === damageSuffix) {
+              twin._damageTotal += damageValue;
+              twin.text = `-${twin._damageTotal}${damageSuffix}`;
+            }
           } else {
-            merged.push({ ...item, count: 1 });
+            merged.push({ ...item, count: 1, _damageTotal: damageValue, _damageSuffix: damageSuffix });
           }
         }
-        const ordered = merged.slice(0, 20);
+        const ordered = merged.slice(0, 12);
         const placed = [];
         for (const item of ordered) {
           const fontSize = item.size || 16;
@@ -10170,36 +10229,36 @@
       function enforceRegionGate(entity, radius = 22) {
         if (!player || entity !== player) return;
         if (!regionState.zoneGuards) return;
-        for (let zoneIndex = 1; zoneIndex < ZONES.length; zoneIndex += 1) {
-          const record = regionState.zoneGuards[zoneIndex];
-          if (!record || record.unlocked) continue;
-          const gateY = WORLD_H * ZONES[zoneIndex].start;
-          if (entity.y <= gateY - 2) continue;
-          const guard = record.guardId ? fishes.find((fish) => fish.id === record.guardId && fish.state === "alive" && !fish.dead) : null;
-          if (!guard) continue;
-          // No invisible wall: crossing this zone's alert line lets the player pass,
-          // but its guard immediately locks on and pursues at high speed until
-          // defeated, the player retreats above the line, or the leash breaks.
-          const wasPursuing = Boolean(guard.gatePursuit);
-          guard.gatePursuit = true;
-          guard.aggro = true;
-          guard.isHunting = true;
-          guard.isFleeing = false;
-          guard.returningHome = false;
-          guard.calmTimer = 0;
-          if (!wasPursuing) {
-            guard.stunTimer = 0;
-            guard.slowTimer = 0;
-            guard.nextEnemySkillAt = Math.min(guard.nextEnemySkillAt || elapsed, elapsed + 0.8);
-          }
-          if (!record.announced) {
-            record.announced = true;
-            record.engaged = true;
-            const guardName = getZoneGateGuardName(zoneIndex, guard);
-            showToast(`⚠ 已越过警戒线 · ${guardName} Lv.${ZONE_GATE_GUARD_CONFIGS[zoneIndex].level}高速追击！退回线上方可脱战`, "cliff", 3600, 6);
-            audio.bossCast();
-            shake = Math.max(shake, 5.5);
-          }
+        // 区域顺序固定：只允许当前最靠前的未解锁区域守卫响应越线。
+        // 这样 Lv.2 前期只会遇到第一片海域的 Lv.17 守卫，不会被远端 Lv.105 守门者跨图追杀。
+        const zoneIndex = getFrontierLockedZone();
+        if (!zoneIndex) return;
+        const record = regionState.zoneGuards[zoneIndex];
+        if (!record || record.unlocked) return;
+        const gateY = WORLD_H * ZONES[zoneIndex].start;
+        if (entity.y <= gateY - 2) return;
+        const guard = record.guardId ? fishes.find((fish) => fish.id === record.guardId && fish.state === "alive" && !fish.dead) : null;
+        if (!guard) return;
+        // 无空气墙、无击退、无警戒光圈：越线后守卫以玩家当前移速 ×1.15 动态贴身追击。
+        const wasPursuing = Boolean(guard.gatePursuit);
+        guard.gatePursuit = true;
+        guard.aggro = true;
+        guard.isHunting = true;
+        guard.isFleeing = false;
+        guard.returningHome = false;
+        guard.calmTimer = 0;
+        if (!wasPursuing) {
+          guard.stunTimer = 0;
+          guard.slowTimer = 0;
+          guard.nextEnemySkillAt = Math.min(guard.nextEnemySkillAt || elapsed, elapsed + 0.8);
+        }
+        if (!record.announced) {
+          record.announced = true;
+          record.engaged = true;
+          const guardName = getZoneGateGuardName(zoneIndex, guard);
+          showToast(`⚠ 已越过警戒线 · ${guardName} Lv.${ZONE_GATE_GUARD_CONFIGS[zoneIndex].level} 动态追击！退回线上方可脱战`, "cliff", 3600, 6);
+          audio.bossCast();
+          shake = Math.max(shake, 5.5);
         }
       }
 
@@ -12904,8 +12963,9 @@
         if (elapsed < 10.5) danger = 0;
         else if (elapsed < 90) danger = Math.min(danger, 0.1 + elapsed / 90 * 0.08);
         const seekingBreakthrough = Boolean(player && player.breakReady);
-        const preyShare = seekingBreakthrough ? 0.3 : 0.55;
-        const sameShare = seekingBreakthrough ? 0.46 : 0.25;
+        const earlyFoodBoost = elapsed < 90;
+        const preyShare = seekingBreakthrough ? 0.3 : earlyFoodBoost ? 0.72 : 0.55;
+        const sameShare = seekingBreakthrough ? 0.46 : earlyFoodBoost ? 0.21 : 0.25;
         const total = Math.max(0.01, preyShare + sameShare);
         const rest = 1 - danger;
         return { prey: rest * (preyShare / total), same: rest * (sameShare / total), danger };
@@ -13362,6 +13422,22 @@
           spawned.calmTimer = 10.6;
           fishes.push(spawned);
         }
+        // v3 弱势保底：出生视野中心固定补 9 条可吃绿鱼，优先保证海马/章鱼开局有稳定食物。
+        const starterPreyCount = 9;
+        for (let index = 0; index < starterPreyCount; index += 1) {
+          const angle = (index / starterPreyCount) * TAU + 0.35;
+          const ring = index % 3 === 0 ? 108 : index % 3 === 1 ? 152 : 196;
+          const roll = rollEnhancedEnemy("prey", 0, clamp(player.level - 1, 1, MAX_LEVEL));
+          const x = clamp(player.x + Math.cos(angle) * ring, 70, WORLD_W - 70);
+          const y = clamp(player.y + Math.sin(angle) * ring * 0.72, 96, WORLD_H - 90);
+          const spawned = createEnhancedEnemy({ ...roll, x, y, level:Math.max(1, player.level - 1), type:"prey", dir:Math.cos(angle) < 0 ? 1 : -1 });
+          spawned.neutral = false;
+          spawned.type = "prey";
+          spawned.calmTimer = 8.5;
+          spawned.isStarterPrey = true;
+          spawned.speed *= 0.72;
+          fishes.push(spawned);
+        }
       }
 
       function createEnhancedPlayer(speciesId) {
@@ -13622,7 +13698,7 @@
         const objective = document.getElementById("regionObjective");
         const objectiveToggle = document.getElementById("regionObjectiveToggle");
         if (objective && !objectiveUserToggled) {
-          const shouldCollapse = mobile && detected === "landscape";
+          const shouldCollapse = true;
           objective.classList.toggle("collapsed", shouldCollapse);
           if (objectiveToggle) objectiveToggle.setAttribute("aria-expanded", String(!shouldCollapse));
         }
@@ -13812,9 +13888,70 @@
         ];
         for (const [delay, text, duration] of steps) {
           rookieGuideTimers.push(window.setTimeout(() => {
-            if (state === "playing") showToast(text, "info", duration);
+            if (state === "playing") showToast(text, "info", duration, 3);
           }, delay));
         }
+      }
+
+      function getBranchTestConfig() {
+        try {
+          const params = new URLSearchParams(window.location.search);
+          const raw = params.get("branchTest") || params.get("devBranch");
+          if (!raw) return null;
+          const match = String(raw).trim().match(/^(5|10|15)([ab])?$/i);
+          if (!match) return null;
+          const explicitBranch = params.get("branch");
+          const branch = (match[2] || explicitBranch || "A").toUpperCase() === "B" ? "B" : "A";
+          return { level: Number(match[1]), branch };
+        } catch (error) {
+          return null;
+        }
+      }
+
+      function applyBranchTestChannel() {
+        const config = getBranchTestConfig();
+        if (!config || !player) return false;
+        const tree = FORM_TREE[player.species];
+        if (!tree) return false;
+        const addPriorForm = (option, level) => {
+          const formOption = { ...option, level };
+          const acquired = getFormAbility(formOption, level);
+          player.forms.push({
+            id: formOption.id,
+            name: formOption.name,
+            level,
+            parentId: formOption.parentId || null,
+            branchKey: formOption.branchKey || (level === 5 ? (config.branch === "B" ? "B" : "A") : null),
+            effects: { ...(formOption.effects || {}) },
+            palette: { ...(formOption.palette || {}) },
+            visual: { ...(formOption.visual || {}), extras: [...((formOption.visual && formOption.visual.extras) || [])] },
+            skillName: formOption.skillName,
+            ability: acquired
+          });
+        };
+        if (config.level >= 10) {
+          addPriorForm(tree[5][config.branch === "B" ? 1 : 0], 5);
+        }
+        if (config.level >= 15) {
+          const parent5 = player.forms.find((form) => form.level === 5);
+          const level10Options = tree[10][parent5.id];
+          addPriorForm(level10Options[config.branch === "B" ? 1 : 0], 10);
+        }
+        player.forms.sort((a, b) => a.level - b.level);
+        player.level = config.level;
+        player.xp = 0;
+        player.xpNeeded = getXpNeededForLevel(config.level);
+        player.breakReady = false;
+        if (!player.skillLevels) player.skillLevels = {};
+        for (const slot of ["Q", "E", "R", "F"]) player.skillLevels[slot] = Math.max(1, player.skillLevels[slot] || 1);
+        recalculatePlayerStats();
+        player.hp = player.maxHp;
+        player.invulnerable = Math.max(player.invulnerable || 0, 4);
+        renderAbilityBar();
+        updateEnhancedHud(true);
+        showToast(`分支测试通道 · Lv.${config.level} · 请选择 ${config.level === 5 ? "A/B 流派技能" : "进化分支"}（仅 URL 参数启用）`, "level", 3600, 5);
+        openEvolutionChoice(config.level);
+        return true;
       }
 
       function startEnhancedGame(speciesId) {
@@ -13903,6 +14040,7 @@
             showToast(`${sp.name}：${sp.tag}。${signatureHints[selectedSpecies] || `克制 ${counterSpeciesNameList(selectedSpecies)}`} 首个鱼潮 01:30 到来`, "info", 4200);
           }
         }, 320);
+        if (applyBranchTestChannel()) return;
         scheduleRookieGuide();
       }
 
@@ -13945,6 +14083,36 @@
         };
       }
 
+      function updateWeakSpeciesSafety(dt) {
+        if (!player || state !== "playing") return;
+        if (player.species !== "seahorse" && player.species !== "octopus") return;
+        if (player.level >= 3 || elapsed > 120) {
+          player.weakSafetyXp = 0;
+          return;
+        }
+        // 弱势保底：海马/章鱼在开局阶段即使暂时找不到猎物，也会稳定获得成长经验；
+        // 正常吞噬仍提供主要经验，保底只负责避免“90秒仍Lv.1、经验0”的卡死。
+        const gain = Math.max(0.05, player.xpNeeded * dt / 22);
+        player.weakSafetyXp = (player.weakSafetyXp || 0) + gain;
+        player.xp = player.breakReady ? player.xpNeeded : Math.min(player.xpNeeded, player.xp + gain);
+        if (!player.breakReady && player.xp >= player.xpNeeded) {
+          player.xp = player.xpNeeded;
+          player.breakReady = true;
+        }
+        player.weakSafetyFloat = (player.weakSafetyFloat || 0) + dt;
+        if (player.weakSafetyFloat >= 4.2 && player.level < 3) {
+          player.weakSafetyFloat = 0;
+          floatTexts.push({
+            x: player.x, y: player.y - player.size * VIEW_SCALE * 2.15, vy:-22,
+            text: `弱势保底 · 经验 +${Math.max(1, Math.round(player.weakSafetyXp))}`, color:"#9ff3c8", life:0.9, maxLife:0.9, size:13
+          });
+          player.weakSafetyXp = 0;
+        }
+        if (player.breakReady && player.xp >= player.xpNeeded && player.level < 3) {
+          levelUpEnhancedPlayer();
+        }
+      }
+
       function updateEnhancedGame(dt) {
         elapsed += dt;
         if (player && elapsed <= 60 && player.coins < 300) {
@@ -13957,6 +14125,8 @@
             player.coins = Math.min(300, player.coins + stipendWhole);
           }
         }
+        updateWeakSpeciesSafety(dt);
+        if (state !== "playing") return;
         player.globalCooldown = Math.max(0, (player.globalCooldown || 0) - dt);
         for (const slot of ABILITY_KEYS) {
           player.cooldowns[slot] = Math.max(0, (player.cooldowns[slot] || 0) - dt);
@@ -14353,6 +14523,29 @@
         return 1;
       }
 
+      // v4 弱势保底：海马/章鱼在开局 90 秒且尚未站稳 Lv.3 前，普通敌鱼伤害大幅收敛。
+      // 守卫、BOSS 与越线惩罚不受影响，避免用保底白嫖深层奖励。
+      function isWeakSpeciesOpeningCaster() {
+        return Boolean(player && (player.species === "seahorse" || player.species === "octopus") && elapsed < 92);
+      }
+
+      function getWeakSpeciesOpeningDamageMul(attacker = null) {
+        if (!isWeakSpeciesOpeningCaster() || player.level > 3) return 1;
+        if (attacker && (attacker.isZoneGateGuard || attacker.isBoss)) return 1;
+        return 0.16;
+      }
+
+      // 河豚的前期容错刻意保持最低：站桩不靠膨胀反伤白嫖，开局 82 秒承受的围殴伤害更高。
+      function getPufferOpeningVulnerabilityMul() {
+        return player && player.species === "pufferfish" && elapsed < 82 ? 1.25 : 1;
+      }
+
+      // 弱势施法者在开局 90 秒内不会被普通鱼群的击退/拉拽一路挤进守卫区；主动游过警戒线仍会被守卫追击。
+      function resistsWeakSpeciesOpeningShove(attacker = null) {
+        if (!isWeakSpeciesOpeningCaster()) return false;
+        return !(attacker && (attacker.isZoneGateGuard || attacker.isBoss));
+      }
+
       function computeBiteDamage(attacker, target) {
         const relation = getBiteRelation(attacker, target);
         const attackerY = attacker === player ? player.y : attacker.y;
@@ -14372,10 +14565,11 @@
         damage *= targetReduction;
         // Enemy bite tuning: keep ordinary fish threatening over several visible exchanges
         // instead of letting one counter shark erase a fresh player in two bites.
-        if (target === player && attacker !== player) damage *= 0.6 * getEarlyGraceMultiplier();
+        if (target === player && attacker !== player) damage *= 0.6 * getEarlyGraceMultiplier() * getWeakSpeciesOpeningDamageMul(attacker);
         if (target === player) damage *= Math.max(0.15, 1 - getBuffValue("damageReduction"));
         damage *= getZoneDamageTakenMul(targetY, target.species);
         if (target === player ? isPlayerPufferInflated() : target.puffTimer > 0) damage *= 0.68;
+        if (target === player) damage *= getPufferOpeningVulnerabilityMul();
         return { amount: Math.max(1, Math.round(damage)), rawAmount: damage, relation, countered };
       }
 
@@ -15370,7 +15564,8 @@
               && !fish.isZoneGateGuard && !fish.isGuardian && fish.type !== "predator" && fish.type !== "huge";
             const shouldFlee = canPursue && !eventFish
               && !fish.isZoneGateGuard && !fish.isGuardian && (fish.tauntTimer || 0) <= 0 && (lowHealthFlee || naturallyWeaker || (playerCountersEnemy && !enemyCountersPlayer));
-            const shouldHunt = canPursue && (
+            // 区域守门者只会在玩家越线（gatePursuit）后出爪；未越线时即使玩家贴线也不会远程偷袭或白挨技能。
+            const shouldHunt = canPursue && (!fish.isZoneGateGuard || fish.gatePursuit) && (
               eventFish && (fish.blindTimer || 0) <= 0
               || (fish.tauntTimer || 0) > 0
               || (fish.isZoneGateGuard && fish.gatePursuit)
@@ -15393,9 +15588,10 @@
             } else if (shouldHunt) {
               if (fish.isZoneGateGuard && fish.gatePursuit && (fish.guardRetreatTimer || 0) > 0) {
                 // 咬击后短暂后撤，再以 +15% 追击速度重新扑上；不做瞬移。
-                const retreatPower = fish.speed * 0.92 * speedFactor;
-                vx += nx * retreatPower;
-                vy += ny * retreatPower;
+                const retreatPower = player.moveSpeed * 0.95 * speedFactor;
+                // nx/ny 指向玩家；后撤必须取反，否则会变成贴脸硬顶。
+                vx = -nx * retreatPower;
+                vy = -ny * retreatPower;
                 fish.isHunting = false;
                 fish.isFleeing = false;
                 fish.windupArmed = false;
@@ -15404,7 +15600,9 @@
               } else {
               if (enemyCountersPlayer && !fish.isTide && distance < huntSight * 1.45) fish.aggro = true;
               if (relation > 0 && distance < huntSight * 1.08) fish.aggro = true;
-              const lead = clamp(distance / Math.max(70, fish.speed + player.moveSpeed * 0.42), 0.14, 0.95);
+              const guardDynamic = fish.isZoneGateGuard && fish.gatePursuit;
+              const dynamicGuardSpeed = player.moveSpeed * 1.15;
+              const lead = clamp(distance / Math.max(70, (guardDynamic ? dynamicGuardSpeed : fish.speed) + player.moveSpeed * 0.42), 0.14, 0.95);
               let targetX = summonTarget ? summonTarget.x : player.x + player.vx * lead;
               let targetY = summonTarget ? summonTarget.y : player.y + player.vy * lead;
               if (!summonTarget && fish.isBoss && fish.species === "clownfish" && distance < 255) {
@@ -15437,12 +15635,16 @@
               const aimLength = Math.hypot(aimX, aimY) || 1;
               const urgency = clamp(1 - distance / Math.max(1, huntSight * 1.45), 0.15, 1);
               let pursuitBoost = 1.48;
-              if (fish.isZoneGateGuard && fish.gatePursuit) pursuitBoost = 1.15;
+              if (guardDynamic) pursuitBoost = 1;
               else if (fish.isBoss) pursuitBoost = 2.45;
               else if (fish.isTide || fish.isBossMinion) pursuitBoost = 2.42;
               else if (enemyCountersPlayer) pursuitBoost = 2.12;
               else if (relation > 0 && fish.type !== "prey") pursuitBoost = 1.82;
-              const power = fish.speed * (0.8 + urgency * 0.62) * speedFactor * pursuitBoost;
+              const guardDynamicPower = guardDynamic
+                ? dynamicGuardSpeed * (fish.slowTimer > 0 ? (fish.slowFactor || 0.62) : 1)
+                : fish.speed * (0.8 + urgency * 0.62) * speedFactor * pursuitBoost;
+              const power = guardDynamicPower;
+              if (guardDynamic) { vx = 0; vy = 0; }
               vx += (aimX / aimLength) * power;
               vy += (aimY / aimLength) * power;
               fish.isHunting = true;
@@ -15669,6 +15871,7 @@
         const candidates = fishes
           .filter((fish) => fish.state === "alive" && !fish.dead && !fish.neutral && !fish.isBoss && !fish.isBossMinion && !fish.isTide
             && canEnemyUseSkills(fish)
+            && (!fish.isZoneGateGuard || fish.gatePursuit)
             && !fish.calmTimer && !fish.stunTimer && !fish.returningHome && !(fish.enemyCastLock > 0)
             && elapsed >= (fish.nextEnemySkillAt || 0)
             && (fish.isHunting || fish.aggro || isSpeciesCounter(fish.species, player.species))
@@ -15855,14 +16058,16 @@
           || (incomingElement === "poison" && getSpecies(player.species).role === "tank")
         );
         if (elementalCountered) damage *= 1.25;
-        damage *= 0.72 * getEarlyGraceMultiplier();
+        const guardAttacker = Boolean(fish.isZoneGateGuard);
+        damage *= 0.72 * (guardAttacker ? 1 : getEarlyGraceMultiplier()) * getWeakSpeciesOpeningDamageMul(fish);
         damage *= player.damageTakenMul || 1;
         damage *= Math.max(0.15, 1 - getBuffValue("damageReduction"));
         damage *= getZoneDamageTakenMul(player.y, player.species);
         if (isPlayerPufferInflated()) damage *= 0.68;
-        if (options.guard) damage *= 0.84;
+        damage *= getPufferOpeningVulnerabilityMul();
+        if (options.guard || guardAttacker) damage *= 0.92;
         if (fish.isZoneGateGuard && (player.guardBiteMarkTimer || 0) > 0) damage *= 1.12;
-        const fractionalGrace = player.species !== "pufferfish" && getEarlyGraceMultiplier() < 0.95;
+        const fractionalGrace = player.species !== "pufferfish" && !guardAttacker && getEarlyGraceMultiplier() < 0.95;
         const amount = fractionalGrace ? Math.max(0.02, damage) : Math.max(1, Math.round(damage));
         applyDamageToPlayer(amount);
         triggerDefensiveGearOnHit(amount, fish);
@@ -15874,15 +16079,17 @@
         registerHurtDirection(fish.x, fish.y, options.skill ? 1 : 0.72);
         if (options.stun) player.slowTimer = Math.max(player.slowTimer || 0, Math.min(1.25, options.stun));
         if (options.slow) player.slowTimer = Math.max(player.slowTimer || 0, Math.min(2.4, options.slow));
-        if (options.pull) {
-          const dx = fish.x - player.x;
-          const dy = fish.y - player.y;
-          const length = Math.hypot(dx, dy) || 1;
-          const pull = Math.min(options.pull, Math.max(0, length - (fish.size + player.size) * VIEW_SCALE * 0.95));
-          player.x = clamp(player.x + (dx / length) * pull, 36, WORLD_W - 36);
-          player.y = clamp(player.y + (dy / length) * pull, 80, WORLD_H - 70);
-        } else if (options.knockback) {
-          pushPlayerAwayFrom(fish.x, fish.y, options.knockback * 0.55, options.knockback * 1.9);
+        if (!resistsWeakSpeciesOpeningShove(fish)) {
+          if (options.pull) {
+            const dx = fish.x - player.x;
+            const dy = fish.y - player.y;
+            const length = Math.hypot(dx, dy) || 1;
+            const pull = Math.min(options.pull, Math.max(0, length - (fish.size + player.size) * VIEW_SCALE * 0.95));
+            player.x = clamp(player.x + (dx / length) * pull, 36, WORLD_W - 36);
+            player.y = clamp(player.y + (dy / length) * pull, 80, WORLD_H - 70);
+          } else if (options.knockback) {
+            pushPlayerAwayFrom(fish.x, fish.y, options.knockback * 0.55, options.knockback * 1.9);
+          }
         }
         const sp = getSpecies(fish.species);
         floatTexts.push({
@@ -15971,7 +16178,7 @@
             abilityEffects.push({ type: "biteSlash", x: player.x, y: player.y, count: 2, color: cfg.color || "#d8fbff", time: 0, duration: 0.3, enemyBasic: true });
           } else {
             damagePlayerFromFish(fish);
-            if (cfg.knockback && player.hp > 0) pushPlayerAwayFrom(fish.x, fish.y, cfg.knockback * 0.5, cfg.knockback * 1.5);
+            if (cfg.knockback && player.hp > 0 && !resistsWeakSpeciesOpeningShove(fish)) pushPlayerAwayFrom(fish.x, fish.y, cfg.knockback * 0.5, cfg.knockback * 1.5);
             if (cfg.style === "spikeBash") fish.puffTimer = Math.max(fish.puffTimer || 0, 0.6);
           }
         }
@@ -16021,7 +16228,7 @@
           hit = distance - pr <= effect.range && delta <= effect.coneSpan * 0.5 + Math.asin(Math.min(1, pr / Math.max(1, distance)));
         } else {
           hit = distance <= effect.radius + pr * 0.5;
-          if (hit && (effect.sub === "vortex" || effect.skill.type === "tether") && effect.pull) {
+          if (hit && (effect.sub === "vortex" || effect.skill.type === "tether") && effect.pull && !resistsWeakSpeciesOpeningShove(fish)) {
             const pull = Math.min(effect.pull, Math.max(0, distance - pr * 0.65));
             player.x = clamp(player.x - (px / distance) * pull, 36, WORLD_W - 36);
             player.y = clamp(player.y - (py / distance) * pull, 80, WORLD_H - 70);
@@ -16044,7 +16251,7 @@
             player.slowTimer = Math.max(player.slowTimer || 0, Math.min(2.2, pureStun || pureSlow));
             registerHurtDirection(fish.x, fish.y, 0.66);
           }
-          if (effect.skill.knockback) {
+          if (effect.skill.knockback && !resistsWeakSpeciesOpeningShove(fish)) {
             pushPlayerAwayFrom(fish.x, fish.y, effect.skill.knockback * 0.55, effect.skill.knockback * 1.15);
           }
         }
@@ -16607,12 +16814,14 @@
       function landPlayerBasicHit(target, amount, config, options = {}) {
         if (!target || target.state !== "alive" || target.dead) return 0;
         const wasPoisoned = (target.venomTimer || 0) > 0;
+        const basicIsMeleeContact = config.mode === "melee" || config.mode === "bite";
         const ability = {
           name: config.name,
           color: config.color || "#8feaff",
           icon: "普",
           isBasic: true,
-          melee: config.mode === "melee" || config.mode === "bite",
+          melee: basicIsMeleeContact,
+          rangedBasic: !basicIsMeleeContact,
           controlSource: `${config.name}#${player.basicAttackCounter || 0}`,
           damageType: config.damageType || (player.damageType || "physical")
         };
@@ -17003,7 +17212,7 @@
         const dx = player.x - fish.x;
         const dy = player.y - fish.y;
         const distance = Math.hypot(dx, dy) || 1;
-        const push = info.relation.code === "amp" ? 15 : 7;
+        const push = resistsWeakSpeciesOpeningShove(fish) ? 0 : info.relation.code === "amp" ? 15 : 7;
         player.x = clamp(player.x + (dx / distance) * push, 36, WORLD_W - 36);
         player.y = clamp(player.y + (dy / distance) * push, 80, WORLD_H - 70);
         fish.x -= (dx / distance) * 6;
@@ -17630,7 +17839,10 @@
           } else {
             const sharedSummonKill = Boolean(options.summonKill || (options.fromGear && /小海马|小水母|精英骑士|潮弹|潮枪/.test(ability.name || "")));
             const meleeSkill = ["executeBite", "multiBite", "multiDash", "charge", "dash", "tether"].includes(ability.type);
-            const meleeKill = Boolean(ability.melee || options.melee || sharedSummonKill || meleeSkill);
+            // 远程普攻（海马/小丑鱼/狮子鱼/电鳗/水母/鮟鱇等）击杀只掉鱼肉，绝不走直接吞噬奖励；
+            // 仅近战碰撞/撕咬类击杀直接入账。鱼肉必须等鱼嘴靠近后由 updateMeatDrops 拾取。
+            const rangedBasicKill = Boolean(ability.isBasic && ability.rangedBasic);
+            const meleeKill = !rangedBasicKill && Boolean(ability.melee || options.melee || sharedSummonKill || meleeSkill);
             if (meleeKill) grantDirectPreyReward(fish);
             else spawnFishMeat(fish);
           }
@@ -17687,6 +17899,7 @@
         const chainRange = (ability.chainRange || 180) * rangeMul;
         let maxTargets = Math.max(1, (ability.targets || 4) + (player.chainBonusTargets || 0));
         if (player.species === "jellyfish" && ability.name === "电弧链") maxTargets = Math.min(5, maxTargets);
+        if (player.species === "eel" && ability.name === "电弧跳跃") maxTargets = Math.min(5, maxTargets);
         const visited = new Set();
         let currentX = originX;
         let currentY = originY;
@@ -21052,7 +21265,12 @@
 
       function buildMinimapLayout() {
         const mobile = isMobileControlMode();
-        const w = mobile ? 112 : 172;
+        if (mobile && W <= H) {
+          // 竖屏窄屏时小地图与右侧技能列/摇杆争夺空间，直接隐藏，方向指引改由场景边缘箭头承担。
+          minimapLayout = { x: 0, y: 0, w: 0, h: 0 };
+          return;
+        }
+        const w = mobile ? 136 : 172;
         const h = Math.min(mobile ? 190 : 280, Math.round(w * (WORLD_H / WORLD_W)));
         const landscapeMobile = mobile && W > H;
         const x = landscapeMobile ? W - w - 186 : W - w - (mobile ? 10 : 20);
@@ -22179,8 +22397,10 @@
           ctx.fillStyle = player.breakReady ? "#ffd86b" : "#effcff";
           ctx.fillText(label, fish.x, y - 3);
         } else {
+          const showEnemyLabel = fish.id === focusedThreatLabelId || fish.isBoss || fish.isZoneGateGuard || fish.isTide || fish.isMilestoneBounty;
           const enemyCountersPlayer = !fish.neutral && isSpeciesCounter(fish.species, player.species);
           const playerCountersEnemy = !fish.neutral && isSpeciesCounter(player.species, fish.species);
+          if (showEnemyLabel) {
           const coreLabel = fish.isBoss ? "BOSS" : fish.isZoneGateGuard ? "守门" : fish.isGuardian ? "守卫" : fish.neutral ? "中立" : enemyCountersPlayer ? "克" : playerCountersEnemy ? "被克" : "";
           const badgeText = `${coreLabel ? `${coreLabel} · ` : ""}Lv.${fish.level}`;
           ctx.font = '900 11px "Microsoft YaHei UI", "PingFang SC", sans-serif';
@@ -22206,8 +22426,9 @@
             ctx.closePath();
             ctx.fill();
           }
+          }
           if ((fish.windupTimer || 0) > 0) {
-            const total = fish.type === "huge" ? 0.7 : 0.58;
+            const total = fish.isZoneGateGuard ? 0.3 : fish.type === "huge" ? 0.7 : 0.58;
             const progress = 1 - clamp(fish.windupTimer / total, 0, 1);
             ctx.save();
             ctx.translate(fish.x, fish.y);
@@ -24158,6 +24379,19 @@
           ctx.restore();
         }
 
+        // v3：玩家高亮描边，保证鱼群密集时仍能第一时间找到自己。
+        ctx.save();
+        ctx.translate(player.x, player.y);
+        ctx.rotate(player.angle);
+        ctx.globalAlpha = (player.inkStealthTimer || 0) > 0 ? 0.38 : 0.9;
+        ctx.strokeStyle = "#c8f8ff";
+        ctx.shadowColor = "#57ddff";
+        ctx.shadowBlur = 15;
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, radius * 1.32, radius * 0.92, 0, 0, TAU);
+        ctx.stroke();
+        ctx.restore();
         drawEnhancedFish({
           x: player.x,
           y: player.y,
@@ -24872,6 +25106,21 @@
           .filter((fish) => fish.state !== "beingEaten")
           .slice()
           .sort((a, b) => a.y - b.y);
+        focusedThreatLabelId = null;
+        if (player && inWorld) {
+          let closestThreat = Infinity;
+          for (const fish of sortedFish) {
+            if (!fish || fish.state !== "alive" || fish.dead || fish.neutral) continue;
+            const distance = Math.hypot(fish.x - player.x, fish.y - player.y);
+            if (distance > Math.max(W, H) * 0.62) continue;
+            const threat = fish.isBoss || fish.isTide || fish.isZoneGateGuard || fish.isGuardian || fish.isMilestoneBounty
+              || fish.aggro || fish.isHunting || fish.level > player.level || isSpeciesCounter(fish.species, player.species)
+              || (fish.type !== "prey" && distance < 210);
+            if (!threat) continue;
+            const score = distance - (fish.isBoss ? 500 : fish.isTide ? 120 : fish.isZoneGateGuard ? 150 : 0);
+            if (score < closestThreat) { closestThreat = score; focusedThreatLabelId = fish.id; }
+          }
+        }
         if (inWorld) {
           for (const fish of sortedFish) {
             if (fish.state !== "alive") continue;
