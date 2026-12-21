@@ -4389,6 +4389,44 @@
       top: max(66px, calc(env(safe-area-inset-top) + 58px));
     }
 
+    /* r7-2 mobile hard layout: prompt bars <=44px, resident UI outside centre 60% */
+    body.mobile-controls .toast {
+      max-height: 44px;
+      overflow: hidden;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+    }
+    body.mobile-controls.orientation-portrait .toast {
+      top: max(118px, calc(env(safe-area-inset-top) + 112px)) !important;
+      bottom: auto !important;
+    }
+    body.mobile-controls.orientation-landscape .toast {
+      top: auto !important;
+      bottom: max(8px, env(safe-area-inset-bottom)) !important;
+    }
+    body.mobile-controls .region-banner {
+      max-height: 44px;
+      overflow: hidden;
+      padding: 5px 8px;
+    }
+    body.mobile-controls .region-banner strong { font-size: 15px; }
+    body.mobile-controls .region-banner span,
+    body.mobile-controls .region-banner em { display: none; }
+    body.mobile-controls.orientation-landscape .region-banner {
+      top: max(32px, calc(env(safe-area-inset-top) + 28px));
+      width: min(180px, calc(var(--logical-w) * 24 / 100));
+    }
+    body.mobile-controls.orientation-landscape .region-objective {
+      top: max(52px, calc(env(safe-area-inset-top) + 48px));
+    }
+    body.mobile-controls.orientation-landscape .boss-banner,
+    body.mobile-controls.orientation-landscape .tide-banner {
+      top: max(44px, calc(env(safe-area-inset-top) + 40px));
+      max-height: 32px;
+      overflow: hidden;
+    }
+
     @media (prefers-reduced-motion: reduce) {
       *,
       *::before,
@@ -4921,27 +4959,27 @@
         }
       };
       const PORTRAIT_CONTROL_LAYOUT = {
-        joystick: { x: 18, y: 82 },
+        joystick: { x: 15, y: 86 },
         abilities: {
-          Q: { x: 84, y: 70 },
-          E: { x: 84, y: 59 },
-          R: { x: 84, y: 48 },
-          F: { x: 84, y: 37 },
-          G: { x: 84, y: 26 }
+          Q: { x: 88, y: 72 },
+          E: { x: 88, y: 61 },
+          R: { x: 88, y: 50 },
+          F: { x: 88, y: 39 },
+          G: { x: 88, y: 28 }
         }
       };
       const LANDSCAPE_CONTROL_LAYOUT = {
-        joystick: { x: 15, y: 80 },
+        joystick: { x: 13, y: 82 },
         abilities: {
-          Q: { x: 83, y: 79 },
-          E: { x: 92, y: 74 },
-          R: { x: 79, y: 66 },
-          F: { x: 89, y: 61 },
-          G: { x: 77, y: 53 }
+          Q: { x: 88, y: 82 },
+          E: { x: 94, y: 74 },
+          R: { x: 86, y: 66 },
+          F: { x: 92, y: 58 },
+          G: { x: 86, y: 50 }
         }
       };
       const ORIENTATION_PREF_KEY = "bigFishOrientationPreference";
-      const CONTROL_LAYOUT_KEY = "bigFishControlLayoutV4";
+      const CONTROL_LAYOUT_KEY = "bigFishControlLayoutV5"; // r7-2: reset defaults so skills/joystick leave centre 60%
       const JOYSTICK_MODE_KEY = "bigFishJoystickMode";
 
       function getDetectedOrientation() {
@@ -5975,7 +6013,7 @@
           coinFloatAcc = 0;
           coinFloatAt = elapsed;
         }
-        if (healFloatAcc > 0 && elapsed - healFloatAt >= 0.5) {
+        if (healFloatAcc >= 0.5 && elapsed - healFloatAt >= 0.5) { // r7-2: accumulate until it rounds to >=1, never show +0生命
           floatTexts.push({
             x: player.x,
             y: player.y - radius * 1.95 - 92,
@@ -7650,7 +7688,9 @@
       }
 
       function showToast(text, tone = "info", duration = 2200, priority = 0) {
-        const entry = { text, tone, duration, priority };
+        // r7-2: mobile prompt bars fade within 3s, never cover the battlefield centre for long.
+        const cappedDuration = isMobileControlMode() ? Math.min(duration, 3000) : duration;
+        const entry = { text, tone, duration: cappedDuration, priority };
         if (!toastActiveEntry) {
           presentToastEntry(entry);
           return;
@@ -10237,7 +10277,7 @@
         dom.regionBanner.classList.add("show");
         regionBannerTimeout = window.setTimeout(() => {
           if (token === regionBannerToken && dom.regionBanner) dom.regionBanner.classList.remove("show");
-        }, firstVisit ? 3900 : 2800);
+        }, isMobileControlMode() ? 3000 : (firstVisit ? 3900 : 2800));
       }
 
       function resetRegionSystems() {
@@ -11030,6 +11070,31 @@
           const push = minDistance - distance;
           entity.x += (dx / distance) * push;
           entity.y += (dy / distance) * push;
+        }
+      }
+
+      // 鱼-鱼分离避让：普通鱼之间 ≥90px、微鲤之间 ≥55px、混合约 72px；
+      // 每帧对太近的活鱼各推开一半，避免追逐/巡逻时叠到同一点绕圈。
+      function getFishSeparationGap(a, b) {
+        if (a.isMicrocarp && b.isMicrocarp) return MICROCARP_SPAWN_GAP_MIN;
+        if (!a.isMicrocarp && !b.isMicrocarp) return ORDINARY_SPAWN_GAP_MIN;
+        return Math.round((ORDINARY_SPAWN_GAP_MIN + MICROCARP_SPAWN_GAP_MIN) / 2);
+      }
+
+      function resolveFishSeparation(fish) {
+        if (!fish || fish.state !== "alive" || fish.dead) return;
+        if (fish.isZoneGateGuard || fish.isBoss || fish.isBossMinion) return;
+        for (const other of fishes) {
+          if (other === fish || !other || other.state !== "alive" || other.dead) continue;
+          if (other.isZoneGateGuard || other.isBoss || other.isBossMinion) continue;
+          const gap = getFishSeparationGap(fish, other);
+          const dx = fish.x - other.x;
+          const dy = fish.y - other.y;
+          const dist = Math.hypot(dx, dy);
+          if (dist >= gap || dist < 0.001) continue;
+          const push = (gap - dist) * 0.5;
+          fish.x += (dx / dist) * push;
+          fish.y += (dy / dist) * push;
         }
       }
 
@@ -13351,10 +13416,8 @@
         const toSpawn = Math.max(0, Math.min(6, 25 - existingMicro));
         const microRadius = getUnitFishSize() * 0.8 * VIEW_SCALE;
         for (let index = 0; index < toSpawn; index += 1) {
-          const edge = (index + Math.floor(rand(0, 4))) % 4;
-          const target = getMicrocarpEntryTarget(edge, microRadius, index);
-          const point = getOffscreenSwimInPoint(target.x, target.y, microRadius, edge);
-          if (!point) break;
+          const point = chooseMicrocarpSpawnPoint(microRadius, index);
+          if (!point) continue;
           const fish = spawnMicrocarp(point.x, point.y);
           fish.calmTimer = Math.max(fish.calmTimer || 0, 0.5);
           applyDirectorSwimIn(fish);
@@ -13730,6 +13793,21 @@
 
       function getLiveOrdinaryFish() {
         return fishes.filter(isOrdinaryLiveFish);
+      }
+
+      // 开局围攻上限：前 60 秒最多 2 条普通鱼进入攻击/贴身状态，之后最多 3 条。
+      function getOrdinaryAttackCap() {
+        return elapsed < 60 ? 2 : 3;
+      }
+
+      function countOrdinaryAttackers() {
+        let count = 0;
+        for (const other of fishes) {
+          if (!other || other.state !== "alive" || other.dead) continue;
+          if (!isOrdinaryLiveFish(other)) continue;
+          if (other.isHunting || other.aggro) count += 1;
+        }
+        return count;
       }
 
       function ensureOrdinaryFishRoom(needed = 1) {
@@ -14302,9 +14380,7 @@
         const microRadius = getUnitFishSize() * 0.8 * VIEW_SCALE;
         const edgeOffset = Math.floor(rand(0, 4));
         for (let i = 0; i < toSpawn; i += 1) {
-          const edge = (i + edgeOffset) % 4;
-          const target = getMicrocarpEntryTarget(edge, microRadius, i);
-          const point = getOffscreenSwimInPoint(target.x, target.y, microRadius, edge);
+          const point = chooseMicrocarpSpawnPoint(microRadius, i + edgeOffset);
           if (!point) continue;
           const fish = spawnMicrocarp(point.x, point.y);
           fish.calmTimer = Math.max(fish.calmTimer || 0, 0.5);
@@ -14324,10 +14400,8 @@
         for (let i = 0; i < 25; i += 1) {
           const micro = fishes.filter((fish) => fish.isMicrocarp && fish.state === "alive" && !fish.dead).length;
           if (micro >= 25) break;
-          const edge = Math.floor(rand(0, 4));
           const microRadius = getUnitFishSize() * 0.8 * VIEW_SCALE;
-          const target = getMicrocarpEntryTarget(edge, microRadius, i);
-          const point = getOffscreenSwimInPoint(target.x, target.y, microRadius, edge);
+          const point = chooseMicrocarpSpawnPoint(microRadius, i);
           if (!point) continue;
           const fish = spawnMicrocarp(point.x, point.y);
           fish.calmTimer = Math.max(fish.calmTimer || 0, 0.3);
@@ -14395,20 +14469,20 @@
         const spanY = inside.bottom - inside.top;
         const preferred = Number.isInteger(biasEdge) && biasEdge >= 0 && biasEdge <= 3 ? biasEdge : null;
         const pickInteriorTarget = () => {
-          if (preferred === 0) return { x: inside.left + spanX * rand(0.02, 0.22), y: clamp(player.y + rand(-H * 0.18, H * 0.18), inside.top, inside.bottom) };
-          if (preferred === 1) return { x: inside.right - spanX * rand(0.02, 0.22), y: clamp(player.y + rand(-H * 0.18, H * 0.18), inside.top, inside.bottom) };
-          if (preferred === 2) return { x: clamp(player.x + rand(-W * 0.18, W * 0.18), inside.left, inside.right), y: inside.top + spanY * rand(0.02, 0.22) };
-          if (preferred === 3) return { x: clamp(player.x + rand(-W * 0.18, W * 0.18), inside.left, inside.right), y: inside.bottom - spanY * rand(0.02, 0.22) };
+          // 入口目标沿整条边分散，不再把左右入口 y 锁在玩家附近形成竖列。
+          if (preferred === 0) return { x: inside.left + spanX * rand(0.02, 0.22), y: inside.top + spanY * rand(0.1, 0.9) };
+          if (preferred === 1) return { x: inside.right - spanX * rand(0.02, 0.22), y: inside.top + spanY * rand(0.1, 0.9) };
+          if (preferred === 2) return { x: inside.left + spanX * rand(0.1, 0.9), y: inside.top + spanY * rand(0.02, 0.22) };
+          if (preferred === 3) return { x: inside.left + spanX * rand(0.1, 0.9), y: inside.bottom - spanY * rand(0.02, 0.22) };
           const angle = rand(0, TAU);
           return {
             x: clamp(player.x + Math.cos(angle) * W * rand(0.15, 0.38), inside.left, inside.right),
             y: clamp(player.y + Math.sin(angle) * H * rand(0.15, 0.38), inside.top, inside.bottom)
           };
         };
-        const requiredGap = roll.size * 1.75;
+        const requiredGap = Math.max(ORDINARY_SPAWN_GAP_MIN, roll.size * 1.75);
         let bestPoint = null;
-        let bestGap = -1;
-        for (let attempt = 0; attempt < 6; attempt += 1) {
+        for (let attempt = 0; attempt < 48; attempt += 1) {
           const targetPoint = pickInteriorTarget();
           const candidate = getOffscreenSwimInPoint(targetPoint.x, targetPoint.y, radius, preferred);
           if (!candidate) continue;
@@ -14417,12 +14491,10 @@
             if (!other || other.state !== "alive" || other.dead) continue;
             nearestGap = Math.min(nearestGap, Math.hypot(other.x - candidate.x, other.y - candidate.y));
           }
-          if (nearestGap > bestGap) {
-            bestGap = nearestGap;
-            bestPoint = candidate;
-          }
-          if (nearestGap >= requiredGap) break;
+          // r7-2: hard guarantee — too-close candidates are rejected, not kept as best.
+          if (nearestGap >= requiredGap) { bestPoint = candidate; break; }
         }
+        if (!bestPoint) bestPoint = fallbackOrdinarySpawnPoint(radius, []);
         if (!bestPoint) return false;
         const { x, y } = bestPoint;
         const dir = x < player.x ? 1 : -1;
@@ -14433,19 +14505,91 @@
         return true;
       }
 
+      // 开局刷鱼入口：在屏内广阔区域随机选落点，让屏外游入点沿整条边分散到不同方位与距离，
+      // 修复入口 y 只落在玩家 ±72px 导致左右竖列堆叠的问题。
+      function getSpreadSwimInTarget(radius) {
+        const inside = getSwimInInteriorBounds(radius);
+        const spanX = Math.max(1, inside.right - inside.left);
+        const spanY = Math.max(1, inside.bottom - inside.top);
+        const edge = Math.floor(rand(0, 4));
+        if (edge === 0) return { edge, x: inside.left + spanX * rand(0.02, 0.3), y: inside.top + spanY * rand(0.12, 0.88) };
+        if (edge === 1) return { edge, x: inside.right - spanX * rand(0.02, 0.3), y: inside.top + spanY * rand(0.12, 0.88) };
+        if (edge === 2) return { edge, x: inside.left + spanX * rand(0.12, 0.88), y: inside.top + spanY * rand(0.02, 0.3) };
+        return { edge, x: inside.left + spanX * rand(0.12, 0.88), y: inside.bottom - spanY * rand(0.02, 0.3) };
+      }
+
+      const ORDINARY_SPAWN_GAP_MIN = 90;
+      const MICROCARP_SPAWN_GAP_MIN = 55;
+
+      // r7-2 hard spacing: a spawn point is accepted only if every live fish keeps
+      // its class gap (ordinary 90 / microcarp 55 / mixed 72). Sampling failure
+      // returns null and retries later; it never accepts the closest bad point.
+      function spawnPointKeepsGap(point, isMicrocarpSpawn, placedPoints = []) {
+        if (!point) return false;
+        for (const other of fishes) {
+          if (!other || other.state !== "alive" || other.dead) continue;
+          const gap = isMicrocarpSpawn && other.isMicrocarp ? MICROCARP_SPAWN_GAP_MIN
+            : !isMicrocarpSpawn && !other.isMicrocarp ? ORDINARY_SPAWN_GAP_MIN : 72;
+          if (Math.hypot(other.x - point.x, other.y - point.y) < gap) return false;
+        }
+        for (const placed of placedPoints) {
+          if (Math.hypot(placed.x - point.x, placed.y - point.y) < ORDINARY_SPAWN_GAP_MIN) return false;
+        }
+        return true;
+      }
+
+      function chooseMicrocarpSpawnPoint(radius, index = 0) {
+        for (let attempt = 0; attempt < 60; attempt += 1) {
+          const edge = (index + attempt) % 4;
+          const target = getMicrocarpEntryTarget(edge, radius, index + attempt);
+          const point = getOffscreenSwimInPoint(target.x, target.y, radius, edge);
+          if (!point) continue;
+          if (Math.hypot(point.x - player.x, point.y - player.y) < 180) continue;
+          if (spawnPointKeepsGap(point, true)) return point;
+        }
+        return null;
+      }
+
+      function fallbackOrdinarySpawnPoint(radius, placedPoints) {
+        const world = getSwimInWorldBounds(radius);
+        const offset = 150;
+        const points = [];
+        for (let x = camera.x - offset; x <= camera.x + W + offset; x += 120) {
+          points.push({ x, y: camera.y - offset, edge: 2 });
+          points.push({ x, y: camera.y + H + offset, edge: 3 });
+        }
+        for (let y = camera.y - offset; y <= camera.y + H + offset; y += 120) {
+          points.push({ x: camera.x - offset, y, edge: 0 });
+          points.push({ x: camera.x + W + offset, y, edge: 1 });
+        }
+        return points.find((point) =>
+          point.x >= world.left && point.x <= world.right && point.y >= world.top && point.y <= world.bottom
+          && Math.hypot(point.x - player.x, point.y - player.y) >= 300
+          && spawnPointKeepsGap(point, false, placedPoints)) || null;
+      }
+
       function fillEnhancedInitialSchool() {
         fishes = [];
         const target = getDirectorTarget();
-        // 25 条普通鱼全部从屏外游入（21 猎物 + 4 同级）；按前/右/后/左轮转分配入口，不再在玩家环周凭空生成。
+        // 25 条普通鱼全部从屏外游入（21 猎物 + 4 同级）；入口沿四边分散 + 拒绝采样保证两两 ≥90px。
         const preyCount = Math.round(target * 0.84);
-        const frontAngle = Math.atan2(Math.sin(player.angle || 0), Math.cos(player.angle || 0));
-        const sideCycle = ["front", "right", "back", "left"];
+        const placed = [];
         for (let index = 0; index < target; index += 1) {
           const forced = index < preyCount ? "prey" : "same";
           const roll = rollEnhancedEnemy(forced, 0, 0);
-          const point = getSwimInPointForSector(sideCycle[index % sideCycle.length], frontAngle, roll.size * VIEW_SCALE);
-          if (!point) continue;
-          const spawned = createEnhancedEnemy({ ...roll, x: point.x, y: point.y, dir: point.x < player.x ? 1 : -1 });
+          const radius = roll.size * VIEW_SCALE;
+          let bestPoint = null;
+          for (let attempt = 0; attempt < 80; attempt += 1) {
+            const targetPt = getSpreadSwimInTarget(radius);
+            const candidate = getOffscreenSwimInPoint(targetPt.x, targetPt.y, radius, targetPt.edge);
+            if (!candidate) continue;
+            if (Math.hypot(candidate.x - player.x, candidate.y - player.y) < 300) continue;
+            if (spawnPointKeepsGap(candidate, false, placed)) { bestPoint = candidate; break; }
+          }
+          if (!bestPoint) bestPoint = fallbackOrdinarySpawnPoint(radius, placed);
+          if (!bestPoint) continue;
+          placed.push(bestPoint);
+          const spawned = createEnhancedEnemy({ ...roll, x: bestPoint.x, y: bestPoint.y, dir: bestPoint.x < player.x ? 1 : -1 });
           spawned.calmTimer = 12;
           applyDirectorSwimIn(spawned);
           fishes.push(spawned);
@@ -15587,6 +15731,8 @@
       }
 
       function getIdleSwarmDamageMul(fish) {
+        // r7-2: no idle escalation in the first 60s (was up to x25, static death in seconds).
+        if (elapsed < 60) return 1;
         if (!player || !fish || fish.isBoss || fish.isZoneGateGuard || isWeakSpeciesOpeningCaster()) return 1;
         const idle = player.idleSeconds || 0;
         // 主动走位/施法时普通围殴较温和；原地不动超过半秒后压力快速叠加，站桩约 3–6 秒被围殴致死。
@@ -15623,11 +15769,26 @@
         return !(attacker && (attacker.isZoneGateGuard || attacker.isBoss));
       }
 
+      function getOpeningDamageAllowance() {
+        if (!player || elapsed >= 60) return Infinity;
+        const events = (player.openingDamageEvents || []).filter((event) => elapsed - event.at < 10);
+        player.openingDamageEvents = events;
+        const sum1 = events.filter((event) => elapsed - event.at < 1).reduce((sum, event) => sum + event.amount, 0);
+        const sum10 = events.reduce((sum, event) => sum + event.amount, 0);
+        return Math.max(0, Math.min(player.maxHp * 0.04 - sum1, player.maxHp * 0.12 - sum10));
+      }
+
       // 碰撞/主动命中统一上限：BOSS 3%-15% 最大生命，守卫 22% 最大生命，避免越级秒杀。
       function clampIncomingEnemyHitDamage(attacker, damage) {
         if (!player || player.maxHp <= 0 || !attacker) return damage;
         if (attacker.isZoneGateGuard) return Math.min(damage, player.maxHp * 0.22);
         if (attacker.isBoss) return clamp(damage, player.maxHp * 0.03, player.maxHp * 0.15);
+        // 开局同级普通鱼单次伤害上限 = 8% 最大生命（90 HP 时 ≤7，取整后不得超过 7）；
+        // 任何开局技能/泡弹/电击/碰撞都受此约束，禁止再出现一口半血。精英/BOSS/守卫走独立强度。
+        if (isOrdinaryLiveFish(attacker) && (elapsed < 60 || (attacker.level || 1) <= (player.level || 1))) {
+          // r7-2: single hit <=8% maxHp AND opening budget <=4%/1s, <=12%/10s.
+          return Math.min(damage, player.maxHp * 0.08, getOpeningDamageAllowance());
+        }
         return damage;
       }
 
@@ -15660,7 +15821,8 @@
         if (target === player ? isPlayerPufferInflated() : target.puffTimer > 0) damage *= 0.68;
         if (target === player) damage *= getPufferOpeningVulnerabilityMul();
         // 统一碰撞伤害上限：守卫 22%，BOSS 3%-15%，其余来源沿用原计算。
-        damage = clampIncomingEnemyHitDamage(attacker, damage);
+        // r7-2 fix: 玩家开局预算只对玩家承伤生效；NPC对NPC互咬不得读玩家预算、不得被压0再强制1。
+        if (target === player) damage = clampIncomingEnemyHitDamage(attacker, damage);
         if (target === player && attacker !== player && attacker.isZoneGateGuard) damage = Math.max(player.maxHp * 0.10, damage);
         return { amount: Math.max(1, Math.round(damage)), rawAmount: damage, relation, countered };
       }
@@ -16872,7 +17034,7 @@
             const shouldFlee = canPursue && !eventFish
               && !fish.isZoneGateGuard && !fish.isGuardian && (fish.tauntTimer || 0) <= 0 && (lowHealthFlee || naturallyWeaker || (playerCountersEnemy && !enemyCountersPlayer));
             // 区域守门者只会在玩家越线（gatePursuit）后出爪；未越线时即使玩家贴线也不会远程偷袭或白挨技能。
-            const shouldHunt = canPursue && !fish.noHunt && (!fish.isZoneGateGuard || fish.gatePursuit) && (
+            let shouldHunt = canPursue && !fish.noHunt && (!fish.isZoneGateGuard || fish.gatePursuit) && (
               eventFish && (fish.blindTimer || 0) <= 0
               || (fish.tauntTimer || 0) > 0
               || (fish.isZoneGateGuard && fish.gatePursuit)
@@ -16882,6 +17044,12 @@
               || (fish.blindTimer || 0) <= 0 && relation > 0 && distance < huntSight * 1.08
               || (fish.blindTimer || 0) <= 0 && (fish.variantAmbush || relation === 0 && (fish.aggro || fish.hp < fish.maxHp)) && distance < Math.max(huntSight * 0.9, reaction * 1.4)
             );
+            // 开局围攻节流：普通鱼真正进入攻击/贴身围攻的上限 3 条（前 60 秒 2 条），
+            // 其余鱼在各自范围游动/保持距离，不得全图索敌围过来。
+            const isOrdinaryHunter = !eventFish && !fish.isZoneGateGuard && !fish.isGuardian && !fish.isMicrocarp;
+            if (shouldHunt && isOrdinaryHunter && !fish.aggro && !fish.isHunting && countOrdinaryAttackers() >= getOrdinaryAttackCap()) {
+              shouldHunt = false;
+            }
             if (shouldFlee) {
               // 克制/低血/弱势逃跑视野统一压到 300px 以内；受伤不再无视距离全域掉头。
               const fleeSight = Math.min(300, playerCountersEnemy && !enemyCountersPlayer
@@ -17125,10 +17293,20 @@
                 const minRadius = Math.min(maxRadius, Math.max(70, Math.min(W, H) * 0.16));
                 fish._directorPatrolRadius = clamp(Math.hypot(patrolDx, patrolDy), minRadius, maxRadius);
                 fish._directorPatrolPhase = rand(0, TAU);
+                // 巡逻拴绳入屏后最多持续 2 秒，到点必须解除交回正常 AI（修复鱼群永久绕玩家转圈）。
+                fish._directorPatrolUntil = elapsed + 2;
               }
             }
           }
-          const patrolAttached = fish.directorSectorGuard && !fish.swimIn && Number.isFinite(fish._directorPatrolRadius) && fish._directorPatrolRadius > 0;
+          if (fish.directorSectorGuard && !fish.swimIn && elapsed >= (fish._directorPatrolUntil || 0)) {
+            // 拴绳到期：释放 sector guard，恢复常规游动/索敌/避让，不再用玩家相对坐标拴鱼。
+            fish.directorSectorGuard = false;
+            fish._directorPatrolRadius = 0;
+            fish._directorPatrolSector = null;
+            fish._directorPatrolAngleOffset = null;
+            fish._directorPatrolUntil = null;
+          }
+          const patrolAttached = fish.directorSectorGuard && !fish.swimIn && Number.isFinite(fish._directorPatrolRadius) && fish._directorPatrolRadius > 0 && elapsed < (fish._directorPatrolUntil || 0);
           if (patrolAttached) {
             // 入屏后沿玩家当前朝向的相对扇区随行巡游（速度含玩家速度前馈），转身/移动都不再被落在屏外。
             const patrolPvx = player.vx || 0;
@@ -17171,6 +17349,7 @@
             fish.dead = true;
           }
           resolveEntityObstacles(fish, radius * 0.7, { allowBreak: false, isPlayerEntity: false });
+          resolveFishSeparation(fish);
           if (!fish.isBoss) enforceAbyssGate(fish, radius * 0.7, true);
           if (fish.isBoss) clampBossInsideBattlefield(fish);
           resolveEnemyCollisionDamage(fish);
@@ -17468,7 +17647,6 @@
         if (player.invulnerable > 0) return 0;
         if ((player.hitImmunity || 0) > 0) return 0;
         if (player.parryTimer > 0 && triggerParryCounter(fish)) return 0;
-        player.hitImmunity = 0.17;
         const relation = getBiteRelation(fish, player);
         let damage = Math.max(1, baseAmount) * relation.mult * rand(0.92, 1.06);
         damage *= getLevelDifferenceDamageMul(fish.level || 1, player.level || 1);
@@ -17506,8 +17684,12 @@
         // 守卫擦碰也保底 10% 最大生命，命中区间 10%–22%：每口都疼，但满血至少能承受四口并逃回。
         if (guardAttacker) damage = Math.max(player.maxHp * 0.10, damage);
         const fractionalGrace = player.species !== "pufferfish" && !guardAttacker && getEarlyGraceMultiplier() < 0.95;
-        const amount = fractionalGrace ? Math.max(0.02, damage) : Math.max(1, Math.round(damage));
-        applyDamageToPlayer(amount);
+        const amount = elapsed < 60 && isOrdinaryLiveFish(fish) ? Math.floor(damage)
+          : fractionalGrace ? Math.max(0.02, damage) : Math.max(1, Math.round(damage));
+        if (amount <= 0) return 0;
+        // r7-2 fix: 零伤害尝试不设置/不刷新开局0.8秒免疫，守卫/BOSS命中不被普通鱼零伤害尝试吞掉。
+        player.hitImmunity = elapsed < 60 ? 0.8 : 0.17; // r7-2 opening hit interval >=0.8s
+        applyDamageToPlayer(amount, fish);
         triggerDefensiveGearOnHit(amount, fish);
         if (options.collision && (player.reflectArmorTimer || 0) > 0) triggerPlayerReflect(fish, amount);
         triggerPufferInflation();
@@ -17905,8 +18087,12 @@
         if (anyEaten) fishes = fishes.filter((fish) => !fish.dead);
       }
 
-      function applyDamageToPlayer(amount) {
+      function applyDamageToPlayer(amount, sourceFish = null) {
         let remaining = Math.max(0, amount);
+        if (sourceFish && elapsed < 60 && isOrdinaryLiveFish(sourceFish) && remaining > 0) {
+          player.openingDamageEvents = player.openingDamageEvents || [];
+          player.openingDamageEvents.push({ at: elapsed, amount: remaining });
+        }
         if (player && player.gear && player.gear.bloodcoral_crown && (player.bloodShield || 0) > 0 && remaining > 0) {
           const absorbed = Math.min(player.bloodShield, remaining);
           player.bloodShield -= absorbed;
@@ -18570,13 +18756,16 @@
           return;
         }
         if (player.parryTimer > 0 && triggerParryCounter(fish)) return;
-        player.hitImmunity = 0.17;
         const info = computeBiteDamage(fish, player);
         const fractionalGrace = player.species !== "pufferfish" && getEarlyGraceMultiplier() < 0.95;
         let actualDamage = fractionalGrace ? Math.max(0.02, info.rawAmount) : info.amount;
         if (fish.isZoneGateGuard && (player.guardBiteMarkTimer || 0) > 0) actualDamage *= 1.12;
         actualDamage = clampIncomingEnemyHitDamage(fish, actualDamage);
-        applyDamageToPlayer(actualDamage);
+        if (elapsed < 60 && isOrdinaryLiveFish(fish)) actualDamage = Math.floor(actualDamage);
+        if (actualDamage <= 0) { fish.attackTimer = fish.attackCooldown * getZoneCooldownMul(fish.y, fish.species); return; }
+        // r7-2 fix: 零伤害尝试不设置/不刷新开局0.8秒免疫。
+        player.hitImmunity = elapsed < 60 ? 0.8 : 0.17; // r7-2 opening hit interval >=0.8s
+        applyDamageToPlayer(actualDamage, fish);
         triggerDefensiveGearOnHit(actualDamage, fish);
         if ((player.reflectArmorTimer || 0) > 0) triggerPlayerReflect(fish, actualDamage);
         triggerPufferInflation();
