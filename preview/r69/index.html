@@ -67261,7 +67261,7 @@ function r64UpdateEffects(dt){
         if(d<nd){nd=d;nearest=en;}
         if(d<78&&en.cd<=0&&boss){en.cd=0.9;damagePlayerFromBossSkill(Math.max(1,Math.round(boss.attack*0.35)),boss,{name:e.name});}
       }
-      if(nearest&&nd<320&&(player.attack||0)>0)nearest.hp-=(player.attack||0)*dt*1.2;
+      if(nearest&&nd<460&&(player.attack||0)>0)nearest.hp-=(player.attack||0)*dt*1.2;
       e.entities=e.entities.filter(en=>en.hp>0);
     }
     if(e.shape==="triple"&&e.t>e.warn&&e.tripleStep<2&&e.t>e.warn+0.45*(e.tripleStep+1)){
@@ -68244,6 +68244,7 @@ window.__r69Evidence=window.__r68Evidence=window.__r67Evidence=window.__r66Evide
       return{ok:true,dist:300,bossX:Math.round(boss.x),bossY:Math.round(boss.y)};},
     meleeDist(){const boss=r64Boss();if(!boss)return{ok:false};
       return{ok:true,dist:Math.round(Math.hypot(player.x-boss.x,player.y-boss.y))};},
+    setAttack(v){player.attack=v;return{ok:true,attack:player.attack};},
     resetTel(){r64Tel.bossApproachDist=0;r64Tel.bossRetreatDist=0;r64Tel.bossTravelDist=0;return{ok:true};},
     chaseStart(){const boss=r64Boss();if(!boss)return{ok:false};player.attack=0;
       if(window.__r69Chase)clearInterval(window.__r69Chase);
