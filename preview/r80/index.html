@@ -67545,8 +67545,7 @@ function r64GlowPath(g,e,th){
     const pulse=0.5+0.5*Math.sin(elapsed*9);g.save();
     g.fillStyle=`rgba(230,26,44,${0.40+0.08*pulse})`;g.strokeStyle=`rgba(255,70,80,${0.85})`;g.lineWidth=5;
     g.beginPath();g.arc(e.x,e.y,e.r78.finalRange,0,R64_TAU);g.fill();g.stroke();
-    for(const sd of e.r78.seeds){g.fillStyle=`rgba(230,26,44,${0.30+0.06*pulse})`;g.lineWidth=3.5;
-      g.beginPath();g.arc(sd.x,sd.y,sd.maxR,0,R64_TAU);g.fill();g.stroke();}
+    // r80种子落点无红色预警, 直接飞出落地长大
     g.restore();return;}
   // 红光前摇：渐变填充+发光边缘+呼吸脉动+上升粒子，范围=真实伤害范围
   const pulse=0.5+0.5*Math.sin(elapsed*9);
