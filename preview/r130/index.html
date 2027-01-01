@@ -8454,7 +8454,23 @@
     </div>
   </section>
 
-  <script src="game.js"></script>
+  <script>
+    // r130: load r129 game and apply +25% fish size coefficients (exact string patches)
+    fetch("../r129/game.js").then(r=>r.text()).then(code=>{
+      const reps=[
+        ["player.size*VIEW_SCALE*0.85*0.85*1.25","player.size*VIEW_SCALE*1.0625*0.85*1.25"],
+        ["player.size*VIEW_SCALE*0.85*0.85*scale","player.size*VIEW_SCALE*1.0625*0.85*scale"],
+        ["player.size*VIEW_SCALE*0.85*0.85*(1+grade","player.size*VIEW_SCALE*1.0625*0.85*(1+grade"],
+        ["player.size*VIEW_SCALE*1.32*0.85*0.82","player.size*VIEW_SCALE*1.0625*0.85*0.82"],
+        ["player.size * VIEW_SCALE * 1.15 * 0.85 * r110Scale()","player.size * VIEW_SCALE * 1.4375 * 0.85 * r110Scale()"],
+        ["player.size * VIEW_SCALE * 1.15 * r111Scale()","player.size * VIEW_SCALE * 1.4375 * r111Scale()"],
+        ['(branch === "knight" ? 0.95 : 2.15)','(branch === "knight" ? 1.1875 : 2.6875)'],
+        ["const R121_SCALE = { shark: .81, octopus: .94, jellyfish: .99, seahorse: .97 }","const R121_SCALE = { shark: 1.0125, octopus: 1.175, jellyfish: 1.2375, seahorse: 1.2125 }"]
+      ];
+      for(const [a,b] of reps){ if(code.split(a).length!==2) throw new Error("patch mismatch: "+a); code=code.replace(a,b); }
+      const sc=document.createElement("script"); sc.textContent=code; document.body.appendChild(sc);
+    }).catch(e=>{document.body.insertAdjacentHTML("beforeend","<div style='color:#fff'>r130 load error: "+e.message+"</div>"); console.error(e);});
+  </script>
   <style id="r55UpgradeTextFit">
     /* r55 rework-1 item 8: only level-up / full-heal / evolution prompts. */
     @media (orientation: portrait) {
